@@ -40,6 +40,9 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Verify CloudronVersions.json with official Cloudron CLI
+        run: npx --yes cloudron versions verify
+
   release-cloudron:
     needs: verify
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'

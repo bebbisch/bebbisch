@@ -1,4 +1,4 @@
-FROM cloudron/base:5.0.0
+FROM cloudron/base:6.0.1
 
 RUN mkdir -p /app/code /app/data
 

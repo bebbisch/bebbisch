@@ -6,7 +6,7 @@
   "description": "Offener Community-Übersetzer für modernes Baslerdütsch und traditionelles Baseldytsch (DE ↔ BS) mit Bewertungen, Glossar, Open-Data-Export (CC BY-SA 4.0) und optionaler lokaler WebGPU/WASM-KI im Browser.",
   "tagline": "Open-Source Baslerdütsch & Baseldytsch Übersetzer",
   "version": "0.1.0",
-  "minBoxVersion": "9.1.0",
+  "minBoxVersion": "10.0.0",
   "healthCheckPath": "/api/health",
   "httpPort": 3000,
   "memoryLimit": 536870912,
