@@ -224,10 +224,12 @@ export async function translateOnServer(
 		};
 	}
 
-	// 2. OpenAI-compatible Server LLM (e.g. Apertus via Infomaniak / Swiss AI / Ollama)
-	const apiUrl = process.env.LLM_API_URL;
-	const apiKey = process.env.LLM_API_KEY;
-	const model = process.env.LLM_MODEL ?? 'swiss-ai/apertus-70b-instruct';
+	// 2. OpenAI-compatible Server LLM (e.g. Apertus via Infomaniak / Public AI / Ollama)
+	const apiUrl = process.env.LLM_API_URL?.trim();
+	const apiKey = process.env.LLM_API_KEY?.trim();
+	const model = process.env.LLM_MODEL?.trim() || 'Infomaniak-AI/Apertus-1.5-70B-Instruct';
+
+	let llmFailureReason: string | null = null;
 
 	if (apiUrl && apiKey) {
 		const endpoint = apiUrl.endsWith('/chat/completions')
@@ -240,29 +242,54 @@ export async function translateOnServer(
 			related.length > 0 ? related : entries.slice(0, 5)
 		);
 
-		try {
-			const response = await fetch(endpoint, {
+		const callApi = async (useJsonFormat: boolean) => {
+			const payload: Record<string, unknown> = {
+				model,
+				temperature: 0.2,
+				messages: [
+					{ role: 'system', content: systemPrompt },
+					{ role: 'user', content: text }
+				]
+			};
+			if (useJsonFormat) {
+				payload.response_format = { type: 'json_object' };
+			}
+			return fetch(endpoint, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`
 				},
-				body: JSON.stringify({
-					model,
-					temperature: 0.2,
-					response_format: { type: 'json_object' },
-					messages: [
-						{ role: 'system', content: systemPrompt },
-						{ role: 'user', content: text }
-					]
-				})
+				body: JSON.stringify(payload)
 			});
+		};
+
+		try {
+			let response = await callApi(true);
+
+			// Many OpenAI-compatible / vLLM / Apertus endpoints reject response_format: json_object
+			if (!response.ok && (response.status === 400 || response.status === 422)) {
+				const errPreview = await response.text().catch(() => '');
+				console.warn(
+					`LLM returned ${response.status} with response_format, retrying without it:`,
+					errPreview.slice(0, 300)
+				);
+				response = await callApi(false);
+			}
 
 			if (response.ok) {
 				const data = await response.json();
-				const rawContent: string = data?.choices?.[0]?.message?.content ?? '';
+				const rawContent: string = String(data?.choices?.[0]?.message?.content ?? '').trim();
+
+				// Extract JSON even if wrapped in ```json ... ``` fences or extra text
+				const cleaned = rawContent
+					.replace(/^```(?:json)?\s*/i, '')
+					.replace(/\s*```$/i, '')
+					.trim();
+				const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+
 				try {
-					const parsed = JSON.parse(rawContent);
+					const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
 					return {
 						translation: String(parsed.translation ?? rawContent).trim(),
 						otherStyleTranslation: parsed.otherStyleTranslation
@@ -275,21 +302,29 @@ export async function translateOnServer(
 					};
 				} catch {
 					return {
-						translation: rawContent.trim(),
+						translation: rawContent,
 						grammarNotes: 'Automatisch übersetzt via Open-Weight-Sprachmodell.',
 						source: 'server-llm',
 						modelName: model,
 						relatedEntries: related
 					};
 				}
+			} else {
+				const errBody = await response.text().catch(() => '');
+				llmFailureReason = `HTTP ${response.status} (${errBody.slice(0, 180) || response.statusText})`;
+				console.error(`Server LLM call to ${endpoint} (model=${model}) failed:`, llmFailureReason);
 			}
 		} catch (err) {
-			console.error('Server LLM call failed, falling back to rules:', err);
+			llmFailureReason = err instanceof Error ? err.message : 'Netzwerkfehler';
+			console.error(`Server LLM call to ${endpoint} failed:`, err);
 		}
 	}
 
 	// 3. Transparent Rule/Glossary Fallback
 	const fallback = ruleBasedFallback(text, direction, style);
+	if (llmFailureReason) {
+		fallback.grammarNotes = `Server-KI temporär nicht erreichbar (${llmFailureReason}) – daher Vorschau über Basisregeln. Prüfe LLM_API_URL / LLM_MODEL in /app/data/env oder die Cloudron-Logs.`;
+	}
 	return {
 		...fallback,
 		source: 'glossary-fallback',
