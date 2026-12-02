@@ -1,0 +1,62 @@
+[
+  {
+    "id": "bs-0001",
+    "de": "Ich spreche Baseldeutsch.",
+    "bs_modern": "Ich red Baslerdütsch.",
+    "bs_traditional": "Ych reed Baseldytsch.",
+    "variants": {
+      "bs_modern": ["I red Baslerdütsch."],
+      "bs_traditional": ["I reed Baseldytsch."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge"],
+    "notes": "Traditionell mit klarer Entrundung (ü → y: Baseldytsch) und gedehntem Vokal."
+  },
+  {
+    "id": "bs-0002",
+    "de": "Das Kind geht heute nicht in die Schule.",
+    "bs_modern": "S Chind goht hüt nid in d Schuel.",
+    "bs_traditional": "S Kind goot hyt nit in d Schuel.",
+    "variants": {
+      "bs_modern": ["S Kind goht hüt nid in d Schuel."],
+      "bs_traditional": ["S Kind goot hyt nid in d Schuel."]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "negation"],
+    "notes": "Typisch niederalemannisches k- im Anlaut (Kind statt Chind) sowie Entrundung (hyt statt hüt)."
+  },
+  {
+    "id": "bs-0003",
+    "de": "Vielen Dank für deine Hilfe!",
+    "bs_modern": "Merci vilmol für dini Hilf!",
+    "bs_traditional": "Danggscheen vyylmol fyr dyni Hilf!",
+    "variants": {
+      "bs_modern": ["Danke vilmol für dini Hilf!"],
+      "bs_traditional": ["Danggscheen fyr dyni Hilf!"]
+    },
+    "grammar_tags": ["entrundung", "lexik"],
+    "notes": "Klassisches 'danggscheen' und Entrundung (fyr, dyni) gegenüber dem im Alltag verbreiteten 'Merci'."
+  },
+  {
+    "id": "bs-0004",
+    "de": "Kommst du heute Abend mit an den Rhein?",
+    "bs_modern": "Chunsch hüt Obe mit an Rhy?",
+    "bs_traditional": "Kunnsch hyt Oobe mit an Rhy?",
+    "variants": {
+      "bs_modern": ["Kunsch hüt Obe mit an Rhy?"],
+      "bs_traditional": ["Kunnsch hyt Oobe mit yyber e Rhy?"]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "vokallaenge"],
+    "notes": "Traditioneller k-Anlaut (Kunnsch) im Kontrast zum überregional beeinflussten ch- (Chunsch)."
+  },
+  {
+    "id": "bs-0005",
+    "de": "Das ergibt doch überhaupt keinen Sinn.",
+    "bs_modern": "Das macht doch gar kei Sinn.",
+    "bs_traditional": "Das git doch gar kai Sinn.",
+    "variants": {
+      "bs_modern": ["Das git doch gar kei Sinn."],
+      "bs_traditional": ["Das git doch gar ghai Sinn."]
+    },
+    "grammar_tags": ["lexik", "negation"],
+    "notes": "Traditionell häufig 'gee' (ergeben) und 'kai/ghai' statt standardsprachlich beeinflusstem 'mache'."
+  }
+]
