@@ -258,7 +258,8 @@ export async function translateOnServer(
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
-					Authorization: `Bearer ${apiKey}`
+					Authorization: `Bearer ${apiKey}`,
+					'User-Agent': 'Bebbisch.ch/0.1.2 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});

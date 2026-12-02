@@ -11,7 +11,7 @@ export const GET: RequestHandler = async () => {
 		{
 			ok,
 			service: 'bebbisch',
-			version: '0.1.1',
+			version: '0.1.2',
 			database: dbStatus,
 			llmConfigured: isLlmConfigured(),
 			llmModel: isLlmConfigured() ? (process.env.LLM_MODEL?.trim() || 'default') : null,
