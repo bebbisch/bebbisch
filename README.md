@@ -23,23 +23,48 @@ Open Source — von allen, für alle.
 
 ---
 
+## Schnellstart (Lokal & Cloudron)
+
+### Lokal entwickeln
+```bash
+# Optional: PostgreSQL lokal starten (ohne DB läuft ein In-Memory-Demo-Modus)
+docker compose up -d
+
+npm install
+npm run dev
+```
+
+### Auf Cloudron als Community App installieren (inkl. Auto-Updates)
+Im Cloudron Dashboard unter **Add custom app → Community app** folgende URL einfügen:
+```text
+https://raw.githubusercontent.com/bebbisch/bebbisch/main/CloudronVersions.json
+```
+Ausführliche Anleitung inkl. optionaler Server-KI (z. B. Apertus): [`docs/CLOUDRON.md`](docs/CLOUDRON.md).
+
+---
+
 ## Projektstruktur
 
 ```text
 bebbisch/
-├── README.md                  # Projektübersicht & Vision
-├── CONTRIBUTING.md            # Leitfaden zum Mitmachen (Code & Mundart)
-├── CODE_OF_CONDUCT.md         # Verhaltenskodex für unsere Community
-├── LICENSE                    # MIT-Lizenz für Quellcode
-├── DATA_LICENSE.md            # CC BY-SA 4.0 Hinweise für Sprachdaten
+├── src/
+│   ├── routes/                # SvelteKit UI & REST-API (/api/translate, /api/entries, /api/export, /api/health)
+│   └── lib/
+│       ├── browser/           # Lokaler WebGPU/WASM Übersetzer (Transformers.js Web Worker)
+│       └── server/            # PostgreSQL (Drizzle ORM) & hybrider Server-Übersetzer
+├── CloudronManifest.json      # Cloudron App-Definition (PostgreSQL + Localstorage)
+├── CloudronVersions.json      # Cloudron Community-App-Katalog für Auto-Updates
+├── Dockerfile & start.sh      # Cloudron-konformer Container-Start
 ├── docs/
+│   ├── CLOUDRON.md            # Schritt-für-Schritt-Anleitung für Cloudron
 │   └── ROADMAP.md             # Geplante Phasen (MVP → Fine-Tuning → STT/TTS)
 ├── data/
 │   ├── README.md              # Datenformat & Qualitätsrichtlinien
 │   └── examples/
 │       └── starter-phrases.json # Beispiel-Struktur für parallele Sätze
 └── .github/
-    └── ISSUE_TEMPLATE/        # Vorlagen für Begriffe, Korrekturen & Features
+    ├── workflows/release.yml  # CI & automatische ghcr.io + Cloudron-Releases
+    └── ISSUE_TEMPLATE/        # Vorlagen für Begriffe & Features
 ```
 
 ---

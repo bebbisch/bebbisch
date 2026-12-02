@@ -1,0 +1,35 @@
+import { pgTable, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
+
+export const entries = pgTable('entries', {
+	id: serial('id').primaryKey(),
+	slug: text('slug').notNull().unique(),
+	de: text('de').notNull(),
+	bsModern: text('bs_modern').notNull(),
+	bsTraditional: text('bs_traditional').notNull(),
+	variantsModern: jsonb('variants_modern').$type<string[]>().notNull().default([]),
+	variantsTraditional: jsonb('variants_traditional').$type<string[]>().notNull().default([]),
+	grammarTags: jsonb('grammar_tags').$type<string[]>().notNull().default([]),
+	notes: text('notes').notNull().default(''),
+	upvotes: integer('upvotes').notNull().default(0),
+	downvotes: integer('downvotes').notNull().default(0),
+	status: text('status').notNull().default('community'),
+	authorName: text('author_name').notNull().default('Community'),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+export const suggestions = pgTable('suggestions', {
+	id: serial('id').primaryKey(),
+	entryId: integer('entry_id').references(() => entries.id, { onDelete: 'set null' }),
+	sourceText: text('source_text').notNull(),
+	direction: text('direction').notNull(),
+	dialectStyle: text('dialect_style').notNull(),
+	proposedTranslation: text('proposed_translation').notNull(),
+	notes: text('notes').notNull().default(''),
+	authorName: text('author_name').notNull().default('Anonym'),
+	upvotes: integer('upvotes').notNull().default(0),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+export type EntryRow = typeof entries.$inferSelect;
+export type NewEntryRow = typeof entries.$inferInsert;
+export type SuggestionRow = typeof suggestions.$inferSelect;

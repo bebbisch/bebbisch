@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-basel-red: #d91c24;
+	--color-basel-ink: #171717;
+}

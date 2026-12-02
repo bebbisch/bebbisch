@@ -1,0 +1,52 @@
+import { json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
+import { createEntry, listEntries } from '$lib/server/db';
+
+export const GET: RequestHandler = async ({ url }) => {
+	const q = url.searchParams.get('q') ?? undefined;
+	const entries = await listEntries(q, 100);
+	return json({ entries });
+};
+
+export const POST: RequestHandler = async ({ request }) => {
+	let body: Record<string, unknown>;
+	try {
+		body = await request.json();
+	} catch {
+		return json({ error: 'Ungültiges JSON.' }, { status: 400 });
+	}
+
+	const de = typeof body.de === 'string' ? body.de.trim() : '';
+	const bsModern = typeof body.bsModern === 'string' ? body.bsModern.trim() : '';
+	const bsTraditional = typeof body.bsTraditional === 'string' ? body.bsTraditional.trim() : '';
+	const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+	const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : 'Community';
+	const licenseAccepted = body.licenseAccepted === true;
+	const grammarTags = Array.isArray(body.grammarTags)
+		? body.grammarTags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+		: [];
+
+	if (!licenseAccepted) {
+		return json(
+			{ error: 'Bitte bestätige, dass der Beitrag eigenständig verfasst ist (CC BY-SA 4.0).' },
+			{ status: 400 }
+		);
+	}
+	if (!de || !bsModern || !bsTraditional) {
+		return json(
+			{ error: 'Bitte fülle Hochdeutsch, modernes Baslerdütsch und traditionelles Baseldytsch aus.' },
+			{ status: 400 }
+		);
+	}
+
+	const entry = await createEntry({
+		de,
+		bsModern,
+		bsTraditional,
+		grammarTags,
+		notes,
+		authorName
+	});
+
+	return json({ entry }, { status: 201 });
+};
