@@ -1,5 +1,5 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { Pool } from 'pg';
 import * as schema from './schema';
 import type { EntryRow, SuggestionRow } from './schema';
@@ -24,11 +24,16 @@ export function resolveDatabaseUrl(): string | null {
 	return null;
 }
 
+export function isDirectCommunityReviewEnabled(): boolean {
+	return process.env.COMMUNITY_DIRECT_REVIEW === 'true';
+}
+
+const VERIFIED_UPVOTE_THRESHOLD = 3;
+
 let pool: Pool | null = null;
 let dbInstance: NodePgDatabase<typeof schema> | null = null;
 let initialized = false;
 
-// In-memory fallback so local dev works even without PostgreSQL
 const memoryEntries: EntryRow[] = starterPhrases.map((p, idx) => ({
 	id: idx + 1,
 	slug: p.id,
@@ -41,6 +46,7 @@ const memoryEntries: EntryRow[] = starterPhrases.map((p, idx) => ({
 	notes: p.notes ?? '',
 	upvotes: 3 + (starterPhrases.length - idx),
 	downvotes: 0,
+	flags: 0,
 	status: 'verified',
 	authorName: 'Bebbisch.ch Starter',
 	createdAt: new Date()
@@ -101,7 +107,8 @@ async function ensureSchemaAndSeed(
 			notes TEXT NOT NULL DEFAULT '',
 			upvotes INTEGER NOT NULL DEFAULT 0,
 			downvotes INTEGER NOT NULL DEFAULT 0,
-			status TEXT NOT NULL DEFAULT 'community',
+			flags INTEGER NOT NULL DEFAULT 0,
+			status TEXT NOT NULL DEFAULT 'pending',
 			author_name TEXT NOT NULL DEFAULT 'Community',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
@@ -116,8 +123,15 @@ async function ensureSchemaAndSeed(
 			notes TEXT NOT NULL DEFAULT '',
 			author_name TEXT NOT NULL DEFAULT 'Anonym',
 			upvotes INTEGER NOT NULL DEFAULT 0,
+			flags INTEGER NOT NULL DEFAULT 0,
+			status TEXT NOT NULL DEFAULT 'pending',
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
+
+		-- Idempotent upgrades for existing v0.1.x installations
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS flags INTEGER NOT NULL DEFAULT 0;
+		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS flags INTEGER NOT NULL DEFAULT 0;
+		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
 	`);
 
 	const existing = await db.select({ count: sql<number>`count(*)::int` }).from(schema.entries);
@@ -136,6 +150,7 @@ async function ensureSchemaAndSeed(
 					notes: p.notes ?? '',
 					upvotes: 5,
 					downvotes: 0,
+					flags: 0,
 					status: 'verified',
 					authorName: 'Bebbisch.ch Starter'
 				})
@@ -144,14 +159,23 @@ async function ensureSchemaAndSeed(
 	}
 }
 
+/**
+ * Lists only publicly approved entries ('community' or 'verified').
+ */
 export async function listEntries(query?: string, limit = 50): Promise<EntryRow[]> {
 	const db = await getDb();
 	const trimmed = query?.trim();
+	const publicStatuses = ['community', 'verified'];
 
 	if (!db) {
-		if (!trimmed) return [...memoryEntries].sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes)).slice(0, limit);
+		const pub = memoryEntries.filter((e) => publicStatuses.includes(e.status));
+		if (!trimmed) {
+			return [...pub]
+				.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
+				.slice(0, limit);
+		}
 		const q = trimmed.toLowerCase();
-		return memoryEntries
+		return pub
 			.filter(
 				(e) =>
 					e.de.toLowerCase().includes(q) ||
@@ -162,27 +186,52 @@ export async function listEntries(query?: string, limit = 50): Promise<EntryRow[
 			.slice(0, limit);
 	}
 
+	const statusFilter = inArray(schema.entries.status, publicStatuses);
+
 	if (trimmed) {
 		const pattern = `%${trimmed}%`;
 		return db
 			.select()
 			.from(schema.entries)
 			.where(
-				or(
-					ilike(schema.entries.de, pattern),
-					ilike(schema.entries.bsModern, pattern),
-					ilike(schema.entries.bsTraditional, pattern),
-					ilike(schema.entries.notes, pattern)
+				and(
+					statusFilter,
+					or(
+						ilike(schema.entries.de, pattern),
+						ilike(schema.entries.bsModern, pattern),
+						ilike(schema.entries.bsTraditional, pattern),
+						ilike(schema.entries.notes, pattern)
+					)
 				)
 			)
-			.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`), desc(schema.entries.createdAt))
+			.orderBy(
+				desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
+				desc(schema.entries.createdAt)
+			)
 			.limit(limit);
 	}
 
 	return db
 		.select()
 		.from(schema.entries)
-		.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`), desc(schema.entries.createdAt))
+		.where(statusFilter)
+		.orderBy(
+			desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
+			desc(schema.entries.createdAt)
+		)
+		.limit(limit);
+}
+
+export async function listPendingEntries(limit = 100): Promise<EntryRow[]> {
+	const db = await getDb();
+	if (!db) {
+		return memoryEntries.filter((e) => e.status === 'pending' || e.flags > 0).slice(0, limit);
+	}
+	return db
+		.select()
+		.from(schema.entries)
+		.where(or(eq(schema.entries.status, 'pending'), sql`${schema.entries.flags} > 0`))
+		.orderBy(desc(schema.entries.flags), desc(schema.entries.createdAt))
 		.limit(limit);
 }
 
@@ -193,8 +242,11 @@ export async function createEntry(input: {
 	grammarTags?: string[];
 	notes?: string;
 	authorName?: string;
+	status?: 'pending' | 'community' | 'verified';
 }): Promise<EntryRow> {
 	const slug = `bs-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+	const initialStatus =
+		input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
 	const db = await getDb();
 
 	if (!db) {
@@ -210,7 +262,8 @@ export async function createEntry(input: {
 			notes: input.notes?.trim() ?? '',
 			upvotes: 1,
 			downvotes: 0,
-			status: 'community',
+			flags: 0,
+			status: initialStatus,
 			authorName: input.authorName?.trim() || 'Community',
 			createdAt: new Date()
 		};
@@ -229,7 +282,8 @@ export async function createEntry(input: {
 			notes: input.notes?.trim() ?? '',
 			upvotes: 1,
 			downvotes: 0,
-			status: 'community',
+			flags: 0,
+			status: initialStatus,
 			authorName: input.authorName?.trim() || 'Community'
 		})
 		.returning();
@@ -243,8 +297,14 @@ export async function voteEntry(id: number, vote: 'up' | 'down'): Promise<EntryR
 	if (!db) {
 		const found = memoryEntries.find((e) => e.id === id);
 		if (!found) return null;
-		if (vote === 'up') found.upvotes += 1;
-		else found.downvotes += 1;
+		if (vote === 'up') {
+			found.upvotes += 1;
+			if (found.status === 'community' && found.upvotes - found.downvotes >= VERIFIED_UPVOTE_THRESHOLD) {
+				found.status = 'verified';
+			}
+		} else {
+			found.downvotes += 1;
+		}
 		return found;
 	}
 
@@ -252,13 +312,101 @@ export async function voteEntry(id: number, vote: 'up' | 'down'): Promise<EntryR
 		.update(schema.entries)
 		.set(
 			vote === 'up'
-				? { upvotes: sql`${schema.entries.upvotes} + 1` }
+				? {
+						upvotes: sql`${schema.entries.upvotes} + 1`,
+						status: sql`CASE WHEN ${schema.entries.status} = 'community' AND (${schema.entries.upvotes} + 1 - ${schema.entries.downvotes}) >= ${VERIFIED_UPVOTE_THRESHOLD} THEN 'verified' ELSE ${schema.entries.status} END`
+					}
 				: { downvotes: sql`${schema.entries.downvotes} + 1` }
 		)
 		.where(eq(schema.entries.id, id))
 		.returning();
 
 	return updated ?? null;
+}
+
+/**
+ * Community privacy/spam flag: immediately moves a community entry back to moderation queue!
+ */
+export async function flagEntry(id: number): Promise<EntryRow | null> {
+	const db = await getDb();
+
+	if (!db) {
+		const found = memoryEntries.find((e) => e.id === id);
+		if (!found) return null;
+		found.flags += 1;
+		if (found.status !== 'verified') {
+			found.status = 'pending';
+		}
+		return found;
+	}
+
+	const [updated] = await db
+		.update(schema.entries)
+		.set({
+			flags: sql`${schema.entries.flags} + 1`,
+			status: sql`CASE WHEN ${schema.entries.status} = 'verified' THEN 'verified' ELSE 'pending' END`
+		})
+		.where(eq(schema.entries.id, id))
+		.returning();
+
+	return updated ?? null;
+}
+
+export async function updateEntryModeration(
+	id: number,
+	patch: {
+		de?: string;
+		bsModern?: string;
+		bsTraditional?: string;
+		notes?: string;
+		status?: 'pending' | 'community' | 'verified';
+		clearFlags?: boolean;
+	}
+): Promise<EntryRow | null> {
+	const db = await getDb();
+
+	if (!db) {
+		const found = memoryEntries.find((e) => e.id === id);
+		if (!found) return null;
+		if (patch.de !== undefined) found.de = patch.de.trim();
+		if (patch.bsModern !== undefined) found.bsModern = patch.bsModern.trim();
+		if (patch.bsTraditional !== undefined) found.bsTraditional = patch.bsTraditional.trim();
+		if (patch.notes !== undefined) found.notes = patch.notes.trim();
+		if (patch.status !== undefined) found.status = patch.status;
+		if (patch.clearFlags) found.flags = 0;
+		return found;
+	}
+
+	const updates: Record<string, unknown> = {};
+	if (patch.de !== undefined) updates.de = patch.de.trim();
+	if (patch.bsModern !== undefined) updates.bsModern = patch.bsModern.trim();
+	if (patch.bsTraditional !== undefined) updates.bsTraditional = patch.bsTraditional.trim();
+	if (patch.notes !== undefined) updates.notes = patch.notes.trim();
+	if (patch.status !== undefined) updates.status = patch.status;
+	if (patch.clearFlags) updates.flags = 0;
+
+	const [updated] = await db
+		.update(schema.entries)
+		.set(updates)
+		.where(eq(schema.entries.id, id))
+		.returning();
+
+	return updated ?? null;
+}
+
+export async function deleteEntry(id: number): Promise<boolean> {
+	const db = await getDb();
+	if (!db) {
+		const idx = memoryEntries.findIndex((e) => e.id === id);
+		if (idx === -1) return false;
+		memoryEntries.splice(idx, 1);
+		return true;
+	}
+	const deleted = await db
+		.delete(schema.entries)
+		.where(eq(schema.entries.id, id))
+		.returning({ id: schema.entries.id });
+	return deleted.length > 0;
 }
 
 export async function createSuggestion(input: {
@@ -283,6 +431,8 @@ export async function createSuggestion(input: {
 			notes: input.notes?.trim() ?? '',
 			authorName: input.authorName?.trim() || 'Anonym',
 			upvotes: 1,
+			flags: 0,
+			status: 'pending',
 			createdAt: new Date()
 		};
 		memorySuggestions.unshift(row);
@@ -299,15 +449,72 @@ export async function createSuggestion(input: {
 			proposedTranslation: input.proposedTranslation.trim(),
 			notes: input.notes?.trim() ?? '',
 			authorName: input.authorName?.trim() || 'Anonym',
-			upvotes: 1
+			upvotes: 1,
+			flags: 0,
+			status: 'pending'
 		})
 		.returning();
 
 	return inserted;
 }
 
-export async function listSuggestions(limit = 30): Promise<SuggestionRow[]> {
+export async function listPendingSuggestions(limit = 100): Promise<SuggestionRow[]> {
 	const db = await getDb();
-	if (!db) return memorySuggestions.slice(0, limit);
-	return db.select().from(schema.suggestions).orderBy(desc(schema.suggestions.createdAt)).limit(limit);
+	if (!db) return memorySuggestions.filter((s) => s.status === 'pending').slice(0, limit);
+	return db
+		.select()
+		.from(schema.suggestions)
+		.where(eq(schema.suggestions.status, 'pending'))
+		.orderBy(desc(schema.suggestions.createdAt))
+		.limit(limit);
+}
+
+export async function approveSuggestionToEntry(
+	suggestionId: number,
+	override: {
+		de: string;
+		bsModern: string;
+		bsTraditional: string;
+		notes?: string;
+		targetStatus?: 'community' | 'verified';
+	}
+): Promise<EntryRow | null> {
+	const db = await getDb();
+
+	const created = await createEntry({
+		de: override.de,
+		bsModern: override.bsModern,
+		bsTraditional: override.bsTraditional,
+		notes: override.notes,
+		status: override.targetStatus ?? 'community',
+		authorName: 'Community-Vorschlag'
+	});
+
+	if (!db) {
+		const found = memorySuggestions.find((s) => s.id === suggestionId);
+		if (found) found.status = 'approved';
+		return created;
+	}
+
+	await db
+		.update(schema.suggestions)
+		.set({ status: 'approved', entryId: created.id })
+		.where(eq(schema.suggestions.id, suggestionId));
+
+	return created;
+}
+
+export async function deleteSuggestion(id: number): Promise<boolean> {
+	const db = await getDb();
+	if (!db) {
+		const idx = memorySuggestions.findIndex((s) => s.id === id);
+		if (idx === -1) return false;
+		memorySuggestions.splice(idx, 1);
+		return true;
+	}
+	const deleted = await db
+		.delete(schema.suggestions)
+		.where(eq(schema.suggestions.id, id))
+		.returning({ id: schema.suggestions.id });
+	return deleted.length > 0;
 }

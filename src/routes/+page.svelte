@@ -5,6 +5,7 @@
 		LocalBrowserTranslator,
 		type LocalEngineState
 	} from '$lib/browser/localEngine';
+	import { checkForSensitiveData } from '$lib/shared/pii';
 
 	let { data }: { data: PageData } = $props();
 
@@ -39,9 +40,11 @@
 
 	// Suggestion form state
 	let showSuggestionForm = $state(false);
+	let suggestionSourceText = $state('');
 	let suggestionText = $state('');
 	let suggestionNotes = $state('');
 	let suggestionAuthor = $state('');
+	let suggestionError = $state('');
 	let suggestionSaved = $state(false);
 	let suggestionSubmitting = $state(false);
 
@@ -50,6 +53,8 @@
 	const entries = $derived(entriesOverride ?? data.entries);
 	let searchQuery = $state('');
 	let votedIds = $state<Record<number, 'up' | 'down'>>({});
+	let flaggedIds = $state<Record<number, boolean>>({});
+	let entrySubmittedNotice = $state('');
 	let copied = $state(false);
 
 	// New entry modal/form state
@@ -154,7 +159,17 @@
 	}
 
 	async function submitSuggestion() {
-		if (!suggestionText.trim() || !inputText.trim()) return;
+		suggestionError = '';
+		const src = (suggestionSourceText || inputText).trim();
+		const prop = suggestionText.trim();
+		if (!src || !prop) return;
+
+		const pii = checkForSensitiveData(src, prop, suggestionNotes);
+		if (!pii.ok) {
+			suggestionError = `Datenschutz-Schutz: ${pii.reasons.join(' · ')}. Bitte anonymisiere den Satz zuerst.`;
+			return;
+		}
+
 		suggestionSubmitting = true;
 		try {
 			const res = await fetch('/api/suggestions', {
@@ -162,22 +177,38 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					entryId: result?.matchedEntryId ?? null,
-					sourceText: inputText,
+					sourceText: src,
 					direction,
 					dialectStyle: style,
-					proposedTranslation: suggestionText,
+					proposedTranslation: prop,
 					notes: suggestionNotes,
 					authorName: suggestionAuthor || 'Anonym'
 				})
 			});
-			if (res.ok) {
-				suggestionSaved = true;
-				suggestionText = '';
-				suggestionNotes = '';
-				showSuggestionForm = false;
+			const payload = await res.json();
+			if (!res.ok) {
+				suggestionError = payload.error ?? 'Vorschlag konnte nicht gespeichert werden.';
+				return;
 			}
+			suggestionSaved = true;
+			suggestionSourceText = '';
+			suggestionText = '';
+			suggestionNotes = '';
+			showSuggestionForm = false;
 		} finally {
 			suggestionSubmitting = false;
+		}
+	}
+
+	async function handleFlag(id: number) {
+		if (flaggedIds[id]) return;
+		flaggedIds = { ...flaggedIds, [id]: true };
+		const res = await fetch(`/api/entries/${id}/flag`, { method: 'POST' });
+		if (res.ok) {
+			const payload = await res.json();
+			if (payload.hidden) {
+				entriesOverride = entries.filter((e) => e.id !== id);
+			}
 		}
 	}
 
@@ -209,6 +240,14 @@
 	async function submitNewEntry(e: SubmitEvent) {
 		e.preventDefault();
 		newEntryError = '';
+		entrySubmittedNotice = '';
+
+		const pii = checkForSensitiveData(newDe, newModern, newTraditional, newNotes);
+		if (!pii.ok) {
+			newEntryError = `Datenschutz-Schutz: ${pii.reasons.join(' · ')}. Bitte entferne persönliche Daten.`;
+			return;
+		}
+
 		newEntrySubmitting = true;
 		try {
 			const res = await fetch('/api/entries', {
@@ -232,7 +271,13 @@
 				newEntryError = payload.error ?? 'Speichern fehlgeschlagen.';
 				return;
 			}
-			entriesOverride = [payload.entry, ...entries];
+			if (payload.pending) {
+				entrySubmittedNotice =
+					'Merci vilmol! Dein Beitrag wurde gespeichert und erscheint im Glossar, sobald er kurz auf Datenschutz geprüft wurde.';
+			} else {
+				entriesOverride = [payload.entry, ...entries];
+				entrySubmittedNotice = 'Merci vilmol! Dein Beitrag ist jetzt live im Community-Glossar.';
+			}
 			newDe = '';
 			newModern = '';
 			newTraditional = '';
@@ -488,6 +533,8 @@
 							type="button"
 							onclick={() => {
 								showSuggestionForm = !showSuggestionForm;
+								suggestionError = '';
+								if (!suggestionSourceText) suggestionSourceText = inputText.trim();
 								if (!suggestionText) suggestionText = result?.translation ?? '';
 							}}
 							class="text-xs font-medium text-stone-600 hover:text-basel-red transition cursor-pointer"
@@ -507,7 +554,7 @@
 
 				{#if suggestionSaved}
 					<div class="mt-3 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-900">
-						Merci vilmol! Dein Verbesserungsvorschlag wurde für die Community gespeichert.
+						Merci vilmol! Dein Vorschlag wurde privat zur Prüfung eingereicht und verbessert nach Freigabe das Glossar &amp; die KI.
 					</div>
 				{/if}
 
@@ -516,6 +563,20 @@
 						<div class="text-xs font-semibold text-stone-800">
 							Wie würdest du das auf {style === 'traditional' ? 'traditionellem Baseldytsch' : 'modernem Baslerdütsch'} sagen?
 						</div>
+						<p class="text-[11px] text-stone-500">
+							Bitte nur allgemeine Sätze ohne Namen, Telefonnummern oder private Daten einreichen (max. 240 Zeichen).
+						</p>
+						{#if suggestionError}
+							<div class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-800">
+								{suggestionError}
+							</div>
+						{/if}
+						<input
+							type="text"
+							bind:value={suggestionSourceText}
+							placeholder="Ausgangssatz (kannst du hier kürzen/anonymisieren)..."
+							class="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs focus:border-stone-400 focus:bg-white focus:outline-none"
+						/>
 						<input
 							type="text"
 							bind:value={suggestionText}
@@ -599,6 +660,13 @@
 				{showNewEntryForm ? 'Formular schliessen' : '+ Neuen Satz beitragen'}
 			</button>
 		</div>
+
+		<!-- New Entry Submitted Notice -->
+		{#if entrySubmittedNotice}
+			<div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+				{entrySubmittedNotice}
+			</div>
+		{/if}
 
 		<!-- New Entry Form -->
 		{#if showNewEntryForm}
@@ -751,8 +819,23 @@
 							</div>
 						</div>
 
-						<!-- Voting -->
+						<!-- Voting & Flag -->
 						<div class="flex items-center gap-1.5 self-end sm:self-start">
+							{#if entry.status === 'verified'}
+								<span
+									class="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-1 text-[11px] font-semibold text-emerald-800"
+									title="Von der Community verifiziert"
+								>
+									✓
+								</span>
+							{:else}
+								<span
+									class="rounded-md bg-amber-50 border border-amber-200 px-2 py-1 text-[11px] font-medium text-amber-800"
+									title="In Community-Abstimmung (ab 3 Upvotes verifiziert)"
+								>
+									Abstimmung
+								</span>
+							{/if}
 							<button
 								type="button"
 								disabled={Boolean(votedIds[entry.id])}
@@ -774,6 +857,16 @@
 								title="Verbesserungsbedarf"
 							>
 								▼ {entry.downvotes}
+							</button>
+							<button
+								type="button"
+								disabled={Boolean(flaggedIds[entry.id])}
+								onclick={() => handleFlag(entry.id)}
+								class="inline-flex items-center rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs text-stone-400 hover:border-rose-200 hover:text-rose-600 disabled:opacity-40 transition cursor-pointer"
+								title="Datenschutzproblem oder Spam melden"
+								aria-label="Eintrag melden"
+							>
+								⚑
 							</button>
 						</div>
 					</div>

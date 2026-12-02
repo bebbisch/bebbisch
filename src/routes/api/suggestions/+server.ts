@@ -1,9 +1,14 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createSuggestion, listSuggestions } from '$lib/server/db';
+import { createSuggestion, listPendingSuggestions } from '$lib/server/db';
+import { checkForSensitiveData } from '$lib/shared/pii';
 
-export const GET: RequestHandler = async () => {
-	const suggestions = await listSuggestions(30);
+export const GET: RequestHandler = async ({ locals }) => {
+	// Never expose unmoderated suggestions publicly (privacy protection)
+	if (!locals.user?.isModerator) {
+		return json({ error: 'Anmeldung als Moderator erforderlich.' }, { status: 401 });
+	}
+	const suggestions = await listPendingSuggestions(100);
 	return json({ suggestions });
 };
 
@@ -31,6 +36,16 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
+	const pii = checkForSensitiveData(sourceText, proposedTranslation, notes);
+	if (!pii.ok) {
+		return json(
+			{
+				error: `Datenschutz-Schutz: ${pii.reasons.join(' · ')}. Bitte anonymisiere den Satz vor dem Absenden.`
+			},
+			{ status: 400 }
+		);
+	}
+
 	const suggestion = await createSuggestion({
 		entryId,
 		sourceText,
@@ -41,5 +56,5 @@ export const POST: RequestHandler = async ({ request }) => {
 		authorName
 	});
 
-	return json({ suggestion }, { status: 201 });
+	return json({ suggestion, pending: true }, { status: 201 });
 };

@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { createEntry, listEntries } from '$lib/server/db';
+import { checkForSensitiveData } from '$lib/shared/pii';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const q = url.searchParams.get('q') ?? undefined;
@@ -8,7 +9,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	return json({ entries });
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	let body: Record<string, unknown>;
 	try {
 		body = await request.json();
@@ -39,14 +40,25 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
+	const pii = checkForSensitiveData(de, bsModern, bsTraditional, notes);
+	if (!pii.ok) {
+		return json(
+			{
+				error: `Datenschutz-Schutz: ${pii.reasons.join(' · ')}. Bitte entferne persönliche Daten vor dem Einreichen.`
+			},
+			{ status: 400 }
+		);
+	}
+
 	const entry = await createEntry({
 		de,
 		bsModern,
 		bsTraditional,
 		grammarTags,
 		notes,
-		authorName
+		authorName,
+		status: locals.user?.isModerator ? 'community' : undefined
 	});
 
-	return json({ entry }, { status: 201 });
+	return json({ entry, pending: entry.status === 'pending' }, { status: 201 });
 };

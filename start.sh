@@ -13,14 +13,25 @@ fi
 
 mkdir -p /app/data
 
+# Persist a stable random session secret across container restarts
+if [[ ! -f /app/data/.session_secret ]]; then
+    node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))" > /app/data/.session_secret
+    chmod 600 /app/data/.session_secret
+fi
+export SESSION_SECRET="$(cat /app/data/.session_secret)"
+
 # Create an optional env file template in persistent /app/data on first boot
 if [[ ! -f /app/data/env ]]; then
     cat <<'EOF' > /app/data/env
 # Optionale Konfiguration für Bebbisch.ch (nach Änderungen App in Cloudron neu starten)
-# OpenAI-kompatibler Endpunkt (z. B. Apertus via Infomaniak / Swiss AI / Ollama):
-# LLM_API_URL=https://api.infomaniak.com/1/ai/<product_id>/openai/v1
+# OpenAI-kompatibler Endpunkt (z. B. Public AI / Infomaniak / Ollama):
+# LLM_API_URL=https://api.publicai.co/v1
 # LLM_API_KEY=dein-api-key
-# LLM_MODEL=swiss-ai/apertus-70b-instruct
+# LLM_MODEL=swiss-ai/apertus-v1.5-70b
+#
+# Optional: Moderation & Community-Verhalten
+# COMMUNITY_DIRECT_REVIEW=false   # true = PII-geprüfte Einträge sofort in Community-Abstimmung
+# ADMIN_EMAILS=                   # leer = alle über Cloudron OIDC berechtigten User dürfen moderieren
 EOF
 fi
 

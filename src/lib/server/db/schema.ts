@@ -12,7 +12,9 @@ export const entries = pgTable('entries', {
 	notes: text('notes').notNull().default(''),
 	upvotes: integer('upvotes').notNull().default(0),
 	downvotes: integer('downvotes').notNull().default(0),
-	status: text('status').notNull().default('community'),
+	flags: integer('flags').notNull().default(0),
+	// 'pending' (moderation queue) | 'community' (published, open for voting) | 'verified' (community/admin verified)
+	status: text('status').notNull().default('pending'),
 	authorName: text('author_name').notNull().default('Community'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
@@ -27,6 +29,9 @@ export const suggestions = pgTable('suggestions', {
 	notes: text('notes').notNull().default(''),
 	authorName: text('author_name').notNull().default('Anonym'),
 	upvotes: integer('upvotes').notNull().default(0),
+	flags: integer('flags').notNull().default(0),
+	// 'pending' | 'approved' | 'rejected'
+	status: text('status').notNull().default('pending'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 

@@ -58,6 +58,12 @@
 				Code: MIT · Sprachdaten: CC BY-SA 4.0.
 			</div>
 			<div class="flex flex-wrap items-center gap-3">
+				<a href="/datenschutz" class="underline decoration-stone-300 hover:text-stone-800">
+					Datenschutz
+				</a>
+				<a href="/admin" class="underline decoration-stone-300 hover:text-stone-800">
+					Moderation
+				</a>
 				<a href="/api/export?format=jsonl" class="underline decoration-stone-300 hover:text-stone-800">
 					JSONL-Export
 				</a>

@@ -5,14 +5,18 @@
   "author": "Bebbisch.ch Contributors",
   "description": "Offener Community-Übersetzer für modernes Baslerdütsch und traditionelles Baseldytsch (DE ↔ BS) mit Bewertungen, Glossar, Open-Data-Export (CC BY-SA 4.0) und optionaler lokaler WebGPU/WASM-KI im Browser.",
   "tagline": "Open-Source Baslerdütsch & Baseldytsch Übersetzer",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "minBoxVersion": "10.0.0",
   "healthCheckPath": "/api/health",
   "httpPort": 3000,
   "memoryLimit": 536870912,
   "addons": {
     "postgresql": {},
-    "localstorage": {}
+    "localstorage": {},
+    "oidc": {
+      "loginRedirectUri": "/auth/callback",
+      "logoutRedirectUri": "/"
+    }
   },
   "website": "https://bebbisch.ch",
   "packageUrl": "https://github.com/bebbisch/bebbisch",
