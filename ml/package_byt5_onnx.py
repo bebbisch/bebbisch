@@ -67,6 +67,7 @@ def merge_byt5_decoders(decoder_path: Path, decoder_with_past_path: Path, out_pa
         decoder=str(decoder_path),
         decoder_with_past=str(decoder_with_past_path),
         save_path=str(out_path),
+        strict=False,
     )
     if not out_path.exists() and merged is not None:
         onnx.save_model(merged, str(out_path))
