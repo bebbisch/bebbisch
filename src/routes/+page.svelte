@@ -54,6 +54,8 @@
 	let selectedVariant = $state<string | null>(null);
 	let inspectedWord = $state<GlossaryLikeEntry | null>(null);
 	let copied = $state(false);
+	let confirming = $state(false);
+	let confirmedKeys = $state<Record<string, boolean>>({});
 
 	// Voice input (Web Speech API)
 	let supportsSpeech = $state(false);
@@ -114,6 +116,14 @@
 
 	// Active displayed translation (primary or user-swapped variant)
 	const displayedTranslation = $derived(selectedVariant ?? result?.translation ?? '');
+
+	const currentConfirmKey = $derived(
+		result ? `${direction}|${style}|${inputText.trim()}|${displayedTranslation.trim()}` : ''
+	);
+	const isCurrentConfirmed = $derived(
+		Boolean(currentConfirmKey && confirmedKeys[currentConfirmKey]) ||
+			Boolean(result?.matchedEntryId && votedIds[result.matchedEntryId] === 'up')
+	);
 
 	// Clickable variant pills (deduplicated, allowing smooth swap back to primary too!)
 	const activeVariants = $derived.by(() => {
@@ -456,6 +466,80 @@
 			setTimeout(() => (copied = false), 1500);
 		} catch {
 			// Ignore clipboard errors
+		}
+	}
+
+	async function confirmCurrentTranslation() {
+		const src = inputText.trim();
+		const out = displayedTranslation.trim();
+		if (!result || !src || !out || confirming || isCurrentConfirmed) return;
+
+		const key = currentConfirmKey;
+		confirming = true;
+		try {
+			// Existing dictionary entry -> direct positive upvote
+			if (result.matchedEntryId) {
+				await handleVote(result.matchedEntryId, 'up');
+				confirmedKeys = { ...confirmedKeys, [key]: true };
+				showToast('Danke! Übersetzung als korrekt bestätigt.');
+				return;
+			}
+
+			// New AI / ONNX / offline translation -> submit directly as confirmed entry
+			if (!pwa.isOnline) {
+				showToast('Offline – Bestätigung wird online unterstützt.');
+				return;
+			}
+
+			const other = (result.otherStyleTranslation ?? '').trim();
+			let de = '';
+			let bsModern = '';
+			let bsTraditional = '';
+
+			if (direction === 'de-to-bs') {
+				de = src;
+				bsModern = style === 'modern' ? out : other || convertBaselStyle(out, 'modern');
+				bsTraditional =
+					style === 'traditional' ? out : other || convertBaselStyle(out, 'traditional');
+			} else {
+				de = out;
+				bsModern = style === 'modern' ? src : convertBaselStyle(src, 'modern');
+				bsTraditional = style === 'traditional' ? src : convertBaselStyle(src, 'traditional');
+			}
+
+			const entryType = de.includes(' ') ? 'phrase' : 'word';
+			const sourceLabel = result.modelName ? ` (${result.modelName})` : '';
+			const res = await fetch('/api/entries', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					de,
+					bsModern,
+					bsTraditional,
+					entryType,
+					notes: `Übersetzung per «Passt»-Button bestätigt${sourceLabel}.`,
+					authorName: 'Community',
+					licenseAccepted: true
+				})
+			});
+
+			const payload = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				showToast(payload?.error || 'Konnte Bestätigung nicht speichern.');
+				return;
+			}
+
+			confirmedKeys = { ...confirmedKeys, [key]: true };
+			if (payload.pending) {
+				showToast('Danke! Übersetzung bestätigt & zur Freigabe eingereicht.');
+			} else {
+				showToast('Bestätigt & direkt ins Wörterbuch übernommen!');
+				void refreshEntries();
+			}
+		} catch {
+			showToast('Netzwerkfehler – bitte erneut versuchen.');
+		} finally {
+			confirming = false;
 		}
 	}
 
@@ -1109,7 +1193,32 @@
 				<!-- Output Action Bar (≥40px touch targets) -->
 				{#if result}
 					<div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/80 pt-3">
-						<div class="flex items-center gap-1">
+						<div class="flex flex-wrap items-center gap-1.5">
+							<button
+								type="button"
+								onclick={confirmCurrentTranslation}
+								disabled={confirming || isCurrentConfirmed}
+								title={isCurrentConfirmed
+									? 'Übersetzung bereits bestätigt'
+									: 'Übersetzung als korrekt bestätigen (CC BY-SA 4.0)'}
+								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition {isCurrentConfirmed
+									? 'border-emerald-300 bg-emerald-50 text-emerald-800 cursor-default'
+									: 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100/80 cursor-pointer disabled:opacity-60'}"
+							>
+								<svg
+									class="h-3.5 w-3.5"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M20 6 9 17l-5-5" />
+								</svg>
+								{confirming ? 'Speichere…' : isCurrentConfirmed ? 'Bestätigt' : 'Passt'}
+							</button>
 							<button
 								type="button"
 								onclick={() => openVariantSheet()}

@@ -414,7 +414,7 @@ async function loadAllSourceTriples() {
 				const bsTrad = String(r.bs_traditional).trim();
 				const bsMod = r.bs_modern
 					? String(r.bs_modern).trim()
-					: convertBaselStyle(bsTrad, 'traditional', 'modern');
+					: convertBaselStyle(bsTrad, 'modern');
 				if (!bsMod) continue;
 				triples.push({
 					id: String(r.id || `syn-${triples.length + 1}`),
