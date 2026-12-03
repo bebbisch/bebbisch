@@ -72,19 +72,15 @@ def apply_sample_weighting(rows: list[dict[str, Any]], seed: int = 42) -> list[d
 
 def export_byt5_to_onnx(model_dir: Path, onnx_dir: Path, quantize_int8: bool = True) -> None:
     """Exports the trained ByT5 checkpoint to ONNX (+ optional dynamic INT8 quantization)."""
+    from optimum.onnxruntime import ORTModelForSeq2SeqLM
+    from transformers import AutoTokenizer
+
     onnx_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        sys.executable,
-        "-m",
-        "optimum.exporters.onnx",
-        "--model",
-        str(model_dir),
-        "--task",
-        "text2text-generation-with-past",
-        str(onnx_dir),
-    ]
-    print(f"[ONNX] Exportiere ByT5 nach {onnx_dir} ...")
-    subprocess.run(cmd, check=True)
+    print(f"[ONNX] Exportiere ByT5 aus {model_dir} nach {onnx_dir} ...")
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+    ort_model = ORTModelForSeq2SeqLM.from_pretrained(str(model_dir), export=True)
+    ort_model.save_pretrained(str(onnx_dir))
+    tokenizer.save_pretrained(str(onnx_dir))
 
     if quantize_int8:
         from onnxruntime.quantization import QuantType, quantize_dynamic

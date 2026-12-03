@@ -53,23 +53,19 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def export_causal_lm_to_onnx(model_dir: Path, onnx_dir: Path) -> None:
     """Exports merged CausalLM checkpoint to ONNX with KV-cache for Transformers.js v4 & onnxruntime-node."""
+    from optimum.onnxruntime import ORTModelForCausalLM
+    from transformers import AutoTokenizer
+
     onnx_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        sys.executable,
-        "-m",
-        "optimum.exporters.onnx",
-        "--model",
-        str(model_dir),
-        "--task",
-        "text-generation-with-past",
-        str(onnx_dir),
-    ]
-    print(f"[ONNX] Exportiere Qwen3-Checkpoint nach {onnx_dir} ...")
-    subprocess.run(cmd, check=True)
+    print(f"[ONNX] Exportiere Qwen3-Checkpoint aus {model_dir} nach {onnx_dir} ...")
+    tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+    ort_model = ORTModelForCausalLM.from_pretrained(str(model_dir), export=True)
+    ort_model.save_pretrained(str(onnx_dir))
+    tokenizer.save_pretrained(str(onnx_dir))
     print(
         f"[ONNX] Export abgeschlossen in {onnx_dir}.\n"
         "       Tipp für 4-Bit WebGPU/CPU Quantisierung (q4): "
-        "`optimum-cli onnxruntime quantize` oder Transformers.js `scripts/quantize.py` anwenden."
+        "ONNX Runtime MatMulNBits oder Transformers.js Quantisierung anwenden."
     )
 
 
