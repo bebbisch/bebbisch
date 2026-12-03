@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
 	buildCausalSftMessages,
 	cleanModelTranslation,
+	decodeByT5,
+	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
 	splitSentencesForModel
@@ -11,10 +13,25 @@ import {
 test('localModelProtocol: infers ByT5, fine-tuned Bebbisch Causal SFT, and generic fallback models accurately', () => {
 	assert.equal(inferLocalModelArch('bebbisch/bebbisch-byt5-small-onnx'), 'byt5');
 	assert.equal(inferLocalModelArch('google/byt5-small'), 'byt5');
-	assert.equal(inferLocalModelArch('bebbisch/bebbisch-mt-v1-onnx'), 'causal-sft');
-	assert.equal(inferLocalModelArch('bebbisch/bebbisch-mt-v1-onnx', 'byt5'), 'byt5');
+	assert.equal(inferLocalModelArch('bebbisch/bebbisch-mt-v1-onnx'), 'byt5');
+	assert.equal(inferLocalModelArch('bebbisch/bebbisch-qwen3-0.6b-onnx'), 'causal-sft');
+	assert.equal(inferLocalModelArch('bebbisch/bebbisch-mt-v1-onnx', 'causal'), 'causal-sft');
 	assert.equal(inferLocalModelArch('onnx-community/Qwen2.5-0.5B-Instruct'), 'causal-generic');
 	assert.equal(inferLocalModelArch('custom-model', 'causal'), 'causal-sft');
+});
+
+test('localModelProtocol: encodeByT5 and decodeByT5 match Hugging Face ByT5 UTF-8 byte offsets', () => {
+	const prompt = '<de2bs_mod> Grüezi, gön mir hüt uff Basel?';
+	const { inputIds, attentionMask } = encodeByT5(prompt);
+	assert.equal(inputIds.length, attentionMask.length);
+	// '<' is ASCII 60 -> 60 + 3 = 63, trailing EOS = 1
+	assert.equal(inputIds[0], 63n);
+	assert.equal(inputIds[inputIds.length - 1], 1n);
+	assert.equal(attentionMask[inputIds.length - 1], 1n);
+
+	// Round-trip including leading decoder_start_token_id=0 and trailing pad=0 after EOS=1
+	const generated = [0n, ...inputIds, 0n, 99n];
+	assert.equal(decodeByT5(generated), prompt);
 });
 
 test('localModelProtocol: formats ByT5 prefixes and compact SFT chat messages matching Python training scripts', () => {

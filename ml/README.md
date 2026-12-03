@@ -43,6 +43,9 @@ python3 ml/train_qwen3_grpo.py --stage all --sft-epochs 4 --grpo-steps 300 --exp
 python3 ml/eval_local_onnx.py --model-dir ml/artifacts/bebbisch-byt5-small/onnx --arch byt5 --out ml/artifacts/eval-byt5.json
 python3 ml/eval_local_onnx.py --model-dir ml/artifacts/bebbisch-qwen3-0.6b/onnx --arch causal --out ml/artifacts/eval-qwen3.json
 python3 ml/eval_local_onnx.py --compare ml/artifacts/eval-byt5.json ml/artifacts/eval-qwen3.json
+
+# 6. Gewinner (ByT5-small) als sauberes ~300 MB INT8-Paket für Transformers.js v4 / Cloudron / Browser verpacken
+python3 ml/package_byt5_onnx.py --source-dir ml/artifacts/bebbisch-byt5-small/onnx --output-dir ml/artifacts/bebbisch-mt-v1-onnx
 ```
 
 ## Lokaler Trockentest (ohne GPU)

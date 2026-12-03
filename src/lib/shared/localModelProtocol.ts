@@ -26,9 +26,63 @@ export function inferLocalModelArch(modelId: string, explicitArch?: string | nul
 		return 'byt5';
 	}
 	if (/bebbisch/.test(id)) {
-		return 'causal-sft';
+		if (/(?:qwen|lfm|smol|llama|gemma|causal)/.test(id)) {
+			return 'causal-sft';
+		}
+		return 'byt5';
 	}
 	return 'causal-generic';
+}
+
+const BYT5_PAD_ID = 0;
+const BYT5_EOS_ID = 1;
+const BYT5_OFFSET = 3; // 0=<pad>, 1=</s>, 2=<unk>, 3..258 = UTF-8 bytes 0..255
+const utf8Encoder = new TextEncoder();
+const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+
+/**
+ * Encodes text into ByT5 token IDs (100% bit-exact parity with Hugging Face ByT5Tokenizer).
+ * Needed because @huggingface/transformers v4 supports T5ForConditionalGeneration ONNX weights
+ * natively via AutoModelForSeq2SeqLM, but does not bundle ByT5Tokenizer yet.
+ */
+export function encodeByT5(
+	text: string,
+	maxLength = 320
+): { inputIds: BigInt64Array; attentionMask: BigInt64Array } {
+	const rawBytes = utf8Encoder.encode(text);
+	const maxBytes = Math.max(1, maxLength - 1);
+	const len = Math.min(rawBytes.length, maxBytes);
+	const inputIds = new BigInt64Array(len + 1);
+	const attentionMask = new BigInt64Array(len + 1);
+
+	for (let i = 0; i < len; i++) {
+		inputIds[i] = BigInt(rawBytes[i] + BYT5_OFFSET);
+		attentionMask[i] = 1n;
+	}
+	inputIds[len] = BigInt(BYT5_EOS_ID);
+	attentionMask[len] = 1n;
+
+	return { inputIds, attentionMask };
+}
+
+/**
+ * Decodes ByT5 generated token IDs back to UTF-8 text (skip_special_tokens=true parity).
+ */
+export function decodeByT5(tokenIds: ArrayLike<number | bigint>): string {
+	const bytes: number[] = [];
+	for (let i = 0; i < tokenIds.length; i++) {
+		const id = Number(tokenIds[i]);
+		if (id === BYT5_EOS_ID) {
+			break;
+		}
+		if (id === BYT5_PAD_ID) {
+			continue;
+		}
+		if (id >= BYT5_OFFSET && id <= 255 + BYT5_OFFSET) {
+			bytes.push(id - BYT5_OFFSET);
+		}
+	}
+	return utf8Decoder.decode(new Uint8Array(bytes));
 }
 
 /**

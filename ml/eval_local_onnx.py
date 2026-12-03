@@ -175,7 +175,20 @@ def run_benchmark(args: argparse.Namespace) -> None:
     print(f"[Eval] Lade {args.arch.upper()} ONNX-Modell auf CPU aus {model_dir} ...")
     tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
     if args.arch == "byt5":
-        model = ORTModelForSeq2SeqLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
+        packaged_enc = model_dir / "onnx" / "encoder_model_quantized.onnx"
+        packaged_dec = model_dir / "onnx" / "decoder_model_merged_quantized.onnx"
+        if packaged_enc.exists() and packaged_dec.exists():
+            print("[Eval] Erkannt: Verpacktes Transformers.js v4 INT8-Layout (onnx/*_quantized.onnx)")
+            model = ORTModelForSeq2SeqLM.from_pretrained(
+                str(model_dir),
+                subfolder="onnx",
+                encoder_file_name="encoder_model_quantized.onnx",
+                decoder_file_name="decoder_model_merged_quantized.onnx",
+                use_cache=True,
+                provider="CPUExecutionProvider",
+            )
+        else:
+            model = ORTModelForSeq2SeqLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
     else:
         model = ORTModelForCausalLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
         patch_causal_ort_head_dim(model)

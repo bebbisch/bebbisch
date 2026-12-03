@@ -4,6 +4,8 @@ import type { DialectStyle } from '$lib/shared/dialectCheck';
 import {
 	buildCausalSftMessages,
 	cleanModelTranslation,
+	decodeByT5,
+	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
 	splitSentencesForModel,
@@ -20,10 +22,14 @@ export interface LocalOnnxConfig {
 }
 
 type AnyPipeline = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>;
+type ByT5Runner = (input: string) => Promise<string>;
+type LoadedRuntime =
+	| { kind: 'byt5'; run: ByT5Runner }
+	| { kind: 'causal'; pipe: AnyPipeline };
 
-let cachedPipeline: AnyPipeline | null = null;
+let cachedRuntime: LoadedRuntime | null = null;
 let cachedKey = '';
-let loadingPromise: Promise<AnyPipeline> | null = null;
+let loadingPromise: Promise<LoadedRuntime> | null = null;
 
 /**
  * Resolves the self-hosted local ONNX server configuration from environment variables.
@@ -66,14 +72,14 @@ export function isLocalOnnxConfigured(): boolean {
 	return getLocalOnnxConfig().enabled;
 }
 
-async function ensureServerPipeline(cfg: LocalOnnxConfig): Promise<AnyPipeline> {
+async function ensureServerRuntime(cfg: LocalOnnxConfig): Promise<LoadedRuntime> {
 	if (!cfg.enabled || !cfg.modelId || !cfg.arch) {
 		throw new Error('Lokales ONNX-Modell ist nicht konfiguriert.');
 	}
 
 	const key = `${cfg.modelId}|${cfg.arch}|${cfg.dtype}`;
-	if (cachedPipeline && cachedKey === key) {
-		return cachedPipeline;
+	if (cachedRuntime && cachedKey === key) {
+		return cachedRuntime;
 	}
 
 	if (loadingPromise && cachedKey === key) {
@@ -81,29 +87,62 @@ async function ensureServerPipeline(cfg: LocalOnnxConfig): Promise<AnyPipeline> 
 	}
 
 	cachedKey = key;
-	loadingPromise = (async () => {
-		const { env, pipeline } = await import('@huggingface/transformers');
+	loadingPromise = (async (): Promise<LoadedRuntime> => {
+		const { AutoModelForSeq2SeqLM, Tensor, env, pipeline } = await import(
+			'@huggingface/transformers'
+		);
 		env.cacheDir = cfg.cacheDir;
 		env.allowLocalModels = cfg.isLocalPath;
 		env.allowRemoteModels = !cfg.isLocalPath;
 
-		const task = cfg.arch === 'byt5' ? 'text2text-generation' : 'text-generation';
 		const modelRef = cfg.isLocalPath ? path.resolve(cfg.modelId!) : cfg.modelId!;
 
 		console.log(
 			`[bebbisch] Lade lokales ONNX-Modell auf CPU (${cfg.arch}, dtype=${cfg.dtype}): ${modelRef}`
 		);
 
-		const pipe = (await pipeline(task, modelRef, {
+		if (cfg.arch === 'byt5') {
+			const model = await AutoModelForSeq2SeqLM.from_pretrained(modelRef, {
+				dtype: cfg.dtype as 'q8' | 'q4' | 'fp32' | 'fp16',
+				device: 'cpu'
+			});
+
+			const run: ByT5Runner = async (input: string) => {
+				const { inputIds, attentionMask } = encodeByT5(input, 320);
+				const inputTensor = new Tensor('int64', inputIds, [1, inputIds.length]);
+				const maskTensor = new Tensor('int64', attentionMask, [1, attentionMask.length]);
+				const output = (await model.generate({
+					inputs: inputTensor,
+					attention_mask: maskTensor,
+					max_new_tokens: 220,
+					num_beams: 2,
+					do_sample: false
+				})) as { data?: ArrayLike<number | bigint>; tolist?: () => unknown[] };
+
+				if (output?.data) {
+					return decodeByT5(output.data);
+				}
+				const rows = output?.tolist?.();
+				if (Array.isArray(rows) && Array.isArray(rows[0])) {
+					return decodeByT5(rows[0] as Array<number | bigint>);
+				}
+				return '';
+			};
+
+			cachedRuntime = { kind: 'byt5', run };
+			return cachedRuntime;
+		}
+
+		const pipe = (await pipeline('text-generation', modelRef, {
 			dtype: cfg.dtype as 'q8' | 'q4' | 'fp32' | 'fp16',
 			device: 'cpu'
 		})) as unknown as AnyPipeline;
 
-		cachedPipeline = pipe;
-		return pipe;
+		cachedRuntime = { kind: 'causal', pipe };
+		return cachedRuntime;
 	})().catch((err) => {
 		loadingPromise = null;
-		cachedPipeline = null;
+		cachedRuntime = null;
 		throw err;
 	});
 
@@ -112,7 +151,7 @@ async function ensureServerPipeline(cfg: LocalOnnxConfig): Promise<AnyPipeline> 
 
 /**
  * Translates text 100% locally on the server CPU using our own quantized ONNX model
- * (supports both ByT5 Seq2Seq and fine-tuned Qwen3/Edge CausalLM architectures).
+ * (supports both ByT5 Seq2Seq with native UTF-8 byte tokenizer and fine-tuned CausalLM architectures).
  */
 export async function translateWithLocalOnnx(params: {
 	text: string;
@@ -124,28 +163,18 @@ export async function translateWithLocalOnnx(params: {
 		throw new Error('LOCAL_ONNX_MODEL ist nicht gesetzt.');
 	}
 
-	const pipe = await ensureServerPipeline(cfg);
+	const runtime = await ensureServerRuntime(cfg);
 	const sentences = splitSentencesForModel(params.text);
 	const translatedParts: string[] = [];
 
 	for (const sentence of sentences) {
-		if (cfg.arch === 'byt5') {
+		if (runtime.kind === 'byt5') {
 			const input = formatByT5Input(sentence, params.direction, params.style);
-			const out = await pipe(input, {
-				max_new_tokens: 220,
-				num_beams: 2,
-				do_sample: false
-			});
-			const first = Array.isArray(out) ? out[0] : out;
-			const raw = String(
-				(first as { generated_text?: string; translation_text?: string })?.generated_text ??
-					(first as { translation_text?: string })?.translation_text ??
-					''
-			);
+			const raw = await runtime.run(input);
 			translatedParts.push(cleanModelTranslation(raw));
 		} else {
 			const messages = buildCausalSftMessages(sentence, params.direction, params.style);
-			const out = await pipe(messages, {
+			const out = await runtime.pipe(messages, {
 				max_new_tokens: 140,
 				do_sample: false,
 				return_full_text: false

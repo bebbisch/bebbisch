@@ -1,7 +1,9 @@
-import { env, pipeline } from '@huggingface/transformers';
+import { AutoModelForSeq2SeqLM, Tensor, env, pipeline } from '@huggingface/transformers';
 import {
 	buildCausalSftMessages,
 	cleanModelTranslation,
+	decodeByT5,
+	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
 	splitSentencesForModel,
@@ -17,8 +19,12 @@ env.useBrowserCache = true;
 const DEFAULT_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
 
 type AnyPipeline = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>;
+type ByT5Runner = (input: string) => Promise<string>;
+type BrowserRuntime =
+	| { kind: 'byt5'; run: ByT5Runner }
+	| { kind: 'causal'; pipe: AnyPipeline };
 
-let activePipe: AnyPipeline | null = null;
+let activeRuntime: BrowserRuntime | null = null;
 let activeDevice: 'webgpu' | 'wasm' = 'wasm';
 let activeModelId = DEFAULT_MODEL_ID;
 let activeArch: LocalModelArch = inferLocalModelArch(DEFAULT_MODEL_ID);
@@ -38,19 +44,18 @@ async function detectDevice(): Promise<'webgpu' | 'wasm'> {
 	return 'wasm';
 }
 
-async function ensureModel(modelId = DEFAULT_MODEL_ID, explicitArch?: string) {
+async function ensureModel(modelId = DEFAULT_MODEL_ID, explicitArch?: string): Promise<BrowserRuntime> {
 	const resolvedModelId = modelId?.trim() || DEFAULT_MODEL_ID;
 	const resolvedArch = inferLocalModelArch(resolvedModelId, explicitArch);
 
-	if (activePipe && activeModelId === resolvedModelId && activeArch === resolvedArch) {
-		return activePipe;
+	if (activeRuntime && activeModelId === resolvedModelId && activeArch === resolvedArch) {
+		return activeRuntime;
 	}
 
 	activeDevice = await detectDevice();
 	activeModelId = resolvedModelId;
 	activeArch = resolvedArch;
 
-	const task = resolvedArch === 'byt5' ? 'text2text-generation' : 'text-generation';
 	const dtype = resolvedArch === 'byt5' ? 'q8' : 'q4';
 
 	self.postMessage({
@@ -61,23 +66,57 @@ async function ensureModel(modelId = DEFAULT_MODEL_ID, explicitArch?: string) {
 		message: `Lade lokales Modell (${activeDevice.toUpperCase()}) in den Browser-Cache...`
 	});
 
-	const loadWithDevice = async (device: 'webgpu' | 'wasm') => {
-		const pipe = await pipeline(task, resolvedModelId, {
+	const loadWithDevice = async (device: 'webgpu' | 'wasm'): Promise<BrowserRuntime> => {
+		const progress_callback = (progress: Record<string, unknown>) => {
+			self.postMessage({
+				type: 'progress',
+				device,
+				progress
+			});
+		};
+
+		if (resolvedArch === 'byt5') {
+			const model = await AutoModelForSeq2SeqLM.from_pretrained(resolvedModelId, {
+				device,
+				dtype,
+				progress_callback
+			});
+
+			const run: ByT5Runner = async (input: string) => {
+				const { inputIds, attentionMask } = encodeByT5(input, 320);
+				const inputTensor = new Tensor('int64', inputIds, [1, inputIds.length]);
+				const maskTensor = new Tensor('int64', attentionMask, [1, attentionMask.length]);
+				const output = (await model.generate({
+					inputs: inputTensor,
+					attention_mask: maskTensor,
+					max_new_tokens: 220,
+					num_beams: 2,
+					do_sample: false
+				})) as { data?: ArrayLike<number | bigint>; tolist?: () => unknown[] };
+
+				if (output?.data) {
+					return decodeByT5(output.data);
+				}
+				const rows = output?.tolist?.();
+				if (Array.isArray(rows) && Array.isArray(rows[0])) {
+					return decodeByT5(rows[0] as Array<number | bigint>);
+				}
+				return '';
+			};
+
+			return { kind: 'byt5', run };
+		}
+
+		const pipe = await pipeline('text-generation', resolvedModelId, {
 			device,
 			dtype,
-			progress_callback: (progress: Record<string, unknown>) => {
-				self.postMessage({
-					type: 'progress',
-					device,
-					progress
-				});
-			}
+			progress_callback
 		});
-		return pipe as unknown as AnyPipeline;
+		return { kind: 'causal', pipe: pipe as unknown as AnyPipeline };
 	};
 
 	try {
-		activePipe = await loadWithDevice(activeDevice);
+		activeRuntime = await loadWithDevice(activeDevice);
 	} catch {
 		// If WebGPU shader/adapter fails on a specific GPU, gracefully fall back to WASM
 		if (activeDevice === 'webgpu') {
@@ -89,7 +128,7 @@ async function ensureModel(modelId = DEFAULT_MODEL_ID, explicitArch?: string) {
 				modelId: resolvedModelId,
 				message: 'WebGPU nicht verfügbar – wechsle automatisch auf WebAssembly (WASM)...'
 			});
-			activePipe = await loadWithDevice('wasm');
+			activeRuntime = await loadWithDevice('wasm');
 		} else {
 			throw new Error('Modell konnte im Browser nicht geladen werden.');
 		}
@@ -103,7 +142,7 @@ async function ensureModel(modelId = DEFAULT_MODEL_ID, explicitArch?: string) {
 		message: `Lokal bereit (${activeDevice.toUpperCase()})`
 	});
 
-	return activePipe;
+	return activeRuntime;
 }
 
 self.addEventListener('message', async (event: MessageEvent) => {
@@ -128,33 +167,23 @@ self.addEventListener('message', async (event: MessageEvent) => {
 		}
 
 		if (data.type === 'translate') {
-			const pipe = await ensureModel(data.modelId ?? activeModelId, data.arch);
+			const runtime = await ensureModel(data.modelId ?? activeModelId, data.arch);
 			let translation = '';
 
-			if (activeArch === 'byt5') {
+			if (runtime.kind === 'byt5') {
 				// Dedicated own ByT5 byte-level Seq2Seq model: sentence-by-sentence with zero prompt overhead
 				const sentences = splitSentencesForModel(data.text);
 				const parts: string[] = [];
 				for (const sentence of sentences) {
 					const input = formatByT5Input(sentence, data.direction, data.style);
-					const output = await pipe(input, {
-						max_new_tokens: 220,
-						num_beams: 2,
-						do_sample: false
-					});
-					const first = Array.isArray(output) ? output[0] : output;
-					const raw = String(
-						(first as { generated_text?: string; translation_text?: string })?.generated_text ??
-							(first as { translation_text?: string })?.translation_text ??
-							''
-					);
+					const raw = await runtime.run(input);
 					parts.push(cleanModelTranslation(raw));
 				}
 				translation = parts.filter(Boolean).join(' ').trim();
 			} else if (activeArch === 'causal-sft') {
 				// Dedicated fine-tuned edge SLM (e.g. Qwen3-0.6B SFT+GRPO): ultra-compact prompt
 				const messages = buildCausalSftMessages(data.text, data.direction, data.style);
-				const output = await pipe(messages, {
+				const output = await runtime.pipe(messages, {
 					max_new_tokens: 140,
 					do_sample: false,
 					return_full_text: false
@@ -202,7 +231,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
 					}
 				];
 
-				const output = await pipe(messages, {
+				const output = await runtime.pipe(messages, {
 					max_new_tokens: 120,
 					do_sample: false,
 					return_full_text: false
