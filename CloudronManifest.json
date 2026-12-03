@@ -9,7 +9,7 @@
   "minBoxVersion": "10.0.0",
   "healthCheckPath": "/api/health",
   "httpPort": 3000,
-  "memoryLimit": 536870912,
+  "memoryLimit": 1610612736,
   "addons": {
     "postgresql": {},
     "localstorage": {},

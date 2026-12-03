@@ -13,7 +13,11 @@
     "db:generate": "drizzle-kit generate",
     "data:import": "node scripts/import-open-sources.mjs --all --idiotikon",
     "data:import:corpus": "node scripts/import-open-sources.mjs --wiki-corpus --corpus-limit=250",
+    "data:import:corpus:full": "node scripts/import-open-sources.mjs --wiki-corpus --full-articles --corpus-limit=1500",
+    "data:build-corpus": "node scripts/build-training-corpus.mjs",
     "eval": "node scripts/eval-de-bs.mjs",
+    "eval:bs-de": "node scripts/eval-de-bs.mjs --direction=bs-to-de",
+    "eval:all": "node scripts/eval-de-bs.mjs --direction=both",
     "test": "node --test tests/*.test.ts"
   },
   "dependencies": {

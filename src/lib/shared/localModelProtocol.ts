@@ -1,0 +1,181 @@
+import type { DialectStyle } from './dialectCheck.ts';
+import { COMPACT_SFT_SYSTEM_PROMPT, formatCompactUserPrompt } from './trainingData.ts';
+
+export type LocalModelArch = 'byt5' | 'causal-sft' | 'causal-generic';
+
+/**
+ * Resolves the inference architecture for a local ONNX model (both Server CPU and Browser WebGPU/WASM):
+ *   - 'byt5':           Byte-level / Seq2Seq encoder-decoder using <de2bs_mod> / <de2bs_trad> / <bs2de> prefixes
+ *   - 'causal-sft':     Fine-tuned compact edge SLM (e.g. Qwen3-0.6B SFT+GRPO) using short [DE→BS:mod] prompts
+ *   - 'causal-generic': Un-finetuned generic SLM (e.g. Qwen2.5-0.5B-Instruct) needing few-shot glossary context
+ */
+export function inferLocalModelArch(modelId: string, explicitArch?: string | null): LocalModelArch {
+	const raw = (explicitArch ?? '').trim().toLowerCase();
+	if (raw === 'byt5' || raw === 'seq2seq' || raw === 't5' || raw === 'marian') {
+		return 'byt5';
+	}
+	if (raw === 'causal-sft' || raw === 'causal' || raw === 'sft' || raw === 'qwen3-sft') {
+		return 'causal-sft';
+	}
+	if (raw === 'causal-generic' || raw === 'generic') {
+		return 'causal-generic';
+	}
+
+	const id = modelId.trim().toLowerCase();
+	if (/(?:byt5|mt5|t5-|marian|opus-mt|nllb)/.test(id)) {
+		return 'byt5';
+	}
+	if (/bebbisch/.test(id)) {
+		if (/(?:qwen|lfm|smol|llama|gemma|causal)/.test(id)) {
+			return 'causal-sft';
+		}
+		return 'byt5';
+	}
+	return 'causal-generic';
+}
+
+const BYT5_PAD_ID = 0;
+const BYT5_EOS_ID = 1;
+const BYT5_OFFSET = 3; // 0=<pad>, 1=</s>, 2=<unk>, 3..258 = UTF-8 bytes 0..255
+const utf8Encoder = new TextEncoder();
+const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+
+/**
+ * Encodes text into ByT5 token IDs (100% bit-exact parity with Hugging Face ByT5Tokenizer).
+ * Needed because @huggingface/transformers v4 supports T5ForConditionalGeneration ONNX weights
+ * natively via AutoModelForSeq2SeqLM, but does not bundle ByT5Tokenizer yet.
+ */
+export function encodeByT5(
+	text: string,
+	maxLength = 320
+): { inputIds: BigInt64Array; attentionMask: BigInt64Array } {
+	const rawBytes = utf8Encoder.encode(text);
+	const maxBytes = Math.max(1, maxLength - 1);
+	const len = Math.min(rawBytes.length, maxBytes);
+	const inputIds = new BigInt64Array(len + 1);
+	const attentionMask = new BigInt64Array(len + 1);
+
+	for (let i = 0; i < len; i++) {
+		inputIds[i] = BigInt(rawBytes[i] + BYT5_OFFSET);
+		attentionMask[i] = 1n;
+	}
+	inputIds[len] = BigInt(BYT5_EOS_ID);
+	attentionMask[len] = 1n;
+
+	return { inputIds, attentionMask };
+}
+
+/**
+ * Decodes ByT5 generated token IDs back to UTF-8 text (skip_special_tokens=true parity).
+ */
+export function decodeByT5(tokenIds: ArrayLike<number | bigint>): string {
+	const bytes: number[] = [];
+	for (let i = 0; i < tokenIds.length; i++) {
+		const id = Number(tokenIds[i]);
+		if (id === BYT5_EOS_ID) {
+			break;
+		}
+		if (id === BYT5_PAD_ID) {
+			continue;
+		}
+		if (id >= BYT5_OFFSET && id <= 255 + BYT5_OFFSET) {
+			bytes.push(id - BYT5_OFFSET);
+		}
+	}
+	return utf8Decoder.decode(new Uint8Array(bytes));
+}
+
+/**
+ * Formats input for ByT5 / Seq2Seq models matching scripts/build-training-corpus.mjs and ml/train_byt5.py.
+ */
+export function formatByT5Input(
+	text: string,
+	direction: 'de-to-bs' | 'bs-to-de',
+	style: DialectStyle
+): string {
+	const clean = text.trim();
+	if (direction === 'bs-to-de') {
+		return `<bs2de> ${clean}`;
+	}
+	return style === 'traditional' ? `<de2bs_trad> ${clean}` : `<de2bs_mod> ${clean}`;
+}
+
+/**
+ * Builds compact chat messages for fine-tuned Qwen3-0.6B / LFM2.5 edge models
+ * matching ml/train_qwen3_grpo.py.
+ */
+export function buildCausalSftMessages(
+	text: string,
+	direction: 'de-to-bs' | 'bs-to-de',
+	style: DialectStyle
+): Array<{ role: 'system' | 'user'; content: string }> {
+	return [
+		{ role: 'system', content: COMPACT_SFT_SYSTEM_PROMPT },
+		{ role: 'user', content: formatCompactUserPrompt(text.trim(), direction, style) }
+	];
+}
+
+/**
+ * Splits multi-sentence text into clean sentence chunks while preserving Swiss ordinals
+ * (e.g. «14. Joorhundert», «3. Mai») and common abbreviations («z.B.», «ca.», «dr.»).
+ * Keeps ByT5 byte sequences short and fast on CPU/WebGPU.
+ */
+export function splitSentencesForModel(text: string): string[] {
+	const trimmed = text.trim();
+	if (!trimmed) return [];
+	if (trimmed.length <= 140 && !/[.!?]\s+\S/.test(trimmed)) {
+		return [trimmed];
+	}
+
+	const DOT = '\u0007';
+	const protectedText = trimmed
+		.replace(/\b(z\.B|u\.a|d\.h|ca|vgl|bzw|usw|nr|st|dr)\./gi, `$1${DOT}`)
+		.replace(
+			/\b(\d{1,4})\.\s+(?=(?:Joorhundert|Johrhundert|Jahrhundert|Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember|Platz|Rang|Stock|Uhr)\b)/gi,
+			`$1${DOT} `
+		);
+
+	const parts = protectedText
+		.split(/(?<=[.!?])\s+(?=[\p{L}0-9«„"(])/u)
+		.map((s) => s.replaceAll(DOT, '.').trim())
+		.filter(Boolean);
+
+	return parts.length > 0 ? parts : [trimmed];
+}
+
+/**
+ * Cleans model output from accidental <think> blocks, markdown fences, or label chatter.
+ */
+export function cleanModelTranslation(raw: string): string {
+	let out = raw
+		.replace(/<think>[\s\S]*?<\/think>/gi, '')
+		.replace(/^```(?:\w+)?\s*/i, '')
+		.replace(/\s*```$/i, '')
+		.trim();
+
+	out = out.replace(
+		/^(?:übersetzung|translation|baseldütsch|baseldytsch|hochdeutsch)\s*:\s*/i,
+		''
+	);
+
+	// Strip matching outer quotes if the model wrapped a single translation line in quotes
+	if (
+		out.length >= 2 &&
+		((out.startsWith('"') && out.endsWith('"')) ||
+			(out.startsWith('«') && out.endsWith('»')) ||
+			(out.startsWith('„') && out.endsWith('“')))
+	) {
+		out = out.slice(1, -1).trim();
+	}
+
+	// Keep first non-empty line if a small causal model emitted trailing commentary on a second line
+	if (out.includes('\n')) {
+		const firstLine = out
+			.split(/\r?\n/)
+			.map((l) => l.trim())
+			.find(Boolean);
+		if (firstLine) out = firstLine;
+	}
+
+	return out.trim();
+}

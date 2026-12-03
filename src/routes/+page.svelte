@@ -5,12 +5,14 @@
 	import { pwa } from '$lib/browser/pwa.svelte';
 	import {
 		getUniqueVariants,
+		rankEntriesForQuery,
 		translateOffline,
 		type DialectStyle,
 		type GlossaryLikeEntry,
 		type TranslationDirection
 	} from '$lib/shared/offlineTranslator';
-	import { checkDialectOutput } from '$lib/shared/dialectCheck';
+	import { checkBsToDeOutput, checkDialectOutput } from '$lib/shared/dialectCheck';
+	import { analyzeBaselLinguistics, convertBaselStyle } from '$lib/shared/baselLinguistics';
 	import ContributeSheet, { type SheetContext } from '$lib/components/ContributeSheet.svelte';
 	import GlossaryCard from '$lib/components/GlossaryCard.svelte';
 	import WordInspector from '$lib/components/WordInspector.svelte';
@@ -227,6 +229,8 @@
 		}
 
 		localEngine = new LocalBrowserTranslator({
+			modelId: data.browserModelId,
+			arch: data.browserModelArch,
 			onStatus: (info) => {
 				localState = info.state;
 				if (info.device) localDevice = info.device;
@@ -342,31 +346,27 @@
 
 		try {
 			if (engine === 'browser') {
-				if (!localEngine) throw new Error('Lokale Engine nicht bereit.');
 				const pool = cachedAllEntries.length > 0 ? cachedAllEntries : entries;
-				const normInput = trimmed.toLowerCase();
-				const matchedWords = pool
-					.filter(
-						(e) =>
-							(e.entryType === 'word' || e.entryType === 'idiom') &&
-							(normInput.includes(e.de.toLowerCase()) ||
-								normInput.includes(e.bsModern.toLowerCase()) ||
-								normInput.includes(e.bsTraditional.toLowerCase()))
-					)
-					.slice(0, 8)
-					.map((e) => ({
-						de: e.de,
-						bsModern: e.bsModern,
-						bsTraditional: e.bsTraditional
-					}));
-				const phraseExamples = pool
-					.filter((e) => e.entryType === 'phrase')
-					.slice(0, 4)
-					.map((e) => ({
-						de: e.de,
-						bsModern: e.bsModern,
-						bsTraditional: e.bsTraditional
-					}));
+				const ranked = rankEntriesForQuery(trimmed, pool, { maxGlossary: 10, maxPhrases: 5 });
+
+				// 0 ms verified fast-path when an exact community/phonetic dictionary match exists
+				if (ranked.exact) {
+					result = translateOffline(trimmed, direction, style, pool);
+					saveRecent(trimmed);
+					return;
+				}
+
+				if (!localEngine) throw new Error('Lokale Engine nicht bereit.');
+				const matchedWords = ranked.matchedGlossary.slice(0, 10).map((e) => ({
+					de: e.de,
+					bsModern: e.bsModern,
+					bsTraditional: e.bsTraditional
+				}));
+				const phraseExamples = ranked.relatedPhrases.slice(0, 4).map((e) => ({
+					de: e.de,
+					bsModern: e.bsModern,
+					bsTraditional: e.bsTraditional
+				}));
 				const localRes = await localEngine.translate({
 					text: trimmed,
 					direction,
@@ -379,14 +379,33 @@
 				const localCheck =
 					direction === 'de-to-bs'
 						? checkDialectOutput(localText, style, trimmed)
-						: { ok: true, violations: [] };
+						: checkBsToDeOutput(localText, trimmed, matchedWords);
+				const otherStyleTranslation =
+					direction === 'de-to-bs'
+						? convertBaselStyle(
+								localText,
+								style === 'traditional' ? 'modern' : 'traditional',
+								matchedWords
+							)
+						: undefined;
+				const analysis = analyzeBaselLinguistics({
+					sourceText: trimmed,
+					targetText: localText,
+					direction,
+					style,
+					matchedGlossary: matchedWords
+				});
 				result = {
 					translation: localText,
-					grammarNotes: `100 % lokal auf deinem Gerät (${localRes.device.toUpperCase()}).`,
+					otherStyleTranslation,
+					grammarNotes: analysis.grammarNote
+						? `${analysis.grammarNote} (100 % lokal via ${localRes.device.toUpperCase()})`
+						: `100 % lokal auf deinem Gerät (${localRes.device.toUpperCase()}).`,
 					source: `browser-${localRes.device}`,
 					qualityStatus: localCheck.ok ? 'unverified' : 'uncertain',
 					qualityWarnings: localCheck.ok ? undefined : localCheck.violations.map((v) => v.hint),
-					modelName: localRes.modelId
+					modelName: localRes.modelId,
+					matchedGlossary: ranked.matchedGlossary
 				};
 				saveRecent(trimmed);
 				return;
@@ -445,7 +464,12 @@
 	}
 
 	function isAiSource(source: string): boolean {
-		return source === 'server-llm' || source === 'browser-webgpu' || source === 'browser-wasm';
+		return (
+			source === 'server-local-onnx' ||
+			source === 'server-llm' ||
+			source === 'browser-webgpu' ||
+			source === 'browser-wasm'
+		);
 	}
 
 	function openCorrectionSheet(entry?: GlossaryLikeEntry | null) {
@@ -644,6 +668,8 @@
 		switch (source) {
 			case 'community-exact':
 				return 'Geprüft';
+			case 'server-local-onnx':
+				return 'Bebbisch-MT · Lokal';
 			case 'server-llm':
 				return 'KI + Wörterbuch';
 			case 'browser-webgpu':

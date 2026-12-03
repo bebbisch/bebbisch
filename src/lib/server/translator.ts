@@ -7,6 +7,12 @@ import {
 	formatDialectRetryInstruction,
 	type DialectStyle
 } from '$lib/shared/dialectCheck';
+import { analyzeBaselLinguistics, convertBaselStyle } from '$lib/shared/baselLinguistics';
+import {
+	getLocalOnnxConfig,
+	isLocalOnnxConfigured,
+	translateWithLocalOnnx
+} from './localOnnxTranslator';
 
 export type TranslationDirection = 'de-to-bs' | 'bs-to-de';
 export type { DialectStyle };
@@ -21,7 +27,7 @@ export interface TranslationResult {
 		traditional: string[];
 	};
 	grammarNotes: string;
-	source: 'community-exact' | 'server-llm' | 'glossary-fallback';
+	source: 'community-exact' | 'server-local-onnx' | 'server-llm' | 'glossary-fallback';
 	qualityStatus?: TranslationQualityStatus;
 	qualityWarnings?: string[];
 	retried?: boolean;
@@ -30,6 +36,8 @@ export interface TranslationResult {
 	matchedGlossary: EntryRow[];
 	relatedEntries: EntryRow[];
 }
+
+export { getLocalOnnxConfig, isLocalOnnxConfigured };
 
 export function isLlmConfigured(): boolean {
 	return Boolean(process.env.LLM_API_URL && process.env.LLM_API_KEY);
@@ -302,10 +310,19 @@ function ruleBasedFallback(
 			out = out.replace(re, (m) => preserveCase(m, dst));
 		}
 
+		const analysis = analyzeBaselLinguistics({
+			sourceText: text,
+			targetText: out,
+			direction,
+			style,
+			matchedGlossary: glossaryWords
+		});
+
 		return {
 			translation: out,
-			grammarNotes:
-				'Aus Wörterbuch & Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
+			grammarNotes: analysis.grammarNote
+				? `${analysis.grammarNote} (Wörterbuch & Basisregeln)`
+				: 'Aus Wörterbuch & Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
 		};
 	}
 
@@ -556,14 +573,25 @@ function ruleBasedFallback(
 	};
 
 	const modern = applyWordRules(text, 'modern');
-	const traditional = applyWordRules(text, 'traditional');
+	const traditional = convertBaselStyle(applyWordRules(text, 'traditional'), 'traditional', glossaryWords);
+	const translation = style === 'traditional' ? traditional : modern;
+	const otherStyleTranslation = style === 'traditional' ? modern : traditional;
+	const analysis = analyzeBaselLinguistics({
+		sourceText: text,
+		targetText: translation,
+		direction,
+		style,
+		matchedGlossary: glossaryWords
+	});
 
 	return {
-		translation: style === 'traditional' ? traditional : modern,
-		otherStyleTranslation: style === 'traditional' ? modern : traditional,
-		grammarNotes: glossaryWords.length > 0
-			? `Aus Wörterbuch (${glossaryWords.length} Treffer) & Basisregeln übersetzt.`
-			: 'Aus Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
+		translation,
+		otherStyleTranslation,
+		grammarNotes: analysis.grammarNote
+			? `${analysis.grammarNote} (${glossaryWords.length > 0 ? `Wörterbuch: ${glossaryWords.length} Treffer` : 'Basisregeln'})`
+			: glossaryWords.length > 0
+				? `Aus Wörterbuch (${glossaryWords.length} Treffer) & Basisregeln übersetzt.`
+				: 'Aus Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
 	};
 }
 
@@ -643,6 +671,16 @@ export async function translateOnServer(
 				? ` · Quelle: ${exact.sourceName}`
 				: '';
 
+		const baseNotes =
+			exact.notes ||
+			analyzeBaselLinguistics({
+				sourceText: text,
+				targetText: translation,
+				direction,
+				style,
+				matchedGlossary: [exact, ...glossaryWords]
+			}).grammarNote;
+
 		return {
 			translation,
 			otherStyleTranslation,
@@ -650,7 +688,7 @@ export async function translateOnServer(
 				modern: exact.variantsModern ?? [],
 				traditional: exact.variantsTraditional ?? []
 			},
-			grammarNotes: (exact.notes || '') + attributionSuffix,
+			grammarNotes: baseNotes + attributionSuffix,
 			source: 'community-exact',
 			qualityStatus: 'verified',
 			matchedEntryId: exact.id,
@@ -659,7 +697,52 @@ export async function translateOnServer(
 		};
 	}
 
-	// 2. OpenAI-compatible Server LLM (e.g. Apertus via Infomaniak / Public AI / Ollama)
+	// 2. Own Self-Hosted Local ONNX Model on CPU (zero external API dependency!)
+	if (isLocalOnnxConfigured()) {
+		try {
+			const localRes = await translateWithLocalOnnx({ text, direction, style });
+			if (localRes.translation) {
+				const check =
+					direction === 'de-to-bs'
+						? checkDialectOutput(localRes.translation, style, text)
+						: checkBsToDeOutput(localRes.translation, text, glossaryWords);
+				const otherStyleTranslation =
+					direction === 'de-to-bs'
+						? convertBaselStyle(
+								localRes.translation,
+								style === 'traditional' ? 'modern' : 'traditional',
+								glossaryWords
+							)
+						: undefined;
+				const analysis = analyzeBaselLinguistics({
+					sourceText: text,
+					targetText: localRes.translation,
+					direction,
+					style,
+					matchedGlossary: glossaryWords
+				});
+
+				return {
+					translation: localRes.translation,
+					otherStyleTranslation,
+					variants: { modern: [], traditional: [] },
+					grammarNotes:
+						analysis.grammarNote ||
+						`Eigenes Bebbisch-ONNX-Modell lokal auf Server-CPU (${localRes.arch}).`,
+					source: 'server-local-onnx',
+					qualityStatus: check.ok ? 'unverified' : 'uncertain',
+					qualityWarnings: check.ok ? undefined : check.violations.map((v) => v.hint),
+					modelName: localRes.modelName,
+					matchedGlossary: glossaryWords,
+					relatedEntries: relatedPhrases
+				};
+			}
+		} catch (err) {
+			console.error('[bebbisch] Lokale ONNX-Inferenz fehlgeschlagen, wechsle auf Fallback:', err);
+		}
+	}
+
+	// 3. Optional OpenAI-compatible Server LLM (e.g. Apertus via Infomaniak / Public AI / Ollama)
 	const apiUrl = process.env.LLM_API_URL?.trim();
 	const apiKey = process.env.LLM_API_KEY?.trim();
 	const primaryModel = process.env.LLM_MODEL?.trim() || 'Infomaniak-AI/Apertus-1.5-70B-Instruct';
@@ -785,8 +868,28 @@ export async function translateOnServer(
 						}
 					}
 
+					const deterministicAnalysis = analyzeBaselLinguistics({
+						sourceText: text,
+						targetText: finalParsed.translation,
+						direction,
+						style,
+						matchedGlossary: glossaryWords
+					});
+
+					const otherStyleTranslation =
+						direction === 'de-to-bs'
+							? finalParsed.otherStyleTranslation ||
+								convertBaselStyle(
+									finalParsed.translation,
+									style === 'traditional' ? 'modern' : 'traditional',
+									glossaryWords
+								)
+							: undefined;
+
 					return {
 						...finalParsed,
+						otherStyleTranslation,
+						grammarNotes: deterministicAnalysis.grammarNote || finalParsed.grammarNotes,
 						source: 'server-llm',
 						qualityStatus,
 						qualityWarnings: qualityWarnings.length > 0 ? qualityWarnings : undefined,

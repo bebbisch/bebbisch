@@ -10,6 +10,13 @@ import expandedVerbs from '../../../../data/expanded-verbs.json';
 import expandedVocabulary from '../../../../data/expanded-vocabulary.json';
 import expandedPhrases from '../../../../data/expanded-phrases.json';
 import openSourcesData from '../../../../data/imported/open-sources.json';
+import {
+	alemannicSimilarity,
+	expandAlemannicTokens,
+	normalizeAlemannicPhonetic,
+	normalizeAlemannicToken,
+	normalizeLookupText
+} from '../../shared/alemannicPhonetics.ts';
 
 export type EntryType = 'phrase' | 'word' | 'idiom';
 
@@ -189,6 +196,7 @@ const VERIFIED_UPVOTE_THRESHOLD = 3;
 let pool: Pool | null = null;
 let dbInstance: NodePgDatabase<typeof schema> | null = null;
 let initPromise: Promise<void> | null = null;
+let pgTrgmAvailable = false;
 
 const memoryEntries: EntryRow[] = ALL_SEEDS.map((seed, idx) => ({
 	id: idx + 1,
@@ -340,6 +348,23 @@ async function ensureSchemaAndSeed(
 		CREATE INDEX IF NOT EXISTS entries_lower_bs_modern_idx ON entries (LOWER(bs_modern));
 		CREATE INDEX IF NOT EXISTS entries_lower_bs_trad_idx ON entries (LOWER(bs_traditional));
 	`);
+
+	// Optional PostgreSQL trigram fuzzy search (pg_trgm) for orthographic dialect variants & typos
+	try {
+		await pgPool.query(`
+			CREATE EXTENSION IF NOT EXISTS pg_trgm;
+			CREATE INDEX IF NOT EXISTS entries_de_trgm_idx ON entries USING GIN (de gin_trgm_ops);
+			CREATE INDEX IF NOT EXISTS entries_bs_modern_trgm_idx ON entries USING GIN (bs_modern gin_trgm_ops);
+			CREATE INDEX IF NOT EXISTS entries_bs_trad_trgm_idx ON entries USING GIN (bs_traditional gin_trgm_ops);
+		`);
+		pgTrgmAvailable = true;
+	} catch (err) {
+		pgTrgmAvailable = false;
+		console.warn(
+			'[bebbisch] pg_trgm nicht verfügbar – verwende JS-Phonetik- & Trigramm-Scoring:',
+			err instanceof Error ? err.message : String(err)
+		);
+	}
 
 	// Versioned, one-time, concurrency-safe seeding for fresh installs & Cloudron updates
 	const client = await pgPool.connect();
@@ -558,14 +583,6 @@ export async function listEntries(
 		.limit(limit);
 }
 
-function normalizeForLookup(text: string): string {
-	return text
-		.toLowerCase()
-		.replace(/[.,!?;:"'„“‚‘()[\]«»]/g, '')
-		.replace(/\s+/g, ' ')
-		.trim();
-}
-
 const IRREGULAR_DE_LEMMA_MAP: Record<string, string[]> = {
 	gegeben: ['geben'],
 	gibt: ['geben'],
@@ -681,22 +698,22 @@ const IRREGULAR_DE_LEMMA_MAP: Record<string, string[]> = {
 };
 
 function extractSearchTokens(text: string): string[] {
-	const norm = normalizeForLookup(text);
-	const raw = norm.split(' ').filter((t) => t.length >= 2);
+	const baseTokens = expandAlemannicTokens(text);
 	const unique: string[] = [];
 	const seen = new Set<string>();
-	for (const token of raw) {
-		if (!seen.has(token)) {
-			seen.add(token);
-			unique.push(token);
+	const push = (t: string) => {
+		if (t && !seen.has(t)) {
+			seen.add(t);
+			unique.push(t);
 		}
+	};
+
+	for (const token of baseTokens) {
+		push(token);
 		const expanded = IRREGULAR_DE_LEMMA_MAP[token];
 		if (expanded) {
 			for (const lemma of expanded) {
-				if (!seen.has(lemma)) {
-					seen.add(lemma);
-					unique.push(lemma);
-				}
+				push(lemma);
 			}
 		}
 	}
@@ -705,8 +722,10 @@ function extractSearchTokens(text: string): string[] {
 
 /**
  * Scalable retrieval for the translation engine across the full glossary & phrase corpus.
+ * Combines exact lookup, PostgreSQL pg_trgm trigram recall (when enabled),
+ * Alemannic phonetic keys, and fuzzy trigram scoring.
  * Returns:
- *   - exact: exact normalized match across DE, BS Modern, BS Traditional, or variants
+ *   - exact: exact normalized match (or high-confidence single-word phonetic variant match)
  *   - glossaryWords: matched word/idiom entries relevant to tokens in the input text
  *   - relatedPhrases: best matching parallel sentence pairs for few-shot RAG prompting
  */
@@ -717,16 +736,21 @@ export async function findRelevantEntries(text: string): Promise<{
 }> {
 	const db = await getDb();
 	const publicStatuses = ['community', 'verified'];
-	const norm = normalizeForLookup(text);
+	const norm = normalizeLookupText(text);
+	const phonQuery = normalizeAlemannicPhonetic(norm);
+	const isSingleWordQuery = !norm.includes(' ') && norm.length >= 2;
 	const tokens = extractSearchTokens(text);
 	const contentTokens = tokens.filter((t) => t.length >= 3);
+	const contentPhonSet = new Set(
+		contentTokens.map(normalizeAlemannicToken).filter((p) => p.length >= 3)
+	);
 
 	let candidatePool: EntryRow[];
 
 	if (!db) {
 		candidatePool = memoryEntries.filter((e) => publicStatuses.includes(e.status));
 	} else {
-		// Query DB for exact match + token matches across the whole table (scalable to 10k+ rows)
+		// Query DB for exact match + token matches + optional pg_trgm fuzzy recall
 		const statusFilter = inArray(schema.entries.status, publicStatuses);
 		const tokenConditions = [];
 
@@ -754,7 +778,25 @@ export async function findRelevantEntries(text: string): Promise<{
 			);
 		}
 
-		const [matchedRows, topFallbackPhrases] = await Promise.all([
+		// PostgreSQL pg_trgm fuzzy recall for dialect spelling variants & typos (e.g. Herdöpfel, Chuchi, Stäge)
+		const trgmConditions = [];
+		if (pgTrgmAvailable) {
+			if (norm.length >= 4 && norm.length <= 160) {
+				trgmConditions.push(
+					sql`similarity(${schema.entries.de}, ${norm}) > 0.35`,
+					sql`similarity(${schema.entries.bsModern}, ${norm}) > 0.35`,
+					sql`similarity(${schema.entries.bsTraditional}, ${norm}) > 0.35`
+				);
+			}
+			for (const tok of rankedTokens.filter((t) => t.length >= 4).slice(0, 8)) {
+				trgmConditions.push(
+					sql`similarity(${schema.entries.bsModern}, ${tok}) > 0.45`,
+					sql`similarity(${schema.entries.bsTraditional}, ${tok}) > 0.45`
+				);
+			}
+		}
+
+		const [matchedRows, trgmRows, topFallbackPhrases] = await Promise.all([
 			tokenConditions.length > 0
 				? db
 						.select()
@@ -763,6 +805,15 @@ export async function findRelevantEntries(text: string): Promise<{
 						.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`))
 						.limit(250)
 				: Promise.resolve([]),
+			trgmConditions.length > 0
+				? db
+						.select()
+						.from(schema.entries)
+						.where(and(statusFilter, or(...trgmConditions)))
+						.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`))
+						.limit(80)
+						.catch(() => [] as EntryRow[])
+				: Promise.resolve([] as EntryRow[]),
 			db
 				.select()
 				.from(schema.entries)
@@ -772,7 +823,7 @@ export async function findRelevantEntries(text: string): Promise<{
 		]);
 
 		const byId = new Map<number, EntryRow>();
-		for (const row of [...matchedRows, ...topFallbackPhrases]) {
+		for (const row of [...matchedRows, ...trgmRows, ...topFallbackPhrases]) {
 			byId.set(row.id, row);
 		}
 		candidatePool = Array.from(byId.values());
@@ -797,23 +848,49 @@ export async function findRelevantEntries(text: string): Promise<{
 
 		const qualityBoost = (entry.status === 'verified' ? 2 : 0) + Math.min(entry.upvotes, 10) * 0.1;
 
-		if (candidates.some((c) => normalizeForLookup(c) === norm)) {
-			if (qualityBoost > exactQuality) {
-				exact = entry;
-				exactQuality = qualityBoost;
+		for (const c of candidates) {
+			const cn = normalizeLookupText(c);
+			if (!cn) continue;
+			if (cn === norm) {
+				const score = 100 + qualityBoost;
+				if (score > exactQuality) {
+					exact = entry;
+					exactQuality = score;
+				}
+				break;
+			}
+			// High-confidence phonetic exact match for single-word dialect spelling variants (e.g. Herdöpfel -> Härdöpfel)
+			if (
+				isSingleWordQuery &&
+				!cn.includes(' ') &&
+				norm.length >= 4 &&
+				cn.length >= 4 &&
+				phonQuery.length >= 4 &&
+				normalizeAlemannicPhonetic(cn) === phonQuery
+			) {
+				const score = 80 + qualityBoost;
+				if (score > exactQuality) {
+					exact = entry;
+					exactQuality = score;
+				}
 			}
 		}
 
 		if (entry.entryType === 'word' || entry.entryType === 'idiom') {
 			let score = 0;
 			for (const c of candidates) {
-				const cn = normalizeForLookup(c);
+				const cn = normalizeLookupText(c);
 				if (!cn) continue;
 				if (tokenSet.has(cn)) {
 					score = Math.max(score, 10 + qualityBoost);
 				} else if (cn.includes(' ') && cn.length >= 5 && norm.includes(cn)) {
-					score = Math.max(score, 8 + qualityBoost);
-				} else if (cn.length >= 4) {
+					score = Math.max(score, 8.5 + qualityBoost);
+				} else if (!cn.includes(' ') && cn.length >= 4) {
+					// Alemannic phonetic variant match (Chuchi <-> Kuchi, Härdöpfel <-> Herdöpfel, öppis <-> öbbis)
+					const cp = normalizeAlemannicToken(cn);
+					if (cp.length >= 4 && contentPhonSet.has(cp)) {
+						score = Math.max(score, 7.5 + qualityBoost);
+					}
 					// Clean German/Alemannic inflection matching (plural -n/-e/-s, verb stem for -en/-e)
 					const verbStem = cn.endsWith('en') ? cn.slice(0, -2) : cn.endsWith('e') ? cn.slice(0, -1) : null;
 					for (const tok of contentTokenSet) {
@@ -834,6 +911,12 @@ export async function findRelevantEntries(text: string): Promise<{
 							score = Math.max(score, 6 + qualityBoost);
 							break;
 						}
+						if (tok.length >= 5 && cn.length >= 5) {
+							const sim = alemannicSimilarity(tok, cn);
+							if (sim >= 0.72) {
+								score = Math.max(score, 5.5 * sim + qualityBoost);
+							}
+						}
 					}
 				}
 			}
@@ -843,18 +926,36 @@ export async function findRelevantEntries(text: string): Promise<{
 		} else {
 			const entryTokens = new Set(
 				candidates
-					.map(normalizeForLookup)
+					.map(normalizeLookupText)
 					.join(' ')
 					.split(' ')
 					.filter((t) => t.length >= 3)
 			);
+			const entryPhonTokens = new Set(
+				Array.from(entryTokens)
+					.map(normalizeAlemannicToken)
+					.filter((p) => p.length >= 3)
+			);
 
 			let overlap = 0;
 			for (const t of contentTokenSet) {
-				if (entryTokens.has(t)) overlap += 1;
+				if (entryTokens.has(t)) {
+					overlap += 1;
+				} else {
+					const tp = normalizeAlemannicToken(t);
+					if (tp.length >= 4 && entryPhonTokens.has(tp)) {
+						overlap += 0.75;
+					}
+				}
 			}
-			if (overlap > 0) {
-				scoredPhrases.push({ entry, score: overlap * 4 + qualityBoost });
+			let phraseSim = 0;
+			if (norm.length >= 6) {
+				for (const c of candidates) {
+					phraseSim = Math.max(phraseSim, alemannicSimilarity(norm, c));
+				}
+			}
+			if (overlap > 0 || phraseSim >= 0.35) {
+				scoredPhrases.push({ entry, score: overlap * 4 + phraseSim * 8 + qualityBoost });
 			}
 		}
 	}
