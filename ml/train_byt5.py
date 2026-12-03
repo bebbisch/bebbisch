@@ -209,8 +209,9 @@ def main() -> None:
             "forbidden_hits": float(forbidden_hits),
         }
 
+    # T5/ByT5 models overflow in fp16 (NaN loss); use bf16 on L4/A100/RTX30xx+ and safe fp32 on T4
     use_bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-    use_fp16 = torch.cuda.is_available() and not use_bf16
+    use_fp16 = False
 
     training_args = Seq2SeqTrainingArguments(
         output_dir=str(args.output_dir),
