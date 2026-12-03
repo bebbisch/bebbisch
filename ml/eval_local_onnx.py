@@ -164,6 +164,86 @@ def _clean_causal_output(text: str) -> str:
     return out
 
 
+class MergedByT5OnnxRunner:
+    """Direct ONNX Runtime CPU runner for packaged Transformers.js v4 ByT5 models
+    (onnx/encoder_model_quantized.onnx + onnx/decoder_model_merged_quantized.onnx),
+    avoiding optimum-onnx 2.x's removal of merged Seq2Seq loading."""
+
+    def __init__(self, model_dir: Path) -> None:
+        import onnxruntime as ort
+
+        cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
+        self.eos_token_id = int(cfg.get("eos_token_id", 1))
+        self.decoder_start_token_id = int(cfg.get("decoder_start_token_id", cfg.get("pad_token_id", 0)))
+
+        onnx_dir = model_dir / "onnx"
+        self.enc_sess = ort.InferenceSession(
+            str(onnx_dir / "encoder_model_quantized.onnx"),
+            providers=["CPUExecutionProvider"],
+        )
+        self.dec_sess = ort.InferenceSession(
+            str(onnx_dir / "decoder_model_merged_quantized.onnx"),
+            providers=["CPUExecutionProvider"],
+        )
+        self.dec_input_meta = {inp.name: inp for inp in self.dec_sess.get_inputs()}
+        self.dec_output_names = [out.name for out in self.dec_sess.get_outputs()]
+
+    def generate(self, input_ids: Any, attention_mask: Any, max_new_tokens: int = 220) -> list[int]:
+        import numpy as np
+
+        enc_ids = np.asarray(input_ids, dtype=np.int64)
+        enc_mask = np.asarray(attention_mask, dtype=np.int64)
+        if enc_ids.ndim == 1:
+            enc_ids = enc_ids[None, :]
+            enc_mask = enc_mask[None, :]
+
+        enc_out = self.enc_sess.run(None, {"input_ids": enc_ids, "attention_mask": enc_mask})[0]
+
+        batch = enc_ids.shape[0]
+        past: dict[str, Any] = {}
+        for name, meta in self.dec_input_meta.items():
+            if name.startswith("past_key_values."):
+                num_heads = int(meta.shape[1]) if isinstance(meta.shape[1], int) else 6
+                head_dim = int(meta.shape[3]) if isinstance(meta.shape[3], int) else 64
+                past[name] = np.zeros((batch, num_heads, 0, head_dim), dtype=np.float32)
+
+        cur_token = np.array([[self.decoder_start_token_id]], dtype=np.int64)
+        generated: list[int] = []
+
+        for step in range(max_new_tokens):
+            feed: dict[str, Any] = {}
+            if "input_ids" in self.dec_input_meta:
+                feed["input_ids"] = cur_token
+            if "encoder_attention_mask" in self.dec_input_meta:
+                feed["encoder_attention_mask"] = enc_mask
+            if "encoder_hidden_states" in self.dec_input_meta:
+                feed["encoder_hidden_states"] = enc_out
+            if "use_cache_branch" in self.dec_input_meta:
+                feed["use_cache_branch"] = np.array([step > 0], dtype=bool)
+            for k, v in past.items():
+                feed[k] = v
+
+            outputs = self.dec_sess.run(self.dec_output_names, feed)
+            out_map = dict(zip(self.dec_output_names, outputs))
+            logits = out_map["logits"]
+            next_id = int(np.argmax(logits[0, -1, :]))
+            if next_id == self.eos_token_id:
+                break
+            generated.append(next_id)
+            cur_token = np.array([[next_id]], dtype=np.int64)
+
+            for out_name, val in out_map.items():
+                if out_name.startswith("present."):
+                    past_name = "past_key_values." + out_name[len("present.") :]
+                    if past_name in past:
+                        # On step 0 we get encoder + decoder KV; on step > 0 keep encoder KV if present is empty
+                        if ".encoder." in past_name and step > 0 and val.shape[2] == 0:
+                            continue
+                        past[past_name] = val
+
+        return generated
+
+
 def run_benchmark(args: argparse.Namespace) -> None:
     from optimum.onnxruntime import ORTModelForCausalLM, ORTModelForSeq2SeqLM
     from transformers import AutoTokenizer
@@ -174,20 +254,15 @@ def run_benchmark(args: argparse.Namespace) -> None:
 
     print(f"[Eval] Lade {args.arch.upper()} ONNX-Modell auf CPU aus {model_dir} ...")
     tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
+    merged_byt5_runner: MergedByT5OnnxRunner | None = None
+    model: Any = None
+
     if args.arch == "byt5":
         packaged_enc = model_dir / "onnx" / "encoder_model_quantized.onnx"
         packaged_dec = model_dir / "onnx" / "decoder_model_merged_quantized.onnx"
         if packaged_enc.exists() and packaged_dec.exists():
-            print("[Eval] Erkannt: Verpacktes Transformers.js v4 INT8-Layout (onnx/*_quantized.onnx)")
-            model = ORTModelForSeq2SeqLM.from_pretrained(
-                str(model_dir),
-                subfolder="onnx",
-                encoder_file_name="encoder_model_quantized.onnx",
-                decoder_file_name="decoder_model_merged_quantized.onnx",
-                use_cache=True,
-                use_merged=True,
-                provider="CPUExecutionProvider",
-            )
+            print("[Eval] Erkannt: Verpacktes Transformers.js v4 INT8-Layout (direkte ONNX-Runtime CPU-Session)")
+            merged_byt5_runner = MergedByT5OnnxRunner(model_dir)
         else:
             model = ORTModelForSeq2SeqLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
     else:
@@ -200,9 +275,16 @@ def run_benchmark(args: argparse.Namespace) -> None:
         t0 = time.perf_counter()
         if args.arch == "byt5":
             prefix = "<bs2de>" if direction == "bs-to-de" else ("<de2bs_trad>" if style == "traditional" else "<de2bs_mod>")
-            inputs = tokenizer(f"{prefix} {text}", return_tensors="pt", truncation=True, max_length=320)
-            out_ids = model.generate(**inputs, max_new_tokens=220, num_beams=args.beams)
-            out_text = tokenizer.decode(out_ids[0], skip_special_tokens=True).strip()
+            if merged_byt5_runner is not None:
+                inputs = tokenizer(f"{prefix} {text}", return_tensors="np", truncation=True, max_length=320)
+                out_ids = merged_byt5_runner.generate(
+                    inputs["input_ids"], inputs["attention_mask"], max_new_tokens=220
+                )
+                out_text = tokenizer.decode(out_ids, skip_special_tokens=True).strip()
+            else:
+                inputs = tokenizer(f"{prefix} {text}", return_tensors="pt", truncation=True, max_length=320)
+                out_ids = model.generate(**inputs, max_new_tokens=220, num_beams=args.beams)
+                out_text = tokenizer.decode(out_ids[0], skip_special_tokens=True).strip()
         else:
             tag = "[BS→DE]" if direction == "bs-to-de" else ("[DE→BS:trad]" if style == "traditional" else "[DE→BS:mod]")
             messages = [

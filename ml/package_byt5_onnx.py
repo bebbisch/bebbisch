@@ -152,20 +152,16 @@ BROWSER_ONNX_ARCH=byt5
 
 
 def smoke_test_packaged_model(output_dir: Path) -> None:
-    from optimum.onnxruntime import ORTModelForSeq2SeqLM
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     from transformers import AutoTokenizer
+    from ml.eval_local_onnx import MergedByT5OnnxRunner
 
     print(f"\n[Smoke-Test] Lade verpacktes INT8-Modell auf CPU aus {output_dir} ...")
     tok = AutoTokenizer.from_pretrained(str(output_dir))
-    model = ORTModelForSeq2SeqLM.from_pretrained(
-        str(output_dir),
-        subfolder="onnx",
-        encoder_file_name="encoder_model_quantized.onnx",
-        decoder_file_name="decoder_model_merged_quantized.onnx",
-        use_cache=True,
-        use_merged=True,
-        provider="CPUExecutionProvider",
-    )
+    runner = MergedByT5OnnxRunner(output_dir)
 
     samples = [
         ("<de2bs_mod>", "Wir gehen am Samstag mit dem Tram nach Riehen."),
@@ -175,9 +171,9 @@ def smoke_test_packaged_model(output_dir: Path) -> None:
     ]
     for prefix, text in samples:
         t0 = time.perf_counter()
-        inp = tok(f"{prefix} {text}", return_tensors="pt", truncation=True, max_length=320)
-        out_ids = model.generate(**inp, max_new_tokens=200, num_beams=2)
-        out_text = tok.decode(out_ids[0], skip_special_tokens=True).strip()
+        inp = tok(f"{prefix} {text}", return_tensors="np", truncation=True, max_length=320)
+        out_ids = runner.generate(inp["input_ids"], inp["attention_mask"], max_new_tokens=200)
+        out_text = tok.decode(out_ids, skip_special_tokens=True).strip()
         ms = (time.perf_counter() - t0) * 1000.0
         print(f"  {prefix:<12} ({ms:5.0f} ms): {text}  =>  {out_text}")
 
