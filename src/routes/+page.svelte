@@ -771,14 +771,28 @@
 
 <!-- Translator Section (Immediately Above the Fold) -->
 <section id="uebersetzer" class="mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pb-12 sm:pt-7">
-	<!-- Minimal Single-Line Header -->
-	<div class="mb-3.5 flex items-baseline justify-between gap-3 sm:mb-5">
-		<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">
-			Baseldütsch &amp; Baseldytsch
-		</h1>
-		<span class="shrink-0 text-xs font-medium text-stone-400 tabular-nums">
-			{counts.total} Einträge
-		</span>
+	<!-- Minimal Header with Calm Beta Notice -->
+	<div class="mb-3.5 sm:mb-5">
+		<div class="flex items-baseline justify-between gap-3">
+			<div class="flex flex-wrap items-center gap-2">
+				<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">
+					Baseldütsch &amp; Baseldytsch
+				</h1>
+				<span
+					class="inline-flex items-center rounded-full border border-amber-200/90 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800"
+				>
+					Beta
+				</span>
+			</div>
+			<span class="shrink-0 text-xs font-medium text-stone-400 tabular-nums">
+				{counts.total} Einträge
+			</span>
+		</div>
+		<p class="mt-1 text-xs leading-relaxed text-stone-500">
+			Die eigene Basler Übersetzung befindet sich aktiv in Entwicklung – bestätige treffende Ergebnisse mit
+			<strong class="font-medium text-stone-700">«Passt»</strong> oder verbessere sie mit
+			<strong class="font-medium text-stone-700">«Korrigieren»</strong>.
+		</p>
 	</div>
 
 	<!-- Translator Canvas -->
