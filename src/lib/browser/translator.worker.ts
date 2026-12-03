@@ -18,7 +18,7 @@ env.useBrowserCache = true;
 
 // Default own fine-tuned ByT5-small ONNX INT8 model (Apache 2.0 weights + CC BY-SA 4.0 data).
 // Can be overridden via BROWSER_ONNX_MODEL / LOCAL_ONNX_MODEL.
-const DEFAULT_MODEL_ID = 'patattzel/bebbisch-mt-v1-onnx';
+const DEFAULT_MODEL_ID = 'patattzel/bebbisch-mt-v2-onnx';
 
 type AnyPipeline = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>;
 type ByT5Runner = (input: string) => Promise<string>;

@@ -34,14 +34,14 @@ Sobald euer eigenes Modell über [`ml/README.md`](../ml/README.md) trainiert und
 2. Bearbeite `/app/data/env` und setze entweder eine Hugging-Face-ID oder einen lokalen Ordner unter `/app/data/models/`:
    ```bash
    # Variante A: Vom eigenen Hugging-Face-Repo (wird einmalig in /app/data/model-cache gespeichert)
-   LOCAL_ONNX_MODEL=patattzel/bebbisch-mt-v1-onnx
+   LOCAL_ONNX_MODEL=patattzel/bebbisch-mt-v2-onnx
    LOCAL_ONNX_ARCH=byt5
    LOCAL_ONNX_DTYPE=q8
-   BROWSER_ONNX_MODEL=patattzel/bebbisch-mt-v1-onnx
+   BROWSER_ONNX_MODEL=patattzel/bebbisch-mt-v2-onnx
    BROWSER_ONNX_ARCH=byt5
 
    # Variante B: 100 % offline aus dem Cloudron-Dateisystem
-   # LOCAL_ONNX_MODEL=/app/data/models/bebbisch-mt-v1-onnx
+   # LOCAL_ONNX_MODEL=/app/data/models/bebbisch-mt-v2-onnx
    ```
 3. Starte die App in Cloudron neu — `/api/health` zeigt jetzt `localOnnxConfigured: true`.
 
