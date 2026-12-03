@@ -663,7 +663,7 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.4.0 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.5.0 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});
