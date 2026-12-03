@@ -53,17 +53,20 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def apply_sample_weighting(rows: list[dict[str, Any]], seed: int = 42) -> list[dict[str, Any]]:
     """
-    Deterministic weighted oversampling so curated verified phrases (weight >= 1.5)
-    carry appropriate weight relative to single-word glossary imports.
+    Deterministic weighted oversampling so curated verified phrases (weight > 1.0)
+    carry higher weight relative to single-word imports and synthetic sentences (weight <= 1.0).
     """
     rng = random.Random(seed)
     expanded: list[dict[str, Any]] = []
     for r in rows:
         w = float(r.get("weight", 1.0))
-        copies = max(1, int(math.floor(w)))
-        frac = w - math.floor(w)
-        if frac > 0 and rng.random() < frac:
-            copies += 1
+        if w <= 1.0:
+            copies = 1
+        else:
+            copies = int(math.floor(w))
+            frac = w - math.floor(w)
+            if frac > 0 and rng.random() < frac:
+                copies += 1
         for _ in range(copies):
             expanded.append(r)
     rng.shuffle(expanded)
