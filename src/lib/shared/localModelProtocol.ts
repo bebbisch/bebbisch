@@ -179,3 +179,45 @@ export function cleanModelTranslation(raw: string): string {
 
 	return out.trim();
 }
+
+/**
+ * Detects Seq2Seq output collapses (e.g. long sentence collapsing to a single unrelated word like «Bützgi»)
+ * or runaway repetition loops.
+ */
+export function isCollapsedTranslation(source: string, output: string): boolean {
+	const src = source.trim();
+	const out = output.trim();
+	if (!src) return false;
+	if (!out) return true;
+	if (src.length >= 24 && out.length < Math.floor(src.length * 0.42)) {
+		return true;
+	}
+	if (src.length >= 16 && out.length > Math.ceil(src.length * 2.4)) {
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Splits a complex sentence containing em-dashes, semicolons, or '&' into shorter clauses
+ * for cleaner ByT5 fallback retries when a full sentence collapses.
+ */
+export function splitClausesForRetry(sentence: string): Array<{ text: string; joiner: string }> {
+	const clean = sentence.trim();
+	const regex = /(\s+[—–]\s+|;\s+|\s+&\s+)/g;
+	const parts: Array<{ text: string; joiner: string }> = [];
+	let lastIdx = 0;
+	let match: RegExpExecArray | null;
+	while ((match = regex.exec(clean)) !== null) {
+		const chunk = clean.slice(lastIdx, match.index).trim();
+		if (chunk) {
+			parts.push({ text: chunk, joiner: match[0] });
+		}
+		lastIdx = match.index + match[0].length;
+	}
+	const tail = clean.slice(lastIdx).trim();
+	if (tail) {
+		parts.push({ text: tail, joiner: '' });
+	}
+	return parts.length > 1 ? parts : [];
+}
