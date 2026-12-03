@@ -429,8 +429,8 @@
         "changelog": "* Release v0.6.0",
         "dockerImage": "ghcr.io/bebbisch/bebbisch:0.6.0"
       },
-      "creationDate": "Thu, 03 Dec 2026 21:02:24 GMT",
-      "ts": "Thu, 03 Dec 2026 21:02:24 GMT",
+      "creationDate": "Thu, 03 Dec 2026 21:09:15 GMT",
+      "ts": "Thu, 03 Dec 2026 21:09:15 GMT",
       "publishState": "published"
     }
   }
