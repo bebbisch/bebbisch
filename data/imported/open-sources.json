@@ -1,0 +1,2783 @@
+[
+  {
+    "id": "dewikt-hahn",
+    "entry_type": "word",
+    "de": "Hahn",
+    "bs_modern": "Güggel",
+    "bs_traditional": "Güggel",
+    "variants": {
+      "bs_modern": [
+        "Guggeli"
+      ],
+      "bs_traditional": [
+        "Guggeli"
+      ]
+    },
+    "grammar_tags": [
+      "lexik",
+      "wiktionary",
+      "idiotikon"
+    ],
+    "notes": "Aus dem Deutschen Wiktionary (Abschnitt Dialektausdrücke → Baseldeutsch). Beleg: Schweizerisches Idiotikon Bd. 2, Sp. 192 (https://digital.idiotikon.ch/p/lem/128677).",
+    "source_name": "Deutsches Wiktionary",
+    "source_url": "https://de.wiktionary.org/wiki/Hahn",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "dewikt-flasche",
+    "entry_type": "word",
+    "de": "Flasche",
+    "bs_modern": "Fläsche",
+    "bs_traditional": "Fläsche",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "lexik",
+      "wiktionary"
+    ],
+    "notes": "Aus dem Deutschen Wiktionary (Abschnitt Dialektausdrücke → Baseldeutsch).",
+    "source_name": "Deutsches Wiktionary",
+    "source_url": "https://de.wiktionary.org/wiki/Flasche",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "dewikt-gell",
+    "entry_type": "word",
+    "de": "gell",
+    "bs_modern": "gäll?",
+    "bs_traditional": "gäll?",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "lexik",
+      "wiktionary"
+    ],
+    "notes": "Aus dem Deutschen Wiktionary (Abschnitt Dialektausdrücke → Baseldeutsch).",
+    "source_name": "Deutsches Wiktionary",
+    "source_url": "https://de.wiktionary.org/wiki/gell",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "dewikt-arbeitslosigkeit",
+    "entry_type": "word",
+    "de": "Arbeitslosigkeit",
+    "bs_modern": "Aarbetsloosigkheit",
+    "bs_traditional": "Aarbetsloosigkheit",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "lexik",
+      "wiktionary"
+    ],
+    "notes": "Aus dem Deutschen Wiktionary (Abschnitt Dialektausdrücke → Baseldeutsch).",
+    "source_name": "Deutsches Wiktionary",
+    "source_url": "https://de.wiktionary.org/wiki/Arbeitslosigkeit",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2698-vormittagsimbiss",
+    "entry_type": "word",
+    "de": "Vormittagsimbiss",
+    "bs_modern": "Znüüni",
+    "bs_traditional": "Znüüni",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Vormittagsimbiss» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2698",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2700-nachmittagsimbiss",
+    "entry_type": "word",
+    "de": "Nachmittagsimbiss",
+    "bs_modern": "Zaabe",
+    "bs_traditional": "Zaabe",
+    "variants": {
+      "bs_modern": [
+        "Zvieri"
+      ],
+      "bs_traditional": [
+        "Zvieri"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Nachmittagsimbiss» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2700",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2702-rahmschicht",
+    "entry_type": "word",
+    "de": "Rahmschicht",
+    "bs_modern": "Raum",
+    "bs_traditional": "Raum",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Rahmschicht» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2702",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2705-schlagrahm",
+    "entry_type": "word",
+    "de": "Schlagrahm",
+    "bs_modern": "Raam",
+    "bs_traditional": "Raam",
+    "variants": {
+      "bs_modern": [
+        "vereinzelte Worttypen",
+        "Nidle"
+      ],
+      "bs_traditional": [
+        "vereinzelte Worttypen",
+        "Nidle"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Schlagrahm» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2705",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2706-seihen",
+    "entry_type": "word",
+    "de": "seihen",
+    "bs_modern": "seechte",
+    "bs_traditional": "seechte",
+    "variants": {
+      "bs_modern": [
+        "sibe"
+      ],
+      "bs_traditional": [
+        "sibe"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(gekochte Milch) seihen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2706",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2707-milchsieb",
+    "entry_type": "word",
+    "de": "Milchsieb",
+    "bs_modern": "Seechte",
+    "bs_traditional": "Seechte",
+    "variants": {
+      "bs_modern": [
+        "Sib"
+      ],
+      "bs_traditional": [
+        "Sib"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Milchsieb (bei Tisch)» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2707",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2708-rein-unvermischt",
+    "entry_type": "idiom",
+    "de": "rein, unvermischt",
+    "bs_modern": "puur",
+    "bs_traditional": "puur",
+    "variants": {
+      "bs_modern": [
+        "uurig"
+      ],
+      "bs_traditional": [
+        "uurig"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «rein, unvermischt» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2708",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2709-kaffee",
+    "entry_type": "word",
+    "de": "Kaffee",
+    "bs_modern": "Kafi",
+    "bs_traditional": "Kafi",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Kaffee» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2709",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2710-lauwarm",
+    "entry_type": "word",
+    "de": "lauwarm",
+    "bs_modern": "lau",
+    "bs_traditional": "lau",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «lauwarm» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2710",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2711-zu-wenig-gesalzen",
+    "entry_type": "idiom",
+    "de": "zu wenig gesalzen",
+    "bs_modern": "faad",
+    "bs_traditional": "faad",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «zu wenig gesalzen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2711",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2712-anfangsstueck-des-brotes",
+    "entry_type": "idiom",
+    "de": "Anfangsstück des Brotes",
+    "bs_modern": "Chropf",
+    "bs_traditional": "Chropf",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Anfangsstück des Brotes» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 3, Sp. 847 (https://digital.idiotikon.ch/p/lem/145789).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2712",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2713-kropfartige-auswuchs-am-brot",
+    "entry_type": "idiom",
+    "de": "kropfartige Auswuchs am Brot",
+    "bs_modern": "Chropf",
+    "bs_traditional": "Chropf",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der kropfartige Auswuchs am Brot» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 3, Sp. 847 (https://digital.idiotikon.ch/p/lem/145789).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2713",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2714-brotrinde",
+    "entry_type": "word",
+    "de": "Brotrinde",
+    "bs_modern": "Rauft",
+    "bs_traditional": "Rauft",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Brotrinde» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 6, Sp. 1049 (https://digital.idiotikon.ch/p/lem/175102).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2714",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2715-kaeserinde",
+    "entry_type": "word",
+    "de": "Käserinde",
+    "bs_modern": "Rinde",
+    "bs_traditional": "Rinde",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Käserinde» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2715",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2718-stueck",
+    "entry_type": "word",
+    "de": "Stück",
+    "bs_modern": "Stuck",
+    "bs_traditional": "Stuck",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(ein) Stück (Brot)» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 10, Sp. 1786 (https://digital.idiotikon.ch/p/lem/195246).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2718",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2719-butterbrot",
+    "entry_type": "word",
+    "de": "Butterbrot",
+    "bs_modern": "Schnitte",
+    "bs_traditional": "Schnitte",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Butterbrot» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2719",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2721-buttern",
+    "entry_type": "word",
+    "de": "buttern",
+    "bs_modern": "anke",
+    "bs_traditional": "anke",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «buttern» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 1, Sp. 345 (https://digital.idiotikon.ch/p/lem/103897).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2721",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2722-schmalz",
+    "entry_type": "word",
+    "de": "Schmalz",
+    "bs_modern": "Schweinefett",
+    "bs_traditional": "Schweinefett",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «'Schmalz'» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2722",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2723-unschlitt",
+    "entry_type": "word",
+    "de": "Unschlitt",
+    "bs_modern": "Unschlig",
+    "bs_traditional": "Unschlig",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Unschlitt» (Nahrung). SDS-Notiz: «-n- erhalten». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2723",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2724-ausgelassene-schweinefett",
+    "entry_type": "idiom",
+    "de": "ausgelassene Schweinefett",
+    "bs_modern": "Schmutz",
+    "bs_traditional": "Schmutz",
+    "variants": {
+      "bs_modern": [
+        "Schmalz"
+      ],
+      "bs_traditional": [
+        "Schmalz"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das ausgelassene Schweinefett» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2724",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2726-ranzig",
+    "entry_type": "word",
+    "de": "ranzig",
+    "bs_modern": "ranzig",
+    "bs_traditional": "ranzig",
+    "variants": {
+      "bs_modern": [
+        "rääch"
+      ],
+      "bs_traditional": [
+        "rääch"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «ranzig» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 6, Sp. 1160 (https://digital.idiotikon.ch/p/lem/174635).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2726",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2727-flachkuchen-mit-belag",
+    "entry_type": "idiom",
+    "de": "Flachkuchen mit Belag",
+    "bs_modern": "Wääje",
+    "bs_traditional": "Wääje",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Flachkuchen mit Belag» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2727",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2730-konfituere",
+    "entry_type": "word",
+    "de": "Konfitüre",
+    "bs_modern": "Iigmachts",
+    "bs_traditional": "Iigmachts",
+    "variants": {
+      "bs_modern": [
+        "Komfi"
+      ],
+      "bs_traditional": [
+        "Komfi"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Konfitüre» (Nahrung). SDS-Notiz: «älteres Wort». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2730",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2731-honig",
+    "entry_type": "word",
+    "de": "Honig",
+    "bs_modern": "Hunig",
+    "bs_traditional": "Hunig",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Honig» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 2, Sp. 1367 (https://digital.idiotikon.ch/p/lem/136497).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2731",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2732-griessbrei",
+    "entry_type": "word",
+    "de": "Griessbrei",
+    "bs_modern": "Bappe",
+    "bs_traditional": "Bappe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Griessbrei» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2732",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2733-apfelmus",
+    "entry_type": "word",
+    "de": "Apfelmus",
+    "bs_modern": "Mues",
+    "bs_traditional": "Mues",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung",
+      "idiotikon"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Apfelmus» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen. Beleg: Schweizerisches Idiotikon Bd. 4, Sp. 488 (https://digital.idiotikon.ch/p/lem/155228).",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2733",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2734-heidelbeermus",
+    "entry_type": "word",
+    "de": "Heidelbeermus",
+    "bs_modern": "Heidelbeermues",
+    "bs_traditional": "Heidelbeermues",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Heidelbeermus» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2734",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2735-kirschenmus",
+    "entry_type": "word",
+    "de": "Kirschenmus",
+    "bs_modern": "Choch",
+    "bs_traditional": "Choch",
+    "variants": {
+      "bs_modern": [
+        "Mues"
+      ],
+      "bs_traditional": [
+        "Mues"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Kirschenmus» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2735",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2736-roesti",
+    "entry_type": "word",
+    "de": "'Rösti",
+    "bs_modern": "Braat-H.",
+    "bs_traditional": "Braat-H.",
+    "variants": {
+      "bs_modern": [
+        "Brägel",
+        "Rööschti"
+      ],
+      "bs_traditional": [
+        "Brägel",
+        "Rööschti"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die 'Rösti'» (Nahrung). SDS-Notiz: «Wort ausdrücklich als \"jünger\", \"weniger bodenständig\" bezeichnet oder von Gwj. gebraucht; Genaueres dazu s. Legende IV (nebenstehende Textseite)». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2736",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2737-kruste-auf-der-roesti",
+    "entry_type": "idiom",
+    "de": "Kruste auf der Rösti",
+    "bs_modern": "Chruschte",
+    "bs_traditional": "Chruschte",
+    "variants": {
+      "bs_modern": [
+        "Chüechli",
+        "vereinzelte Worttypen"
+      ],
+      "bs_traditional": [
+        "Chüechli",
+        "vereinzelte Worttypen"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Kruste auf der Rösti» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2737",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2738-schinken",
+    "entry_type": "word",
+    "de": "Schinken",
+    "bs_modern": "Schungge",
+    "bs_traditional": "Schungge",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Schinken» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2738",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2739-rohe-kartoffeln-schaelen",
+    "entry_type": "idiom",
+    "de": "rohe Kartoffeln schälen",
+    "bs_modern": "schele",
+    "bs_traditional": "schele",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «rohe Kartoffeln schälen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2739",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2740-gekochte-kartoffeln-schaelen",
+    "entry_type": "idiom",
+    "de": "gekochte Kartoffeln schälen",
+    "bs_modern": "schele",
+    "bs_traditional": "schele",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «gekochte Kartoffeln schälen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2740",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2744-raeuchern",
+    "entry_type": "word",
+    "de": "räuchern",
+    "bs_modern": "rauche",
+    "bs_traditional": "rauche",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(Fleisch) räuchern» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2744",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2745-kauen",
+    "entry_type": "word",
+    "de": "kauen",
+    "bs_modern": "chaue",
+    "bs_traditional": "chaue",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «kauen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2745",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2746-markt",
+    "entry_type": "word",
+    "de": "Markt",
+    "bs_modern": "Märt",
+    "bs_traditional": "Märt",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Markt» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2746",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2748-papiersack",
+    "entry_type": "word",
+    "de": "Papiersack",
+    "bs_modern": "Gugge",
+    "bs_traditional": "Gugge",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Papiersack» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2748",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2750-anhaltend-um-etwas-betteln",
+    "entry_type": "idiom",
+    "de": "anhaltend um etwas betteln",
+    "bs_modern": "chääre",
+    "bs_traditional": "chääre",
+    "variants": {
+      "bs_modern": [
+        "müede"
+      ],
+      "bs_traditional": [
+        "müede"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «anhaltend um etwas betteln» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2750",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2751-bekommen",
+    "entry_type": "word",
+    "de": "bekommen",
+    "bs_modern": "überchume",
+    "bs_traditional": "überchume",
+    "variants": {
+      "bs_modern": [
+        "kriege"
+      ],
+      "bs_traditional": [
+        "kriege"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «bekommen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2751",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2752-holen",
+    "entry_type": "word",
+    "de": "holen",
+    "bs_modern": "hole",
+    "bs_traditional": "hole",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «holen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2752",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2753-bringen",
+    "entry_type": "word",
+    "de": "bringen",
+    "bs_modern": "bringe",
+    "bs_traditional": "bringe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «bringen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2753",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2754-aufheben",
+    "entry_type": "word",
+    "de": "aufheben",
+    "bs_modern": "lupfe",
+    "bs_traditional": "lupfe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «aufheben» (Nahrung). SDS-Notiz: «die betreffenden Worttypen ohne das (syntaktisch bedingte) 'g(i)-' (s. u. I)». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2754",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2755-ein-ausgiessen",
+    "entry_type": "idiom",
+    "de": "ein-, ausgiessen",
+    "bs_modern": "lääre",
+    "bs_traditional": "lääre",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «ein-, ausgiessen» (Nahrung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2755",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2756-rappen",
+    "entry_type": "word",
+    "de": "Rappen",
+    "bs_modern": "Santiim",
+    "bs_traditional": "Santiim",
+    "variants": {
+      "bs_modern": [
+        "Rappe"
+      ],
+      "bs_traditional": [
+        "Rappe"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "nahrung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(fünfundzwanzig) Rappen» (Nahrung). SDS-Notiz: «als Erstantwort bzw. einzige Antwort». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2756",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2667-anzug",
+    "entry_type": "word",
+    "de": "Anzug",
+    "bs_modern": "Gwand",
+    "bs_traditional": "Gwand",
+    "variants": {
+      "bs_modern": [
+        "Chläid"
+      ],
+      "bs_traditional": [
+        "Chläid"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Anzug» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2667",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2669-rock-der-maennlichen-kleidung",
+    "entry_type": "idiom",
+    "de": "Rock der männlichen Kleidung",
+    "bs_modern": "Chittel",
+    "bs_traditional": "Chittel",
+    "variants": {
+      "bs_modern": [
+        "Jagge"
+      ],
+      "bs_traditional": [
+        "Jagge"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Rock der männlichen Kleidung» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2669",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2670-weste",
+    "entry_type": "word",
+    "de": "Weste",
+    "bs_modern": "Schile",
+    "bs_traditional": "Schile",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Weste» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2670",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2671-hosentraeger",
+    "entry_type": "word",
+    "de": "Hosenträger",
+    "bs_modern": "Hoseträäger",
+    "bs_traditional": "Hoseträäger",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Hosenträger» (Kleidung). SDS-Notiz: «-dräger». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2671",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2672-hosentasche",
+    "entry_type": "word",
+    "de": "Hosentasche",
+    "bs_modern": "Hosesack",
+    "bs_traditional": "Hosesack",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Hosentasche» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2672",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2673-hemd",
+    "entry_type": "word",
+    "de": "Hemd",
+    "bs_modern": "Hemd",
+    "bs_traditional": "Hemd",
+    "variants": {
+      "bs_modern": [
+        "Hemli"
+      ],
+      "bs_traditional": [
+        "Hemli"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Hemd» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2673",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2674-ferse",
+    "entry_type": "word",
+    "de": "Ferse",
+    "bs_modern": "Ferse",
+    "bs_traditional": "Ferse",
+    "variants": {
+      "bs_modern": [
+        "Lämpe"
+      ],
+      "bs_traditional": [
+        "Lämpe"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Ferse (des Strumpfes)» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2674",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2676-schuhe-binden",
+    "entry_type": "idiom",
+    "de": "Schuhe binden",
+    "bs_modern": "binde",
+    "bs_traditional": "binde",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Schuhe binden» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2676",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2677-schuhe-einfetten",
+    "entry_type": "idiom",
+    "de": "Schuhe einfetten",
+    "bs_modern": "schmiere",
+    "bs_traditional": "schmiere",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Schuhe einfetten» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2677",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2679-knarren",
+    "entry_type": "word",
+    "de": "knarren",
+    "bs_modern": "rätze",
+    "bs_traditional": "rätze",
+    "variants": {
+      "bs_modern": [
+        "giixe",
+        "vereinzelte Worttypen"
+      ],
+      "bs_traditional": [
+        "giixe",
+        "vereinzelte Worttypen"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «knarren (von neuen Schuhen)» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2679",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2681-pulswaermer",
+    "entry_type": "word",
+    "de": "Pulswärmer",
+    "bs_modern": "Amediisli",
+    "bs_traditional": "Amediisli",
+    "variants": {
+      "bs_modern": [
+        "Ermel",
+        "wermer"
+      ],
+      "bs_traditional": [
+        "Ermel",
+        "wermer"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Pulswärmer» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2681",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2683-esslaetzchen",
+    "entry_type": "word",
+    "de": "Esslätzchen",
+    "bs_modern": "Mantel",
+    "bs_traditional": "Mantel",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Esslätzchen» (Kleidung). SDS-Notiz: «Diminutiv des betr. Worttypus». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2683",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2684-geiferlaetzchen",
+    "entry_type": "word",
+    "de": "Geiferlätzchen",
+    "bs_modern": "Mantel",
+    "bs_traditional": "Mantel",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Geiferlätzchen» (Kleidung). SDS-Notiz: «Dim.». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2684",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2687-kopftuch-der-frau",
+    "entry_type": "idiom",
+    "de": "Kopftuch der Frau",
+    "bs_modern": "Tuech",
+    "bs_traditional": "Tuech",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Kopftuch der Frau» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2687",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2688-schuerze-der-frau",
+    "entry_type": "idiom",
+    "de": "Schürze der Frau",
+    "bs_modern": "Fürtuech",
+    "bs_traditional": "Fürtuech",
+    "variants": {
+      "bs_modern": [
+        "Schurz"
+      ],
+      "bs_traditional": [
+        "Schurz"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Schürze der Frau» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2688",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2689-schultornister",
+    "entry_type": "word",
+    "de": "Schultornister",
+    "bs_modern": "Sack",
+    "bs_traditional": "Sack",
+    "variants": {
+      "bs_modern": [
+        "Täsche"
+      ],
+      "bs_traditional": [
+        "Täsche"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Schultornister» (Kleidung). SDS-Notiz: «Tornister der Mädchen». Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2689",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2690-schmutzfleck",
+    "entry_type": "word",
+    "de": "Schmutzfleck",
+    "bs_modern": "Maase",
+    "bs_traditional": "Maase",
+    "variants": {
+      "bs_modern": [
+        "Fläcke",
+        "Fläre"
+      ],
+      "bs_traditional": [
+        "Fläcke",
+        "Fläre"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Schmutzfleck» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2690",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2691-schimmlig-riechen",
+    "entry_type": "idiom",
+    "de": "schimmlig riechen",
+    "bs_modern": "nüechtele",
+    "bs_traditional": "nüechtele",
+    "variants": {
+      "bs_modern": [
+        "muttele"
+      ],
+      "bs_traditional": [
+        "muttele"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «schimmlig riechen (von Wäsche)» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2691",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2694-sauber",
+    "entry_type": "word",
+    "de": "sauber",
+    "bs_modern": "suuber",
+    "bs_traditional": "suuber",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «sauber» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2694",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2695-schmutzig",
+    "entry_type": "word",
+    "de": "schmutzig",
+    "bs_modern": "dräckig",
+    "bs_traditional": "dräckig",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "kleidung"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «schmutzig» (Kleidung). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2695",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2458-beule",
+    "entry_type": "word",
+    "de": "Beule",
+    "bs_modern": "Büül",
+    "bs_traditional": "Büül",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «eine Beule» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2458",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2459-schlaefe",
+    "entry_type": "word",
+    "de": "Schläfe",
+    "bs_modern": "Schlääf",
+    "bs_traditional": "Schlääf",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Schläfe(n)» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2459",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2460-zoepfe",
+    "entry_type": "word",
+    "de": "Zöpfe",
+    "bs_modern": "Zöpf",
+    "bs_traditional": "Zöpf",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Zöpfe» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2460",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2462-kopfschuppen",
+    "entry_type": "word",
+    "de": "Kopfschuppen",
+    "bs_modern": "Schüepe",
+    "bs_traditional": "Schüepe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Kopfschuppen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2462",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2463-augenbrauen",
+    "entry_type": "word",
+    "de": "Augenbrauen",
+    "bs_modern": "Augsbraue",
+    "bs_traditional": "Augsbraue",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Augenbrauen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2463",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2467-schnurrbart",
+    "entry_type": "word",
+    "de": "Schnurrbart",
+    "bs_modern": "Schnauz",
+    "bs_traditional": "Schnauz",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Schnurrbart» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2467",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2468-zahn",
+    "entry_type": "word",
+    "de": "Zahn",
+    "bs_modern": "Zaan",
+    "bs_traditional": "Zaan",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «'Zahn'» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2468",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2469-zahnfleisch",
+    "entry_type": "word",
+    "de": "Zahnfleisch",
+    "bs_modern": "Bilger",
+    "bs_traditional": "Bilger",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Zahnfleisch» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2469",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2470-kinn",
+    "entry_type": "word",
+    "de": "Kinn",
+    "bs_modern": "Chini",
+    "bs_traditional": "Chini",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Kinn» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2470",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2471-nacken",
+    "entry_type": "word",
+    "de": "Nacken",
+    "bs_modern": "Nacke",
+    "bs_traditional": "Nacke",
+    "variants": {
+      "bs_modern": [
+        "Gnick"
+      ],
+      "bs_traditional": [
+        "Gnick"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Nacken» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2471",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2472-arm",
+    "entry_type": "word",
+    "de": "Arm",
+    "bs_modern": "Aarm",
+    "bs_traditional": "Aarm",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Arm» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2472",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2474-bein",
+    "entry_type": "word",
+    "de": "Bein",
+    "bs_modern": "Bei",
+    "bs_traditional": "Bei",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Bein» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2474",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2475-schienbein",
+    "entry_type": "word",
+    "de": "Schienbein",
+    "bs_modern": "Schinbei",
+    "bs_traditional": "Schinbei",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Schienbein» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2475",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2476-zehe",
+    "entry_type": "word",
+    "de": "Zehe",
+    "bs_modern": "Zeche",
+    "bs_traditional": "Zeche",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «'Zehe(n)'» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2476",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2477-knien",
+    "entry_type": "word",
+    "de": "knien",
+    "bs_modern": "chnöie",
+    "bs_traditional": "chnöie",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «knien» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2477",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2478-kauern",
+    "entry_type": "word",
+    "de": "kauern",
+    "bs_modern": "huure",
+    "bs_traditional": "huure",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «kauern» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2478",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2479-ruecken",
+    "entry_type": "word",
+    "de": "Rücken",
+    "bs_modern": "Rugge",
+    "bs_traditional": "Rugge",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «'Rücken'» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2479",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2480-sommersprossen",
+    "entry_type": "word",
+    "de": "Sommersprossen",
+    "bs_modern": "Laubfläcke",
+    "bs_traditional": "Laubfläcke",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Sommersprossen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2480",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2481-quetschflecken-auf-der-haut",
+    "entry_type": "idiom",
+    "de": "Quetschflecken auf der Haut",
+    "bs_modern": "Maase",
+    "bs_traditional": "Maase",
+    "variants": {
+      "bs_modern": [
+        "Maal"
+      ],
+      "bs_traditional": [
+        "Maal"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Quetschflecken auf der Haut» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2481",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-4050-klemmflecken-am-finger",
+    "entry_type": "idiom",
+    "de": "Klemmflecken am Finger",
+    "bs_modern": "Tropfe",
+    "bs_traditional": "Tropfe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Klemmflecken am Finger» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/4050",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-4051-schorf-kruste",
+    "entry_type": "idiom",
+    "de": "Schorf, Kruste",
+    "bs_modern": "Ruuf",
+    "bs_traditional": "Ruuf",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «Schorf, Kruste» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/4051",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2483-gerstenkorn-am-lid",
+    "entry_type": "idiom",
+    "de": "Gerstenkorn am Lid",
+    "bs_modern": "Uurseli",
+    "bs_traditional": "Uurseli",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «das Gerstenkorn am Lid» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2483",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-4052-mumps",
+    "entry_type": "word",
+    "de": "Mumps",
+    "bs_modern": "Ooremüggeli",
+    "bs_traditional": "Ooremüggeli",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Mumps» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/4052",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2485-nagelfrost",
+    "entry_type": "word",
+    "de": "Nagelfrost",
+    "bs_modern": "nägle",
+    "bs_traditional": "nägle",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Nagelfrost» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2485",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2486-frostbeule",
+    "entry_type": "word",
+    "de": "Frostbeule",
+    "bs_modern": "Gfrürscht",
+    "bs_traditional": "Gfrürscht",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Frostbeule» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2486",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2488-heiser",
+    "entry_type": "word",
+    "de": "heiser",
+    "bs_modern": "häiser",
+    "bs_traditional": "häiser",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «heiser» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2488",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-3116-niesen",
+    "entry_type": "word",
+    "de": "niesen",
+    "bs_modern": "niese",
+    "bs_traditional": "niese",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «niesen I» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/3116",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2490-stottern",
+    "entry_type": "word",
+    "de": "stottern",
+    "bs_modern": "staggele",
+    "bs_traditional": "staggele",
+    "variants": {
+      "bs_modern": [
+        "stottere"
+      ],
+      "bs_traditional": [
+        "stottere"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «stottern» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2490",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2491-den-schluckauf-haben",
+    "entry_type": "idiom",
+    "de": "den Schluckauf haben",
+    "bs_modern": "Glugger",
+    "bs_traditional": "Glugger",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «den Schluckauf haben» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2491",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2492-ruelpsen",
+    "entry_type": "word",
+    "de": "rülpsen",
+    "bs_modern": "gorpse",
+    "bs_traditional": "gorpse",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «rülpsen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2492",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2493-gaehnen",
+    "entry_type": "word",
+    "de": "gähnen",
+    "bs_modern": "gääne",
+    "bs_traditional": "gääne",
+    "variants": {
+      "bs_modern": [
+        "geine"
+      ],
+      "bs_traditional": [
+        "geine"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «gähnen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2493",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2494-schnarchen",
+    "entry_type": "word",
+    "de": "schnarchen",
+    "bs_modern": "schnaarche",
+    "bs_traditional": "schnaarche",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «schnarchen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2494",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2495-spucken",
+    "entry_type": "word",
+    "de": "spucken",
+    "bs_modern": "spöie",
+    "bs_traditional": "spöie",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «spucken» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2495",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2496-geifern",
+    "entry_type": "word",
+    "de": "geifern",
+    "bs_modern": "geifere",
+    "bs_traditional": "geifere",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «geifern» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2496",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2497-stupfen",
+    "entry_type": "word",
+    "de": "stupfen",
+    "bs_modern": "stupfe",
+    "bs_traditional": "stupfe",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(jemanden mit dem Finger) stupfen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2497",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2498-wegstossen",
+    "entry_type": "word",
+    "de": "wegstossen",
+    "bs_modern": "schupfe",
+    "bs_traditional": "schupfe",
+    "variants": {
+      "bs_modern": [
+        "puffe",
+        "stoosse"
+      ],
+      "bs_traditional": [
+        "puffe",
+        "stoosse"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(jemanden mit der Hand, Faust) wegstossen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2498",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2499-jemandem-einen-fusstritt-versetzen",
+    "entry_type": "idiom",
+    "de": "jemandem einen Fusstritt versetzen",
+    "bs_modern": "gingge",
+    "bs_traditional": "gingge",
+    "variants": {
+      "bs_modern": [
+        "speiche",
+        "tritte"
+      ],
+      "bs_traditional": [
+        "speiche",
+        "tritte"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «jemandem einen Fusstritt versetzen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2499",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2502-klemmen",
+    "entry_type": "word",
+    "de": "klemmen",
+    "bs_modern": "chlemme",
+    "bs_traditional": "chlemme",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(sich- | den Finger ein-) klemmen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2502",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2503-kneifen",
+    "entry_type": "word",
+    "de": "kneifen",
+    "bs_modern": "pfätze",
+    "bs_traditional": "pfätze",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(jemanden) kneifen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2503",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2504-kreischen",
+    "entry_type": "word",
+    "de": "kreischen",
+    "bs_modern": "göisse",
+    "bs_traditional": "göisse",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «kreischen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2504",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2507-heulen",
+    "entry_type": "word",
+    "de": "heulen",
+    "bs_modern": "hüüle",
+    "bs_traditional": "hüüle",
+    "variants": {
+      "bs_modern": [
+        "brüele"
+      ],
+      "bs_traditional": [
+        "brüele"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «heulen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2507",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2516-ausruhen",
+    "entry_type": "word",
+    "de": "ausruhen",
+    "bs_modern": "rue",
+    "bs_traditional": "rue",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «(bei der Feldarbeit) ausruhen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2516",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2517-schielen",
+    "entry_type": "word",
+    "de": "schielen",
+    "bs_modern": "schile",
+    "bs_traditional": "schile",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «schielen» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2517",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2518-vater",
+    "entry_type": "word",
+    "de": "Vater",
+    "bs_modern": "Vatter",
+    "bs_traditional": "Vatter",
+    "variants": {
+      "bs_modern": [
+        "Papa"
+      ],
+      "bs_traditional": [
+        "Papa"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Vater» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2518",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2520-mutter",
+    "entry_type": "word",
+    "de": "Mutter",
+    "bs_modern": "Mueter",
+    "bs_traditional": "Mueter",
+    "variants": {
+      "bs_modern": [
+        "Mamma"
+      ],
+      "bs_traditional": [
+        "Mamma"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Mutter» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2520",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2522-grossvater",
+    "entry_type": "word",
+    "de": "Grossvater",
+    "bs_modern": "Groosspapa",
+    "bs_traditional": "Groosspapa",
+    "variants": {
+      "bs_modern": [
+        "Groossvatter"
+      ],
+      "bs_traditional": [
+        "Groossvatter"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Grossvater» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2522",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2523-grossmutter",
+    "entry_type": "word",
+    "de": "Grossmutter",
+    "bs_modern": "Groossmamma",
+    "bs_traditional": "Groossmamma",
+    "variants": {
+      "bs_modern": [
+        "Groossmueter"
+      ],
+      "bs_traditional": [
+        "Groossmueter"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Grossmutter» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2523",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2528-neffe",
+    "entry_type": "word",
+    "de": "Neffe",
+    "bs_modern": "Bruedersbueb",
+    "bs_traditional": "Bruedersbueb",
+    "variants": {
+      "bs_modern": [
+        "Nöwö"
+      ],
+      "bs_traditional": [
+        "Nöwö"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Neffe» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2528",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2529-nichte",
+    "entry_type": "word",
+    "de": "Nichte",
+    "bs_modern": "Niesse",
+    "bs_traditional": "Niesse",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Nichte» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2529",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2530-cousin",
+    "entry_type": "word",
+    "de": "Cousin",
+    "bs_modern": "Ggusä",
+    "bs_traditional": "Ggusä",
+    "variants": {
+      "bs_modern": [
+        "Vetter"
+      ],
+      "bs_traditional": [
+        "Vetter"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Cousin» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2530",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2531-cousine",
+    "entry_type": "word",
+    "de": "Cousine",
+    "bs_modern": "Ggusine",
+    "bs_traditional": "Ggusine",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Cousine» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2531",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2534-sohn",
+    "entry_type": "word",
+    "de": "Sohn",
+    "bs_modern": "Suun",
+    "bs_traditional": "Suun",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «'Sohn'» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2534",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2535-maedchen",
+    "entry_type": "word",
+    "de": "Mädchen",
+    "bs_modern": "Meitli",
+    "bs_traditional": "Meitli",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Mädchen (Pl.)» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2535",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2536-alles",
+    "entry_type": "word",
+    "de": "alles",
+    "bs_modern": "ales",
+    "bs_traditional": "ales",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «\"alles\"» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2536",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2537-als",
+    "entry_type": "word",
+    "de": "als",
+    "bs_modern": "wo",
+    "bs_traditional": "wo",
+    "variants": {
+      "bs_modern": [],
+      "bs_traditional": []
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «als (Konjunktion)» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2537",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  },
+  {
+    "id": "sds-2540-wenig",
+    "entry_type": "word",
+    "de": "wenig",
+    "bs_modern": "e weeni",
+    "bs_traditional": "e weeni",
+    "variants": {
+      "bs_modern": [
+        "e bitz"
+      ],
+      "bs_traditional": [
+        "e bitz"
+      ]
+    },
+    "grammar_tags": [
+      "sds",
+      "lexik",
+      "mensch"
+    ],
+    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «ein wenig» (Mensch & Gemeinschaft). Bitte moderne Alltagsvariante in der Community prüfen.",
+    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
+    "source_url": "https://sprachatlas.ch/p/karten/2540",
+    "source_license": "CC BY-SA 4.0",
+    "status": "community"
+  }
+]

@@ -60,8 +60,15 @@ bebbisch/
 │   └── ROADMAP.md             # Geplante Phasen (MVP → Fine-Tuning → STT/TTS)
 ├── data/
 │   ├── README.md              # Datenformat & Qualitätsrichtlinien
-│   └── examples/
-│       └── starter-phrases.json # Beispiel-Struktur für parallele Sätze
+│   ├── SOURCES.md             # Offene Quellen & CC BY-SA 4.0 Pflichtangaben
+│   ├── core-phrases.json      # 100 kuratierte Alltagssätze & Redewendungen (Modern & Traditionell)
+│   ├── core-glossary.json     # 130 kuratierte Basler Kernvokabeln für Glossar & RAG
+│   ├── examples/
+│   │   └── starter-phrases.json # Starter-Beispiele
+│   └── imported/
+│       └── open-sources.json  # Automatischer Import (SDS Basel, Wiktionary, Idiotikon, CC BY-SA 4.0)
+├── scripts/
+│   └── import-open-sources.mjs # Reproduzierbarer Importer für freie CC BY-SA 4.0 Quellen
 └── .github/
     ├── workflows/release.yml  # CI & automatische ghcr.io + Cloudron-Releases
     └── ISSUE_TEMPLATE/        # Vorlagen für Begriffe & Features

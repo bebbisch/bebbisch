@@ -4,6 +4,128 @@ import { Pool } from 'pg';
 import * as schema from './schema';
 import type { EntryRow, SuggestionRow } from './schema';
 import starterPhrases from '../../../../data/examples/starter-phrases.json';
+import corePhrases from '../../../../data/core-phrases.json';
+import coreGlossary from '../../../../data/core-glossary.json';
+import openSourcesData from '../../../../data/imported/open-sources.json';
+
+export type EntryType = 'phrase' | 'word' | 'idiom';
+
+interface RawSeedEntry {
+	id: string;
+	entry_type?: string;
+	de: string;
+	bs_modern: string;
+	bs_traditional: string;
+	variants?: {
+		bs_modern?: string[];
+		bs_traditional?: string[];
+	};
+	grammar_tags?: string[];
+	notes?: string;
+	source_name?: string;
+	source_url?: string;
+	source_license?: string;
+	status?: string;
+}
+
+const SEED_VERSION = 'v0.3.0-open-seed-1';
+
+function normalizeSeedType(raw?: string): EntryType {
+	if (raw === 'word' || raw === 'idiom' || raw === 'phrase') return raw;
+	return 'phrase';
+}
+
+function buildAllSeedEntries(): Array<{
+	slug: string;
+	entryType: EntryType;
+	de: string;
+	bsModern: string;
+	bsTraditional: string;
+	variantsModern: string[];
+	variantsTraditional: string[];
+	grammarTags: string[];
+	notes: string;
+	sourceName: string;
+	sourceUrl: string;
+	sourceLicense: string;
+	status: 'community' | 'verified';
+	authorName: string;
+	upvotes: number;
+}> {
+	const groups: Array<{
+		items: RawSeedEntry[];
+		defaultAuthor: string;
+		defaultSource: string;
+		defaultStatus: 'community' | 'verified';
+		baseUpvotes: number;
+	}> = [
+		{
+			items: starterPhrases as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Starter',
+			defaultSource: 'Bebbisch.ch Kuratiert',
+			defaultStatus: 'verified',
+			baseUpvotes: 6
+		},
+		{
+			items: corePhrases as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Kuratiert',
+			defaultSource: 'Bebbisch.ch Kuratiert',
+			defaultStatus: 'verified',
+			baseUpvotes: 4
+		},
+		{
+			items: coreGlossary as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Kuratiert',
+			defaultSource: 'Bebbisch.ch Kuratiert',
+			defaultStatus: 'verified',
+			baseUpvotes: 4
+		},
+		{
+			items: openSourcesData as RawSeedEntry[],
+			defaultAuthor: 'Offene Quellen (CC BY-SA 4.0)',
+			defaultSource: 'Offene Quellen',
+			defaultStatus: 'community',
+			baseUpvotes: 1
+		}
+	];
+
+	const seenSlugs = new Set<string>();
+	const result: ReturnType<typeof buildAllSeedEntries> = [];
+
+	for (const group of groups) {
+		for (const item of group.items) {
+			if (!item?.id || seenSlugs.has(item.id)) continue;
+			seenSlugs.add(item.id);
+
+			const status: 'community' | 'verified' =
+				item.status === 'community' || item.status === 'verified'
+					? item.status
+					: group.defaultStatus;
+
+			result.push({
+				slug: item.id,
+				entryType: normalizeSeedType(item.entry_type),
+				de: item.de.trim(),
+				bsModern: item.bs_modern.trim(),
+				bsTraditional: item.bs_traditional.trim(),
+				variantsModern: item.variants?.bs_modern ?? [],
+				variantsTraditional: item.variants?.bs_traditional ?? [],
+				grammarTags: item.grammar_tags ?? [],
+				notes: item.notes?.trim() ?? '',
+				sourceName: item.source_name?.trim() || group.defaultSource,
+				sourceUrl: item.source_url?.trim() || '',
+				sourceLicense: item.source_license?.trim() || 'CC BY-SA 4.0',
+				status,
+				authorName: item.source_name?.trim() || group.defaultAuthor,
+				upvotes: group.baseUpvotes
+			});
+		}
+	}
+
+	return result;
+}
+
+const ALL_SEEDS = buildAllSeedEntries();
 
 export function resolveDatabaseUrl(): string | null {
 	if (process.env.DATABASE_URL) {
@@ -32,24 +154,28 @@ const VERIFIED_UPVOTE_THRESHOLD = 3;
 
 let pool: Pool | null = null;
 let dbInstance: NodePgDatabase<typeof schema> | null = null;
-let initialized = false;
+let initPromise: Promise<void> | null = null;
 
-const memoryEntries: EntryRow[] = starterPhrases.map((p, idx) => ({
+const memoryEntries: EntryRow[] = ALL_SEEDS.map((seed, idx) => ({
 	id: idx + 1,
-	slug: p.id,
-	de: p.de,
-	bsModern: p.bs_modern,
-	bsTraditional: p.bs_traditional,
-	variantsModern: p.variants?.bs_modern ?? [],
-	variantsTraditional: p.variants?.bs_traditional ?? [],
-	grammarTags: p.grammar_tags ?? [],
-	notes: p.notes ?? '',
-	upvotes: 3 + (starterPhrases.length - idx),
+	slug: seed.slug,
+	entryType: seed.entryType,
+	de: seed.de,
+	bsModern: seed.bsModern,
+	bsTraditional: seed.bsTraditional,
+	variantsModern: seed.variantsModern,
+	variantsTraditional: seed.variantsTraditional,
+	grammarTags: seed.grammarTags,
+	notes: seed.notes,
+	sourceName: seed.sourceName,
+	sourceUrl: seed.sourceUrl,
+	sourceLicense: seed.sourceLicense,
+	upvotes: seed.upvotes,
 	downvotes: 0,
 	flags: 0,
-	status: 'verified',
-	authorName: 'Bebbisch.ch Starter',
-	createdAt: new Date()
+	status: seed.status,
+	authorName: seed.authorName,
+	createdAt: new Date(Date.now() - idx * 1000)
 }));
 
 const memorySuggestions: SuggestionRow[] = [];
@@ -67,9 +193,18 @@ export async function getDb(): Promise<NodePgDatabase<typeof schema> | null> {
 		dbInstance = drizzle(pool, { schema });
 	}
 
-	if (!initialized && pool && dbInstance) {
-		await ensureSchemaAndSeed(pool, dbInstance);
-		initialized = true;
+	if (!initPromise && pool && dbInstance) {
+		const activePool = pool;
+		const activeDb = dbInstance;
+		initPromise = ensureSchemaAndSeed(activePool, activeDb).catch((err) => {
+			// Allow retry on next request if PostgreSQL was still starting up
+			initPromise = null;
+			throw err;
+		});
+	}
+
+	if (initPromise) {
+		await initPromise;
 	}
 
 	return dbInstance;
@@ -98,6 +233,7 @@ async function ensureSchemaAndSeed(
 		CREATE TABLE IF NOT EXISTS entries (
 			id SERIAL PRIMARY KEY,
 			slug TEXT NOT NULL UNIQUE,
+			entry_type TEXT NOT NULL DEFAULT 'phrase',
 			de TEXT NOT NULL,
 			bs_modern TEXT NOT NULL,
 			bs_traditional TEXT NOT NULL,
@@ -105,6 +241,9 @@ async function ensureSchemaAndSeed(
 			variants_traditional JSONB NOT NULL DEFAULT '[]'::jsonb,
 			grammar_tags JSONB NOT NULL DEFAULT '[]'::jsonb,
 			notes TEXT NOT NULL DEFAULT '',
+			source_name TEXT NOT NULL DEFAULT 'Bebbisch.ch Community',
+			source_url TEXT NOT NULL DEFAULT '',
+			source_license TEXT NOT NULL DEFAULT 'CC BY-SA 4.0',
 			upvotes INTEGER NOT NULL DEFAULT 0,
 			downvotes INTEGER NOT NULL DEFAULT 0,
 			flags INTEGER NOT NULL DEFAULT 0,
@@ -128,98 +267,404 @@ async function ensureSchemaAndSeed(
 			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		);
 
-		-- Idempotent upgrades for existing v0.1.x installations
+		CREATE TABLE IF NOT EXISTS app_meta (
+			key TEXT PRIMARY KEY,
+			value TEXT NOT NULL
+		);
+
+		-- Idempotent upgrades for existing v0.1.x / v0.2.x installations
 		ALTER TABLE entries ADD COLUMN IF NOT EXISTS flags INTEGER NOT NULL DEFAULT 0;
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS entry_type TEXT NOT NULL DEFAULT 'phrase';
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_name TEXT NOT NULL DEFAULT 'Bebbisch.ch Community';
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_url TEXT NOT NULL DEFAULT '';
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_license TEXT NOT NULL DEFAULT 'CC BY-SA 4.0';
 		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS flags INTEGER NOT NULL DEFAULT 0;
 		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
+
+		-- Helpful lookup indexes for scalable glossary & translation search
+		CREATE INDEX IF NOT EXISTS entries_status_type_idx ON entries (status, entry_type);
+		CREATE INDEX IF NOT EXISTS entries_lower_de_idx ON entries (LOWER(de));
+		CREATE INDEX IF NOT EXISTS entries_lower_bs_modern_idx ON entries (LOWER(bs_modern));
+		CREATE INDEX IF NOT EXISTS entries_lower_bs_trad_idx ON entries (LOWER(bs_traditional));
 	`);
 
-	const existing = await db.select({ count: sql<number>`count(*)::int` }).from(schema.entries);
-	if ((existing[0]?.count ?? 0) === 0) {
-		for (const p of starterPhrases) {
-			await db
-				.insert(schema.entries)
-				.values({
-					slug: p.id,
-					de: p.de,
-					bsModern: p.bs_modern,
-					bsTraditional: p.bs_traditional,
-					variantsModern: p.variants?.bs_modern ?? [],
-					variantsTraditional: p.variants?.bs_traditional ?? [],
-					grammarTags: p.grammar_tags ?? [],
-					notes: p.notes ?? '',
-					upvotes: 5,
+	// Versioned, one-time, concurrency-safe seeding for fresh installs & Cloudron updates
+	const client = await pgPool.connect();
+	try {
+		await client.query('BEGIN');
+		// Advisory transaction lock prevents duplicate seeding if two workers start at the exact same millisecond
+		await client.query('SELECT pg_advisory_xact_lock(84729104)');
+
+		const metaRes = await client.query<{ value: string }>(
+			`SELECT value FROM app_meta WHERE key = 'seed_version'`
+		);
+		const currentSeedVersion = metaRes.rows[0]?.value ?? '';
+
+		if (currentSeedVersion !== SEED_VERSION) {
+			console.log(
+				`[bebbisch] Einmaliges Datensatz-Update (${currentSeedVersion || 'neu'} → ${SEED_VERSION}): prüfe ${ALL_SEEDS.length} Einträge...`
+			);
+			const txDb = drizzle(client, { schema });
+			let insertedCount = 0;
+			const BATCH_SIZE = 50;
+
+			for (let i = 0; i < ALL_SEEDS.length; i += BATCH_SIZE) {
+				const batch = ALL_SEEDS.slice(i, i + BATCH_SIZE).map((s) => ({
+					slug: s.slug,
+					entryType: s.entryType,
+					de: s.de,
+					bsModern: s.bsModern,
+					bsTraditional: s.bsTraditional,
+					variantsModern: s.variantsModern,
+					variantsTraditional: s.variantsTraditional,
+					grammarTags: s.grammarTags,
+					notes: s.notes,
+					sourceName: s.sourceName,
+					sourceUrl: s.sourceUrl,
+					sourceLicense: s.sourceLicense,
+					upvotes: s.upvotes,
 					downvotes: 0,
 					flags: 0,
-					status: 'verified',
-					authorName: 'Bebbisch.ch Starter'
-				})
-				.onConflictDoNothing();
+					status: s.status,
+					authorName: s.authorName
+				}));
+
+				const inserted = await txDb
+					.insert(schema.entries)
+					.values(batch)
+					.onConflictDoNothing({ target: schema.entries.slug })
+					.returning({ id: schema.entries.id });
+				insertedCount += inserted.length;
+			}
+
+			await client.query(
+				`INSERT INTO app_meta (key, value) VALUES ('seed_version', $1)
+				 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+				[SEED_VERSION]
+			);
+			console.log(
+				`[bebbisch] Datensatz-Update ${SEED_VERSION} abgeschlossen: ${insertedCount} neue Einträge eingefügt (wird bei weiteren Neustarts übersprungen).`
+			);
 		}
+
+		await client.query('COMMIT');
+	} catch (err) {
+		await client.query('ROLLBACK');
+		throw err;
+	} finally {
+		client.release();
 	}
+
+	// Keep unused parameter reference clean
+	void db;
 }
 
-/**
- * Lists only publicly approved entries ('community' or 'verified').
- */
-export async function listEntries(query?: string, limit = 50): Promise<EntryRow[]> {
+export interface EntryCounts {
+	total: number;
+	phrases: number;
+	words: number;
+	idioms: number;
+}
+
+export async function countPublicEntries(): Promise<EntryCounts> {
 	const db = await getDb();
-	const trimmed = query?.trim();
 	const publicStatuses = ['community', 'verified'];
 
 	if (!db) {
 		const pub = memoryEntries.filter((e) => publicStatuses.includes(e.status));
-		if (!trimmed) {
-			return [...pub]
-				.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
-				.slice(0, limit);
+		return {
+			total: pub.length,
+			phrases: pub.filter((e) => e.entryType === 'phrase').length,
+			words: pub.filter((e) => e.entryType === 'word').length,
+			idioms: pub.filter((e) => e.entryType === 'idiom').length
+		};
+	}
+
+	const rows = await db
+		.select({
+			entryType: schema.entries.entryType,
+			count: sql<number>`count(*)::int`
+		})
+		.from(schema.entries)
+		.where(inArray(schema.entries.status, publicStatuses))
+		.groupBy(schema.entries.entryType);
+
+	let phrases = 0;
+	let words = 0;
+	let idioms = 0;
+	for (const row of rows) {
+		if (row.entryType === 'word') words = row.count;
+		else if (row.entryType === 'idiom') idioms = row.count;
+		else phrases += row.count;
+	}
+
+	return {
+		total: phrases + words + idioms,
+		phrases,
+		words,
+		idioms
+	};
+}
+
+/**
+ * Lists publicly approved entries ('community' or 'verified'), optionally filtered by search query and type.
+ */
+export async function listEntries(
+	query?: string,
+	limit = 50,
+	entryType?: 'all' | 'phrase' | 'word' | 'idiom' | 'lexicon'
+): Promise<EntryRow[]> {
+	const db = await getDb();
+	const trimmed = query?.trim();
+	const publicStatuses = ['community', 'verified'];
+
+	const allowedTypes =
+		entryType === 'phrase'
+			? ['phrase']
+			: entryType === 'word'
+				? ['word']
+				: entryType === 'idiom'
+					? ['idiom']
+					: entryType === 'lexicon'
+						? ['word', 'idiom']
+						: null;
+
+	if (!db) {
+		let pub = memoryEntries.filter((e) => publicStatuses.includes(e.status));
+		if (allowedTypes) {
+			pub = pub.filter((e) => allowedTypes.includes(e.entryType));
 		}
-		const q = trimmed.toLowerCase();
-		return pub
-			.filter(
+		if (trimmed) {
+			const q = trimmed.toLowerCase();
+			pub = pub.filter(
 				(e) =>
 					e.de.toLowerCase().includes(q) ||
 					e.bsModern.toLowerCase().includes(q) ||
 					e.bsTraditional.toLowerCase().includes(q) ||
-					e.notes.toLowerCase().includes(q)
-			)
+					e.notes.toLowerCase().includes(q) ||
+					e.sourceName.toLowerCase().includes(q)
+			);
+		}
+		return [...pub]
+			.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
 			.slice(0, limit);
 	}
 
-	const statusFilter = inArray(schema.entries.status, publicStatuses);
-
+	const conditions = [inArray(schema.entries.status, publicStatuses)];
+	if (allowedTypes) {
+		conditions.push(inArray(schema.entries.entryType, allowedTypes));
+	}
 	if (trimmed) {
 		const pattern = `%${trimmed}%`;
-		return db
-			.select()
-			.from(schema.entries)
-			.where(
-				and(
-					statusFilter,
-					or(
-						ilike(schema.entries.de, pattern),
-						ilike(schema.entries.bsModern, pattern),
-						ilike(schema.entries.bsTraditional, pattern),
-						ilike(schema.entries.notes, pattern)
-					)
-				)
-			)
-			.orderBy(
-				desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
-				desc(schema.entries.createdAt)
-			)
-			.limit(limit);
+		const searchCond = or(
+			ilike(schema.entries.de, pattern),
+			ilike(schema.entries.bsModern, pattern),
+			ilike(schema.entries.bsTraditional, pattern),
+			ilike(schema.entries.notes, pattern),
+			ilike(schema.entries.sourceName, pattern)
+		);
+		if (searchCond) conditions.push(searchCond);
 	}
 
 	return db
 		.select()
 		.from(schema.entries)
-		.where(statusFilter)
+		.where(and(...conditions))
 		.orderBy(
 			desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
 			desc(schema.entries.createdAt)
 		)
 		.limit(limit);
+}
+
+function normalizeForLookup(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[.,!?;:"'„“‚‘()[\]«»]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+function extractSearchTokens(text: string): string[] {
+	const norm = normalizeForLookup(text);
+	const raw = norm.split(' ').filter((t) => t.length >= 2);
+	const unique: string[] = [];
+	const seen = new Set<string>();
+	for (const token of raw) {
+		if (!seen.has(token)) {
+			seen.add(token);
+			unique.push(token);
+		}
+	}
+	return unique.slice(0, 24);
+}
+
+/**
+ * Scalable retrieval for the translation engine across the full glossary & phrase corpus.
+ * Returns:
+ *   - exact: exact normalized match across DE, BS Modern, BS Traditional, or variants
+ *   - glossaryWords: matched word/idiom entries relevant to tokens in the input text
+ *   - relatedPhrases: best matching parallel sentence pairs for few-shot RAG prompting
+ */
+export async function findRelevantEntries(text: string): Promise<{
+	exact: EntryRow | null;
+	glossaryWords: EntryRow[];
+	relatedPhrases: EntryRow[];
+}> {
+	const db = await getDb();
+	const publicStatuses = ['community', 'verified'];
+	const norm = normalizeForLookup(text);
+	const tokens = extractSearchTokens(text);
+	const contentTokens = tokens.filter((t) => t.length >= 3);
+
+	let candidatePool: EntryRow[];
+
+	if (!db) {
+		candidatePool = memoryEntries.filter((e) => publicStatuses.includes(e.status));
+	} else {
+		// Query DB for exact match + token matches across the whole table (scalable to 10k+ rows)
+		const statusFilter = inArray(schema.entries.status, publicStatuses);
+		const tokenConditions = [];
+
+		// Direct exact / substring check on normalized input
+		if (norm.length >= 2 && norm.length <= 160) {
+			const cleanPattern = `%${norm}%`;
+			tokenConditions.push(
+				ilike(schema.entries.de, cleanPattern),
+				ilike(schema.entries.bsModern, cleanPattern),
+				ilike(schema.entries.bsTraditional, cleanPattern)
+			);
+		}
+
+		// Token-level ILIKE lookup (capped at 12 longest/most informative tokens)
+		const rankedTokens = [...tokens]
+			.sort((a, b) => b.length - a.length)
+			.slice(0, 12);
+
+		for (const tok of rankedTokens) {
+			const p = `%${tok}%`;
+			tokenConditions.push(
+				ilike(schema.entries.de, p),
+				ilike(schema.entries.bsModern, p),
+				ilike(schema.entries.bsTraditional, p)
+			);
+		}
+
+		const [matchedRows, topFallbackPhrases] = await Promise.all([
+			tokenConditions.length > 0
+				? db
+						.select()
+						.from(schema.entries)
+						.where(and(statusFilter, or(...tokenConditions)))
+						.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`))
+						.limit(250)
+				: Promise.resolve([]),
+			db
+				.select()
+				.from(schema.entries)
+				.where(and(statusFilter, eq(schema.entries.entryType, 'phrase')))
+				.orderBy(desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`))
+				.limit(8)
+		]);
+
+		const byId = new Map<number, EntryRow>();
+		for (const row of [...matchedRows, ...topFallbackPhrases]) {
+			byId.set(row.id, row);
+		}
+		candidatePool = Array.from(byId.values());
+	}
+
+	let exact: EntryRow | null = null;
+	const tokenSet = new Set(tokens);
+	const contentTokenSet = new Set(contentTokens);
+
+	const scoredWords: Array<{ entry: EntryRow; score: number }> = [];
+	const scoredPhrases: Array<{ entry: EntryRow; score: number }> = [];
+
+	for (const entry of candidatePool) {
+		const candidates = [
+			entry.de,
+			entry.bsModern,
+			entry.bsTraditional,
+			...entry.variantsModern,
+			...entry.variantsTraditional
+		];
+
+		if (!exact && candidates.some((c) => normalizeForLookup(c) === norm)) {
+			exact = entry;
+		}
+
+		const qualityBoost = (entry.status === 'verified' ? 2 : 0) + Math.min(entry.upvotes, 10) * 0.1;
+
+		if (entry.entryType === 'word' || entry.entryType === 'idiom') {
+			let score = 0;
+			for (const c of candidates) {
+				const cn = normalizeForLookup(c);
+				if (!cn) continue;
+				if (tokenSet.has(cn)) {
+					score = Math.max(score, 10 + qualityBoost);
+				} else if (cn.includes(' ') && cn.length >= 5 && norm.includes(cn)) {
+					score = Math.max(score, 8 + qualityBoost);
+				} else if (cn.length >= 4) {
+					// Clean German/Alemannic inflection matching (plural -n/-e/-s, verb stem for -en/-e)
+					const verbStem = cn.endsWith('en') ? cn.slice(0, -2) : cn.endsWith('e') ? cn.slice(0, -1) : null;
+					for (const tok of contentTokenSet) {
+						const isPluralOrCase =
+							tok === `${cn}n` || tok === `${cn}e` || tok === `${cn}en` || tok === `${cn}s` || tok === `${cn}er`;
+						const isVerbInflection =
+							verbStem !== null &&
+							verbStem.length >= 4 &&
+							(tok === verbStem ||
+								tok === `${verbStem}e` ||
+								tok === `${verbStem}t` ||
+								tok === `${verbStem}sch` ||
+								tok === `${verbStem}st` ||
+								tok === `${verbStem}en`);
+						const isReversePlural =
+							cn === `${tok}n` || cn === `${tok}e` || cn === `${tok}en` || cn === `${tok}s`;
+						if (isPluralOrCase || isVerbInflection || isReversePlural) {
+							score = Math.max(score, 6 + qualityBoost);
+							break;
+						}
+					}
+				}
+			}
+			if (score > 0) {
+				scoredWords.push({ entry, score });
+			}
+		} else {
+			const entryTokens = new Set(
+				candidates
+					.map(normalizeForLookup)
+					.join(' ')
+					.split(' ')
+					.filter((t) => t.length >= 3)
+			);
+
+			let overlap = 0;
+			for (const t of contentTokenSet) {
+				if (entryTokens.has(t)) overlap += 1;
+			}
+			if (overlap > 0) {
+				scoredPhrases.push({ entry, score: overlap * 4 + qualityBoost });
+			}
+		}
+	}
+
+	scoredWords.sort((a, b) => b.score - a.score);
+	scoredPhrases.sort((a, b) => b.score - a.score);
+
+	const glossaryWords = scoredWords.slice(0, 16).map((s) => s.entry);
+	let relatedPhrases = scoredPhrases.slice(0, 6).map((s) => s.entry);
+
+	if (relatedPhrases.length === 0) {
+		relatedPhrases = candidatePool
+			.filter((e) => e.entryType === 'phrase')
+			.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
+			.slice(0, 5);
+	}
+
+	return { exact, glossaryWords, relatedPhrases };
 }
 
 export async function listPendingEntries(limit = 100): Promise<EntryRow[]> {
@@ -239,20 +684,26 @@ export async function createEntry(input: {
 	de: string;
 	bsModern: string;
 	bsTraditional: string;
+	entryType?: EntryType;
 	grammarTags?: string[];
 	notes?: string;
 	authorName?: string;
+	sourceName?: string;
+	sourceUrl?: string;
+	sourceLicense?: string;
 	status?: 'pending' | 'community' | 'verified';
 }): Promise<EntryRow> {
 	const slug = `bs-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 	const initialStatus =
 		input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
+	const entryType: EntryType = input.entryType ?? (input.de.trim().includes(' ') ? 'phrase' : 'word');
 	const db = await getDb();
 
 	if (!db) {
 		const row: EntryRow = {
 			id: memoryEntries.length + 1,
 			slug,
+			entryType,
 			de: input.de.trim(),
 			bsModern: input.bsModern.trim(),
 			bsTraditional: input.bsTraditional.trim(),
@@ -260,6 +711,9 @@ export async function createEntry(input: {
 			variantsTraditional: [],
 			grammarTags: input.grammarTags ?? [],
 			notes: input.notes?.trim() ?? '',
+			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
+			sourceUrl: input.sourceUrl?.trim() || '',
+			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
 			upvotes: 1,
 			downvotes: 0,
 			flags: 0,
@@ -275,11 +729,15 @@ export async function createEntry(input: {
 		.insert(schema.entries)
 		.values({
 			slug,
+			entryType,
 			de: input.de.trim(),
 			bsModern: input.bsModern.trim(),
 			bsTraditional: input.bsTraditional.trim(),
 			grammarTags: input.grammarTags ?? [],
 			notes: input.notes?.trim() ?? '',
+			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
+			sourceUrl: input.sourceUrl?.trim() || '',
+			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
 			upvotes: 1,
 			downvotes: 0,
 			flags: 0,
@@ -487,7 +945,9 @@ export async function approveSuggestionToEntry(
 		bsTraditional: override.bsTraditional,
 		notes: override.notes,
 		status: override.targetStatus ?? 'community',
-		authorName: 'Community-Vorschlag'
+		authorName: 'Community-Vorschlag',
+		sourceName: 'Bebbisch.ch Community',
+		sourceLicense: 'CC BY-SA 4.0'
 	});
 
 	if (!db) {

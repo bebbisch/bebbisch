@@ -97,6 +97,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
 				text: string;
 				direction: 'de-to-bs' | 'bs-to-de';
 				style: 'modern' | 'traditional';
+				glossary?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
 				examples?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
 		  };
 
@@ -109,6 +110,14 @@ self.addEventListener('message', async (event: MessageEvent) => {
 		if (data.type === 'translate') {
 			const pipe = await ensureModel();
 
+			const glossaryBlock = (data.glossary ?? [])
+				.slice(0, 10)
+				.map(
+					(g) =>
+						`- ${g.de} => Modern: ${g.bsModern} | Traditionell: ${g.bsTraditional}`
+				)
+				.join('\n');
+
 			const exampleBlock = (data.examples ?? [])
 				.slice(0, 4)
 				.map(
@@ -119,15 +128,15 @@ self.addEventListener('message', async (event: MessageEvent) => {
 
 			const targetLabel =
 				data.direction === 'bs-to-de'
-					? 'Schweizer Standarddeutsch (ohne ß)'
+					? 'Schweizer Standarddeutsch (ohne ß, immer ss)'
 					: data.style === 'traditional'
-						? 'traditionelles Baseldytsch (mit Entrundung ü→y, ö→e, k-Anlaut wie Kind/Kunnsch)'
-						: 'modernes Baslerdütsch (natürliche heutige Alltagssprache in Basel)';
+						? 'traditionelles Baseldytsch (Entrundung ü→y/i, ö→e, üe→ie; k-Anlaut wie Kind/Kunnsch/Kuchi; Lenisierung Daag/Disch/Dram; nit/kai/hän/goot)'
+						: 'modernes Baslerdütsch (heutige Basler Alltagssprache: nid/nit, goht, hän, hesch, sii/gsii, kein Zürcher nöd/gaht/händ)';
 
 			const messages = [
 				{
 					role: 'system',
-					content: `Du bist ein präziser Übersetzer für Basler Mundart (Bebbisch.ch). Antworte NUR mit der reinen Übersetzung ohne Erklärungen.\n\nBeispiele:\n${exampleBlock}`
+					content: `Du bist ein präziser Übersetzer für Basler Mundart (Bebbisch.ch). Antworte NUR mit der reinen Übersetzung ohne Erklärungen.${glossaryBlock ? `\n\nGlossar:\n${glossaryBlock}` : ''}\n\nBeispiele:\n${exampleBlock}`
 				},
 				{
 					role: 'user',

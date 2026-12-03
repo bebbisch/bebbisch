@@ -1,6 +1,6 @@
 {
   "name": "bebbisch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Open-source community translator & dataset for Basel German (modern Baslerdütsch & traditional Baseldytsch)",
@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "db:push": "drizzle-kit push",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "data:import": "node scripts/import-open-sources.mjs --all --idiotikon",
+    "data:import:corpus": "node scripts/import-open-sources.mjs --wiki-corpus --corpus-limit=100"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

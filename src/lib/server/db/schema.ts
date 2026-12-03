@@ -3,6 +3,8 @@ import { pgTable, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg
 export const entries = pgTable('entries', {
 	id: serial('id').primaryKey(),
 	slug: text('slug').notNull().unique(),
+	// 'phrase' (Satz) | 'word' (Wort/Begriff) | 'idiom' (Redewendung)
+	entryType: text('entry_type').notNull().default('phrase'),
 	de: text('de').notNull(),
 	bsModern: text('bs_modern').notNull(),
 	bsTraditional: text('bs_traditional').notNull(),
@@ -10,6 +12,9 @@ export const entries = pgTable('entries', {
 	variantsTraditional: jsonb('variants_traditional').$type<string[]>().notNull().default([]),
 	grammarTags: jsonb('grammar_tags').$type<string[]>().notNull().default([]),
 	notes: text('notes').notNull().default(''),
+	sourceName: text('source_name').notNull().default('Bebbisch.ch Community'),
+	sourceUrl: text('source_url').notNull().default(''),
+	sourceLicense: text('source_license').notNull().default('CC BY-SA 4.0'),
 	upvotes: integer('upvotes').notNull().default(0),
 	downvotes: integer('downvotes').notNull().default(0),
 	flags: integer('flags').notNull().default(0),

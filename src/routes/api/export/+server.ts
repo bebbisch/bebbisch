@@ -7,6 +7,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	const payload = entries.map((e) => ({
 		id: e.slug,
+		entry_type: e.entryType,
 		de: e.de,
 		bs_modern: e.bsModern,
 		bs_traditional: e.bsTraditional,
@@ -16,6 +17,9 @@ export const GET: RequestHandler = async ({ url }) => {
 		},
 		grammar_tags: e.grammarTags,
 		notes: e.notes,
+		source_name: e.sourceName,
+		source_url: e.sourceUrl || undefined,
+		source_license: e.sourceLicense,
 		score: e.upvotes - e.downvotes,
 		license: 'CC-BY-SA-4.0'
 	}));

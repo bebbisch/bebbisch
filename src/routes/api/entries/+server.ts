@@ -1,12 +1,20 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createEntry, listEntries } from '$lib/server/db';
+import { countPublicEntries, createEntry, listEntries, type EntryType } from '$lib/server/db';
 import { checkForSensitiveData } from '$lib/shared/pii';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const q = url.searchParams.get('q') ?? undefined;
-	const entries = await listEntries(q, 100);
-	return json({ entries });
+	const rawType = url.searchParams.get('type') ?? 'all';
+	const typeFilter =
+		rawType === 'phrase' || rawType === 'word' || rawType === 'idiom' || rawType === 'lexicon'
+			? rawType
+			: 'all';
+	const [entries, counts] = await Promise.all([
+		listEntries(q, 100, typeFilter),
+		countPublicEntries()
+	]);
+	return json({ entries, counts });
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -22,6 +30,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const bsTraditional = typeof body.bsTraditional === 'string' ? body.bsTraditional.trim() : '';
 	const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
 	const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : 'Community';
+	const rawEntryType = typeof body.entryType === 'string' ? body.entryType : undefined;
+	const entryType: EntryType | undefined =
+		rawEntryType === 'phrase' || rawEntryType === 'word' || rawEntryType === 'idiom'
+			? rawEntryType
+			: undefined;
 	const licenseAccepted = body.licenseAccepted === true;
 	const grammarTags = Array.isArray(body.grammarTags)
 		? body.grammarTags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
@@ -54,6 +67,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		de,
 		bsModern,
 		bsTraditional,
+		entryType,
 		grammarTags,
 		notes,
 		authorName,

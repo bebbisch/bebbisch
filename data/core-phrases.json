@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "bs-core-0001",
+    "entry_type": "phrase",
+    "de": "Guten Morgen, wie geht es dir?",
+    "bs_modern": "Guete Morge, wie goht s dr?",
+    "bs_traditional": "Guete Morge, wie goot s dr?",
+    "variants": {
+      "bs_modern": ["Guete Morge, wie gohts dir?", "Sali, wie gohts?"],
+      "bs_traditional": ["Guete Morge, wie goot s dyr?", "Sali, wie goot s dr?"]
+    },
+    "grammar_tags": ["gruss", "vokallaenge", "klisis"],
+    "notes": "In Basel sagt man «goht» / «goot» (mit o-Laut, nicht Zürcher «gaht»). Das Pronomen «dir» wird oft zu «dr» verkürzt.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0002",
+    "entry_type": "phrase",
+    "de": "Mir geht es sehr gut, danke der Nachfrage!",
+    "bs_modern": "Mir goht s sehr guet, merci fürs Nochefroge!",
+    "bs_traditional": "Myr goot s seer guet, danggscheen fyrs Noochefrooge!",
+    "variants": {
+      "bs_modern": ["Mir gohts super, merci!", "Es goht mr guet, danke!"],
+      "bs_traditional": ["Myr goot s rächt guet, danggscheen!"]
+    },
+    "grammar_tags": ["gruss", "entrundung", "vokallaenge", "rundung"],
+    "notes": "Traditionelles Baseldytsch dehnt offene Tonsilben («seer», «goot», «Noochefrooge») und entrundet «fürs» zu «fyrs».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0003",
+    "entry_type": "phrase",
+    "de": "Auf Wiedersehen, bis bald!",
+    "bs_modern": "Ade, bis bald!",
+    "bs_traditional": "Adee, bis bald!",
+    "variants": {
+      "bs_modern": ["Tschüss, bis gli!", "Uf Wiederluege!"],
+      "bs_traditional": ["Adee mitenand, bis glyy!", "Uf Wiiderluege!"]
+    },
+    "grammar_tags": ["gruss", "vokallaenge", "lexik"],
+    "notes": "«Ade» / «Adee» (von frz. adieu) ist die klassische Basler Verabschiedung; im formelleren Kontext «Uf Wiederluege».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0004",
+    "entry_type": "phrase",
+    "de": "Hallo zusammen, schön seid ihr alle da!",
+    "bs_modern": "Sali zämme, schön sind ihr alli do!",
+    "bs_traditional": "Sali zämme, scheen sinn ihr alli doo!",
+    "variants": {
+      "bs_modern": ["Hoi zämme, schön sied ihr alli do!"],
+      "bs_traditional": ["Sali mitenand, scheen sinn dr alli doo!"]
+    },
+    "grammar_tags": ["gruss", "entrundung", "einheitsplural", "rundung"],
+    "notes": "Typisch traditionell: Entrundung «schön → scheen» und Plural «sinn» statt «sind» sowie «do/doo» für «da».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0005",
+    "entry_type": "phrase",
+    "de": "Entschuldigung, können Sie mir kurz helfen?",
+    "bs_modern": "Äxgüsi, chönne Si mir kurz hälfe?",
+    "bs_traditional": "Exgysee, kenne Si myr kurz hälfe?",
+    "variants": {
+      "bs_modern": ["Entschuldigung, chönnte Si mr schnäll hälfe?"],
+      "bs_traditional": ["Äxgysii, kennte Si myr schnäll hälfe?"]
+    },
+    "grammar_tags": ["hoeflichkeit", "k-anlaut", "entrundung", "modalverb"],
+    "notes": "Im traditionellen Baseldytsch bleibt der niederalemannische k-Anlaut erhalten und ö wird entrundet: «kenne» statt «chönne».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0006",
+    "entry_type": "phrase",
+    "de": "Kein Problem, das mache ich gerne.",
+    "bs_modern": "Kei Problem, das mach ich gärn.",
+    "bs_traditional": "Kai Problem, das mach i gäärn.",
+    "variants": {
+      "bs_modern": ["Keis Problem, mach i gärn."],
+      "bs_traditional": ["Ghai Problem, das mach ych gäärn."]
+    },
+    "grammar_tags": ["negation", "vokallaenge", "hoeflichkeit"],
+    "notes": "«kai» / «ghai» ist typisch fürs klassische Baseldytsch; im modernen Alltag dominiert «kei».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0007",
+    "entry_type": "phrase",
+    "de": "Es tut mir leid, ich bin ein bisschen zu spät.",
+    "bs_modern": "Es tuet mr leid, ich bi chli z spot.",
+    "bs_traditional": "S duet myr laid, ych bi e bitzeli z spoot.",
+    "variants": {
+      "bs_modern": ["Sorry, ich bi e bitz z spot."],
+      "bs_traditional": ["S duet mr laid, i bi e glai bitz z spoot."]
+    },
+    "grammar_tags": ["lenisierung", "rundung", "lexik"],
+    "notes": "Konsonantenschwächung (Lenisierung) im Traditionellen: «tut → duet», «klein → glai», sowie Rundung «spät → spoot».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0008",
+    "entry_type": "phrase",
+    "de": "Woher kommst du ursprünglich?",
+    "bs_modern": "Vo wo chunsch du ursprünglich?",
+    "bs_traditional": "Vo woo kunnsch du ursprynglig?",
+    "variants": {
+      "bs_modern": ["Woher chunsch du eigentlich?"],
+      "bs_traditional": ["Vo woo kunnsch du aigentlig?"]
+    },
+    "grammar_tags": ["frage", "k-anlaut", "entrundung"],
+    "notes": "Traditionelles Baseldytsch verwendet «kunnsch» (k-Anlaut) und entrundet «ursprünglich → ursprynglig».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0009",
+    "entry_type": "phrase",
+    "de": "Ich wohne schon seit zehn Jahren in Basel.",
+    "bs_modern": "Ich wohn scho sit zäh Johr z Basel.",
+    "bs_traditional": "Ych woon scho sytt zää Joor z Baasel.",
+    "variants": {
+      "bs_modern": ["I wohn scho sit zehn Johr in Basel."],
+      "bs_traditional": ["I woon scho sytt zää Joor in dr Stadt Baasel."]
+    },
+    "grammar_tags": ["vokallaenge", "rundung", "praeposition"],
+    "notes": "Typisch Basler Vokaldehnung in «Baasel» (langes a, im Gegensatz zum kurzen a im Zürichdeutschen) und Rundung «Jahre → Joor».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0010",
+    "entry_type": "phrase",
+    "de": "Ich bin im Kleinbasel aufgewachsen.",
+    "bs_modern": "Ich bi im Chleibasel ufgwachse.",
+    "bs_traditional": "Ych bi im Glaibasel ufgwaggse.",
+    "variants": {
+      "bs_modern": ["I bi im Glaibasel ufgwachse."],
+      "bs_traditional": ["I bi im Glaibaasel uffgwaggse."]
+    },
+    "grammar_tags": ["lenisierung", "lexik", "basel-kultur"],
+    "notes": "Das Kleinbasel heisst traditionell «Glaibasel» (Lenisierung k/ch → g und Entrundung/Diphthong ai).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0011",
+    "entry_type": "phrase",
+    "de": "Wir nehmen das nächste Tram Richtung Barfüsserplatz.",
+    "bs_modern": "Mir nämme s nöchschte Dram Richtig Barfi.",
+    "bs_traditional": "Myr nämme s neggschte Dram Richtig Baarfi.",
+    "variants": {
+      "bs_modern": ["Mr nämme s nächschte Tram Richtig Barfüesserplatz."],
+      "bs_traditional": ["Myr nämme s neggschte Dram Richtig Baarfiesserplatz."]
+    },
+    "grammar_tags": ["lenisierung", "entrundung", "basel-kultur"],
+    "notes": "In Basel heisst das Tram traditionell «Dram» (Lenisierung t → d) und der Barfüsserplatz liebevoll «Barfi» / «Baarfi».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0012",
+    "entry_type": "phrase",
+    "de": "Das Tram fährt heute wegen einer Baustelle eine Umleitung.",
+    "bs_modern": "S Dram fahrt hüt wäge nere Baustell e Umleitig.",
+    "bs_traditional": "S Dram faart hyt wäge nere Bauschteel e Umlaitig.",
+    "variants": {
+      "bs_modern": ["S Tram fahrt hüt wäg ere Baustell e Umleitig."],
+      "bs_traditional": ["S Dram faart hyt wäge nere Bauschteel en Umlaitig."]
+    },
+    "grammar_tags": ["lenisierung", "entrundung", "vokallaenge"],
+    "notes": "«wäge nere» = wegen einer; im Traditionellen «hyt» und «Umlaitig» (Entrundung/Diphthong).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0013",
+    "entry_type": "phrase",
+    "de": "Sollen wir mit der Fähre über den Rhein fahren?",
+    "bs_modern": "Sölle mr mit dr Fähri über e Rhy fahre?",
+    "bs_traditional": "Selle myr mit dr Fääri yyber e Rhy faare?",
+    "variants": {
+      "bs_modern": ["Sölle mir mit dr Fääri über de Rhy?"],
+      "bs_traditional": ["Selle myr mit em Fääri yyber e Rhy faare?"]
+    },
+    "grammar_tags": ["entrundung", "basel-kultur", "vokallaenge"],
+    "notes": "Die Basler Rheinfähre heisst «Fääri» (oft feminin «d Fääri» oder neutral «s Fääri»). Entrundung: «sölle → selle», «über → yyber».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0014",
+    "entry_type": "phrase",
+    "de": "Im Sommer schwimme ich fast jeden Abend im Rhein.",
+    "bs_modern": "Im Summer schwümm ich fascht jede Obe im Rhy.",
+    "bs_traditional": "Im Summer schwimm ych fascht jeede Oobe im Rhy.",
+    "variants": {
+      "bs_modern": ["Im Summer gang i fascht jede Obe go Rhschwümme."],
+      "bs_traditional": ["Im Summer gang ych fascht jeede Oobe in Rhy go schwimme."]
+    },
+    "grammar_tags": ["entrundung", "rundung", "basel-kultur"],
+    "notes": "Klassisches Baseldytsch entrundet «schwümme → schwimme» und dehnt «jeede Oobe».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0015",
+    "entry_type": "phrase",
+    "de": "Hast du deinen Wickelfisch dabei?",
+    "bs_modern": "Hesch di Wickelfisch drbi?",
+    "bs_traditional": "Hesch dy Wiggelfisch drbyy?",
+    "variants": {
+      "bs_modern": ["Hesch dine Wickelfisch mitgno?"],
+      "bs_traditional": ["Hesch dyne Wiggelfisch drbyy?"]
+    },
+    "grammar_tags": ["lenisierung", "vokallaenge", "basel-kultur"],
+    "notes": "Der «Wickelfisch» / «Wiggelfisch» ist der typische Basler Schwimmsack für den Rhein.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0016",
+    "entry_type": "phrase",
+    "de": "An der Basler Fasnacht stehen wir um vier Uhr morgens auf.",
+    "bs_modern": "An dr Basler Fasnacht stöhn mr am vieri am Morge uf.",
+    "bs_traditional": "An dr Baasler Fasnacht steen myr am vieri am Morge uff.",
+    "variants": {
+      "bs_modern": ["An dr Fasnacht stönd mir am vieri uf."],
+      "bs_traditional": ["An dr Baasler Faasnacht steen myr am vieri am Morge uff."]
+    },
+    "grammar_tags": ["entrundung", "einheitsplural", "basel-kultur"],
+    "notes": "Morgestraich um 04:00 Uhr! Traditionell entrundet «stöhn → steen» und Einheitsplural ohne -d («steen myr»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0017",
+    "entry_type": "phrase",
+    "de": "Hast du schon eine Fasnachtsplakette gekauft?",
+    "bs_modern": "Hesch scho e Blaggedde kauft?",
+    "bs_traditional": "Hesch scho e Blaggedde kauft?",
+    "variants": {
+      "bs_modern": ["Hesch scho e Blaggedde gholt?", "Hesch scho e Plakette?"],
+      "bs_traditional": ["Hesch scho dy Blaggedde kauft?"]
+    },
+    "grammar_tags": ["lenisierung", "k-anlaut", "basel-kultur"],
+    "notes": "«Blaggedde» (Plakette) zeigt typische Basler Lenisierung (p → b, k → gg, t → dd); «kauft» behält den k-Anlaut.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0018",
+    "entry_type": "phrase",
+    "de": "Im Herbst gehen wir zusammen an die Basler Herbstmesse.",
+    "bs_modern": "Im Herbscht gön mr zämme an d Mäss.",
+    "bs_traditional": "Im Heerbscht geen myr zämme an d Määss.",
+    "variants": {
+      "bs_modern": ["Im Herbscht gönd mir zämme an d Herbschtmäss."],
+      "bs_traditional": ["Im Heerbscht geen myr zämme an d Baasler Heerbschtmääss."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "basel-kultur"],
+    "notes": "Die Basler Herbstmesse heisst einfach «d Mäss» / «d Määss». Im Traditionellen «geen» statt «gön».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0019",
+    "entry_type": "phrase",
+    "de": "Ich gehe schnell einkaufen, brauchst du noch etwas?",
+    "bs_modern": "Ich gang schnäll go poschte, bruchsch no öppis?",
+    "bs_traditional": "Ych gang schnäll go poschte, bruuchsch no eppis?",
+    "variants": {
+      "bs_modern": ["I gang kurz go poschte, bruchsch no öbbis?"],
+      "bs_traditional": ["I gang schnäll go poschte, bruuchsch no ebbis?"]
+    },
+    "grammar_tags": ["lexik", "entrundung", "verdopplung-go"],
+    "notes": "«go poschte» = einkaufen gehen (mit der typisch alemannischen Richtungs-Partikel «go»); Entrundung «öppis → eppis».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0020",
+    "entry_type": "phrase",
+    "de": "Kannst du bitte Brot, Butter und Käse mitbringen?",
+    "bs_modern": "Chasch bitte Brot, Anke und Chääs mitbringe?",
+    "bs_traditional": "Kasch bitte Broot, Angge und Kääs mitbringe?",
+    "variants": {
+      "bs_modern": ["Chasch bitte Brot, Butter und Kääs mitbringe?"],
+      "bs_traditional": ["Kasch bitte Broot, Anke und Kääs mitbringe?"]
+    },
+    "grammar_tags": ["lexik", "k-anlaut", "lenisierung"],
+    "notes": "«Anke» / «Angge» ist das traditionelle Basler Wort für Butter (belegt im SDS für Basel-Stadt); traditionell «Kääs» mit k-Anlaut.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0021",
+    "entry_type": "phrase",
+    "de": "Was essen wir heute zu Mittag?",
+    "bs_modern": "Was ässe mr hüt z Mittag?",
+    "bs_traditional": "Was ässe myr hyt z Middaag?",
+    "variants": {
+      "bs_modern": ["Was gits hüt zum Zmittag?"],
+      "bs_traditional": ["Was git s hyt zum Zmiddaag?"]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "lexik"],
+    "notes": "Mittagessen = «Zmittag» / «Zmiddaag»; traditionell mit Entrundung «hyt» und Lenisierung «Middaag».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0022",
+    "entry_type": "phrase",
+    "de": "Heute Abend koche ich Kartoffeln mit Gemüse.",
+    "bs_modern": "Hüt Obe choch ich Härdöpfel mit Gmües.",
+    "bs_traditional": "Hyt Oobe koch ych Häärdepfel mit Gmies.",
+    "variants": {
+      "bs_modern": ["Hüt Obe mach ich Härdöpfel und Gmües."],
+      "bs_traditional": ["Hyt Oobe koch ych Häärdepfel mit grienem Gmies."]
+    },
+    "grammar_tags": ["entrundung", "k-anlaut", "lexik"],
+    "notes": "Kartoffeln = «Härdöpfel» / «Häärdepfel»; Gemüse = «Gmües» / «Gmies» (Entrundung üe → ie) und «koch» (k-Anlaut).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0023",
+    "entry_type": "phrase",
+    "de": "Das Essen war ausgezeichnet, vielen Dank!",
+    "bs_modern": "S Ässe isch mega fein gsii, merci vilmol!",
+    "bs_traditional": "S Ässe isch uusgezaichnet gsyy, danggscheen vyylmol!",
+    "variants": {
+      "bs_modern": ["S Ässe isch sehr guet gsii, danke!"],
+      "bs_traditional": ["S Ässe isch fabelhaft gsyy, danggscheen!"]
+    },
+    "grammar_tags": ["lexik", "partizip", "entrundung"],
+    "notes": "Das Partizip von «sein» ist «gsii» / «gsyy»; «fein» bedeutet im Schweizerdeutschen besonders «lecker / köstlich».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0024",
+    "entry_type": "phrase",
+    "de": "Möchtest du noch einen Kaffee oder ein Glas Wasser?",
+    "bs_modern": "Wottsch no e Kaffi oder es Glas Wasser?",
+    "bs_traditional": "Wottsch no e Kaffi oder e Glaas Wasser?",
+    "variants": {
+      "bs_modern": ["Möchtsch no e Kaffi oder e Glas Wasser?"],
+      "bs_traditional": ["Mechtsch no e Kaffi oder e Glaas Wasser?"]
+    },
+    "grammar_tags": ["modalverb", "artikel", "vokallaenge"],
+    "notes": "Im Baseldeutschen ist der unbestimmte Artikel für alle Genera oft einfach «e» («e Glaas», «e Kaffi»). «wottsch» = willst du.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0025",
+    "entry_type": "phrase",
+    "de": "Ich habe einen riesigen Hunger.",
+    "bs_modern": "Ich ha e riesige Hunger.",
+    "bs_traditional": "Ych ha e riisige Hunger.",
+    "variants": {
+      "bs_modern": ["I ha huere Hunger.", "Ich ha mega Hunger."],
+      "bs_traditional": ["Ych ha e Bäärehunger."]
+    },
+    "grammar_tags": ["vokallaenge", "lexik"],
+    "notes": "«ich habe» wird zu «ich ha» / «ych ha» (mit kurzem a, kein -n im Singular).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0026",
+    "entry_type": "phrase",
+    "de": "Draussen regnet es in Strömen, nimm einen Regenschirm mit!",
+    "bs_modern": "Dusse rägnet s in Ströme, nimm e Schirm mit!",
+    "bs_traditional": "Dusse räägnet s in Streeme, nimm e Baaräbli mit!",
+    "variants": {
+      "bs_modern": ["Dusse schiffets, nimm e Schirm mit!"],
+      "bs_traditional": ["Dusse räägnet s grusig, nimm e Schirm mit!"]
+    },
+    "grammar_tags": ["lexik", "entrundung", "vokallaenge"],
+    "notes": "«Baaräbli» (von frz. parapluie) ist das klassische Basler Wort für Regenschirm; Entrundung «Ströme → Streeme».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0027",
+    "entry_type": "phrase",
+    "de": "Heute scheint endlich wieder die Sonne.",
+    "bs_modern": "Hüt schynt ändlig wieder d Sunne.",
+    "bs_traditional": "Hyt schyynt ändlig wiider d Sunne.",
+    "variants": {
+      "bs_modern": ["Hüt schint ändlich wieder d Sunne."],
+      "bs_traditional": ["Hyt schyynt ändlig wiider d Sunne."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "wetter"],
+    "notes": "Im Baseldytsch wird «scheint» ohne Diphthongierung als langes i/y gesprochen («schyynt»), «Sonne» mit u («Sunne»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0028",
+    "entry_type": "phrase",
+    "de": "Es ist heute ziemlich kalt, zieh dir eine warme Jacke an.",
+    "bs_modern": "Es isch hüt zimli chalt, zieh dr e warmi Jagge aa.",
+    "bs_traditional": "S isch hyt zimlig kalt, zieh dr e waarmi Jagge aa.",
+    "variants": {
+      "bs_modern": ["S isch hüt rächt chalt, leg e warmi Jacke aa."],
+      "bs_traditional": ["S isch hyt rächt kalt, leeg e waarmi Jagge aa."]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "lenisierung", "wetter"],
+    "notes": "Traditionelles «kalt» (k-Anlaut statt «chalt»), «Jagge» (Lenisierung ck → gg) und «hyt».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0029",
+    "entry_type": "phrase",
+    "de": "Morgen soll das Wetter deutlich schöner werden.",
+    "bs_modern": "Morn söll s Wätter dütlich schöner wärde.",
+    "bs_traditional": "Morn sell s Wätter dytlig scheener wäärde.",
+    "variants": {
+      "bs_modern": ["Morn wird s Wätter viel schöner."],
+      "bs_traditional": ["Morn sell s Wätter vyyl scheener wäärde."]
+    },
+    "grammar_tags": ["entrundung", "lexik", "wetter"],
+    "notes": "«morgen» = «morn»; im Traditionellen konsequente Entrundung: «sell», «dytlig», «scheener».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0030",
+    "entry_type": "phrase",
+    "de": "Gestern hat es den ganzen Nachmittag geschneit.",
+    "bs_modern": "Geschter het s dr ganz Nomidaag gschnyt.",
+    "bs_traditional": "Geschter het s dr ganz Nomidaag gschnyyt.",
+    "variants": {
+      "bs_modern": ["Geschter hets dr ganz Nomitag gschneit."],
+      "bs_traditional": ["Geschter het s dr ganz Noomidaag gschnyyt."]
+    },
+    "grammar_tags": ["lexik", "partizip", "lenisierung"],
+    "notes": "«Nachmittag» = «Nomidaag» / «Noomidaag»; «geschneit» = «gschnyt» / «gschnyyt».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0031",
+    "entry_type": "phrase",
+    "de": "Wie spät ist es jetzt?",
+    "bs_modern": "Wie spot isch es jetz?",
+    "bs_traditional": "Wie spoot isch s jetz?",
+    "variants": {
+      "bs_modern": ["Was isch für Zyt?", "Wie viel Uhr isch es?"],
+      "bs_traditional": ["Was isch fyr Zytt?", "Wie spoot hän mr?"]
+    },
+    "grammar_tags": ["frage", "rundung", "zeit"],
+    "notes": "«spät» wird zu «spot» / «spoot» gerundet; gängig ist auch die Frage «Was isch für/fyr Zyt?».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0032",
+    "entry_type": "phrase",
+    "de": "Wir treffen uns um halb sieben am Bahnhof SBB.",
+    "bs_modern": "Mir träffe uns am halbi sibni am Bahnhof SBB.",
+    "bs_traditional": "Myr dräffe uns am halbi siibeni am Baanhof SBB.",
+    "variants": {
+      "bs_modern": ["Mr träffe is am halbi sibni am SBB."],
+      "bs_traditional": ["Myr dräffe is am halbi siibeni am Baanhof."]
+    },
+    "grammar_tags": ["lenisierung", "zeit", "pronomen"],
+    "notes": "Uhrzeiten im Dialekt stehen mit «am» + -i («am halbi sibni»); in Basel ist «uns» neben «is» sehr verbreitet.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0033",
+    "entry_type": "phrase",
+    "de": "Ich habe diese Woche leider fast keine Zeit.",
+    "bs_modern": "Ich ha die Wuche leider fascht kei Zyt.",
+    "bs_traditional": "Ych ha die Wuche laider fascht kai Zytt.",
+    "variants": {
+      "bs_modern": ["I ha die Wuche leider chum Zyt."],
+      "bs_traditional": ["Ych ha die Wuche laider fascht ghai Zytt."]
+    },
+    "grammar_tags": ["zeit", "negation", "lexik"],
+    "notes": "«Woche» = «Wuche», «Zeit» = «Zyt» / «Zytt» (alemannisches langes i statt Diphthong ei).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0034",
+    "entry_type": "phrase",
+    "de": "Nächste Woche habe ich endlich Ferien.",
+    "bs_modern": "Nöchschti Wuche ha ich ändlig Ferie.",
+    "bs_traditional": "Neggschti Wuche ha ych ändlig Feerie.",
+    "variants": {
+      "bs_modern": ["Nächschti Wuche hani ändlich Ferie."],
+      "bs_traditional": ["Neggschti Wuche han i ändlig Feerie."]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "zeit"],
+    "notes": "Inversion «ha ych» wird gesprochen oft mit Gleitlaut zu «han i» («hab ich»). Entrundung «nöchschti → neggschti».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0035",
+    "entry_type": "phrase",
+    "de": "Ich muss morgen früh schon um sechs Uhr arbeiten.",
+    "bs_modern": "Ich muess morn früeh scho am sächsi go schaffe.",
+    "bs_traditional": "Ych muess morn frieh scho am säggsi go schaffe.",
+    "variants": {
+      "bs_modern": ["I muess morn am sächsi afo schaffe."],
+      "bs_traditional": ["Ych muess morn frieh scho am säggsi schaffe."]
+    },
+    "grammar_tags": ["entrundung", "lexik", "modalverb"],
+    "notes": "«arbeiten» = «schaffe»; traditionelle Entrundung «früeh → frieh» und Lenisierung «sächsi → säggsi».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0036",
+    "entry_type": "phrase",
+    "de": "Wo arbeitest du eigentlich?",
+    "bs_modern": "Wo schaffsch du eigentlich?",
+    "bs_traditional": "Woo schaffsch du aigentlig?",
+    "variants": {
+      "bs_modern": ["Wo bisch du am schaffe?"],
+      "bs_traditional": ["Woo schaffsch du aigentlig?"]
+    },
+    "grammar_tags": ["frage", "lexik", "vokallaenge"],
+    "notes": "«schaffe» ist das Standardwort für «arbeiten»; im Traditionellen wird die Endung «-lich» oft als «-lig» realisiert.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0037",
+    "entry_type": "phrase",
+    "de": "Ich fahre jeden Tag mit dem Fahrrad zur Arbeit.",
+    "bs_modern": "Ich fahr jede Daag mit em Velo go schaffe.",
+    "bs_traditional": "Ych faar jeede Daag mit em Veelo go schaffe.",
+    "variants": {
+      "bs_modern": ["I fahr jede Tag mit em Velo ins Büro."],
+      "bs_traditional": ["Ych faar jeede Daag mit em Veelo an d Aarbet."]
+    },
+    "grammar_tags": ["lexik", "lenisierung", "vokallaenge"],
+    "notes": "Fahrrad = «Velo» / «Veelo»; Tag = «Daag» (Basler Lenisierung t → d und langes a).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0038",
+    "entry_type": "phrase",
+    "de": "Nach der Arbeit bin ich meistens ziemlich müde.",
+    "bs_modern": "Noch em Schaffe bi ich meischtens zimli müed.",
+    "bs_traditional": "Nooch em Schaffe bi ych maischtens zimlig mied.",
+    "variants": {
+      "bs_modern": ["Noch dr Arbet bin i oft rächt müed."],
+      "bs_traditional": ["Nooch dr Aarbet bin i maischtens zimlig mied."]
+    },
+    "grammar_tags": ["entrundung", "rundung", "lexik"],
+    "notes": "Entrundung üe → ie: «müde → müed (modern) / mied (traditionell)» sowie «nach → noch / nooch».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0039",
+    "entry_type": "phrase",
+    "de": "Ich freue mich schon sehr auf das Wochenende!",
+    "bs_modern": "Ich freu mi scho sehr ufs Wuchenänd!",
+    "bs_traditional": "Ych frai mi scho seer ufs Wuchenänd!",
+    "variants": {
+      "bs_modern": ["I freu mi mega ufs Wuchenändi!"],
+      "bs_traditional": ["Ych frai mi scho seer uff s Wuchenänd!"]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "zeit"],
+    "notes": "Traditionell wird «eu/äu» zu «ai» entrundet: «freuen → fraie».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0040",
+    "entry_type": "phrase",
+    "de": "Was machst du am Wochenende?",
+    "bs_modern": "Was machsch am Wuchenänd?",
+    "bs_traditional": "Was machsch am Wuchenänd?",
+    "variants": {
+      "bs_modern": ["Was hesch am Wuchenänd vor?"],
+      "bs_traditional": ["Was hesch am Wuchenänd voor?"]
+    },
+    "grammar_tags": ["frage", "zeit"],
+    "notes": "2. Person Singular endet im Alemannischen auf «-sch» statt «-st» («machsch», «hesch»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0041",
+    "entry_type": "phrase",
+    "de": "Wir haben gestern einen langen Spaziergang gemacht.",
+    "bs_modern": "Mir hän geschter e lange Spaziergang gmacht.",
+    "bs_traditional": "Myr hän geschter e lange Spaziergang gmacht.",
+    "variants": {
+      "bs_modern": ["Mr hän geschter e grossi Rundi dräit."],
+      "bs_traditional": ["Myr hän geschter e wyyte Spaziergang gmacht."]
+    },
+    "grammar_tags": ["einheitsplural", "perfekt"],
+    "notes": "Typisch Basler Plural von «haben»: «mir/ihr/si hän» (ohne -d am Schluss, anders als Zürcher «händ»!).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0042",
+    "entry_type": "phrase",
+    "de": "Hast du das Buch schon fertig gelesen?",
+    "bs_modern": "Hesch s Buech scho fertig gläse?",
+    "bs_traditional": "Hesch s Buech scho feertig glääse?",
+    "variants": {
+      "bs_modern": ["Hesch das Buech scho duregläse?"],
+      "bs_traditional": ["Hesch säl Buech scho feertig glääse?"]
+    },
+    "grammar_tags": ["perfekt", "vokallaenge", "demonstrativ"],
+    "notes": "«säl» / «säll» (= jenes / dieses) ist ein typisch alemannisch-baslerisches Demonstrativpronomen.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0043",
+    "entry_type": "phrase",
+    "de": "Ich habe meinen Schlüssel wieder einmal verlegt.",
+    "bs_modern": "Ich ha mi Schlüssel wieder emol verleit.",
+    "bs_traditional": "Ych ha my Schlissel wiider emool verlait.",
+    "variants": {
+      "bs_modern": ["I find mi Schlüssel wieder nid."],
+      "bs_traditional": ["Ych ha my Schlissel wiider emool verlait."]
+    },
+    "grammar_tags": ["entrundung", "rundung", "partizip"],
+    "notes": "Entrundung «Schlüssel → Schlissel» und typisch alemannisches Partizip «verlegt → verleit / verlait».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0044",
+    "entry_type": "phrase",
+    "de": "Schau mal, wie schön die Häuser in der Altstadt sind!",
+    "bs_modern": "Lueg mol, wie schön d Hüüser in dr Altstadt sind!",
+    "bs_traditional": "Lueg mool, wie scheen d Hyyser in dr Altstadt sinn!",
+    "variants": {
+      "bs_modern": ["Lueg emol, wie schön die Hüüser do sind!"],
+      "bs_traditional": ["Lueg emool, wie scheen d Hyyser in dr Altstadt sinn!"]
+    },
+    "grammar_tags": ["lexik", "entrundung", "vokallaenge"],
+    "notes": "«schauen» = «luege»; klassisches Baseldytsch entrundet «Hüüser → Hyyser» und «schön → scheen».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0045",
+    "entry_type": "phrase",
+    "de": "Kannst du das bitte noch einmal wiederholen?",
+    "bs_modern": "Chasch das bitte nomol wiederhole?",
+    "bs_traditional": "Kasch das bitte nomool wiiderhoole?",
+    "variants": {
+      "bs_modern": ["Chasch das bitte nomol sage?"],
+      "bs_traditional": ["Kasch das bitte nomool saage?"]
+    },
+    "grammar_tags": ["k-anlaut", "rundung", "vokallaenge"],
+    "notes": "«noch einmal» = «nomol» / «nomool»; traditionell mit k-Anlaut «Kasch».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0046",
+    "entry_type": "phrase",
+    "de": "Ich verstehe leider nicht alles, wenn es zu schnell geht.",
+    "bs_modern": "Ich verstand leider nid alles, wenn s z schnäll goht.",
+    "bs_traditional": "Ych verstand laider nit alles, wenn s z schnäll goot.",
+    "variants": {
+      "bs_modern": ["I verstand nid immer alles, wenn me z schnäll redt."],
+      "bs_traditional": ["Ych verstand laider nit alles, wenn s z schnäll goot."]
+    },
+    "grammar_tags": ["negation", "vokallaenge", "verb"],
+    "notes": "1. Person Singular von «verstehen» ist im Alemannischen «ich verstand» (nicht «verstehe»); Negation «nid/nit» (nie «nöd»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0047",
+    "entry_type": "phrase",
+    "de": "Das habe ich gar nicht gewusst!",
+    "bs_modern": "Das ha ich gar nid gwüsst!",
+    "bs_traditional": "Das ha ych gar nit gwisst!",
+    "variants": {
+      "bs_modern": ["Das hani gar nid gwüsst!"],
+      "bs_traditional": ["Das han i gar nit gwisst!"]
+    },
+    "grammar_tags": ["entrundung", "negation", "partizip"],
+    "notes": "Entrundung im Partizip: «gwüsst (modern) → gwisst (traditionell)».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0048",
+    "entry_type": "phrase",
+    "de": "Ich weiss nicht genau, wo das ist.",
+    "bs_modern": "Ich weiss nid genau, wo das isch.",
+    "bs_traditional": "Ych waiss nit genau, woo das isch.",
+    "variants": {
+      "bs_modern": ["I weiss nid rächt, wo das isch."],
+      "bs_traditional": ["I waiss nit rächt, woo das isch."]
+    },
+    "grammar_tags": ["negation", "vokallaenge"],
+    "notes": "Traditionelles Baseldytsch schreibt/spricht «waiss» (breites ai) und «nit».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0049",
+    "entry_type": "phrase",
+    "de": "Das ist mir völlig egal.",
+    "bs_modern": "Das isch mr völlig glich.",
+    "bs_traditional": "Das isch myr vellig glyych.",
+    "variants": {
+      "bs_modern": ["Das isch mr egal.", "Mir ischs glich."],
+      "bs_traditional": ["Das isch myr ainerlai.", "Das isch myr glyych."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "lexik"],
+    "notes": "«gleich» (= egal) heisst «glich» / «glyych»; Entrundung «völlig → vellig».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0050",
+    "entry_type": "phrase",
+    "de": "Stimmt das wirklich, oder machst du nur Spass?",
+    "bs_modern": "Stimmt das würklich, oder machsch nur e Gspass?",
+    "bs_traditional": "Stimmt das wirgglig, oder machsch numme Gschpässli?",
+    "variants": {
+      "bs_modern": ["Stimmt das ächt, oder machsch nur Witz?"],
+      "bs_traditional": ["Stimmt das wirgglig, oder machsch numme Spass?"]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "lexik"],
+    "notes": "«nur» = «numme»; «Spass» = «Gschpässli» / «Gspass»; Entrundung «würklich → wirgglig».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0051",
+    "entry_type": "phrase",
+    "de": "Das Kind weint, weil es hingefallen ist.",
+    "bs_modern": "S Chind brieggt, wil s aneghait isch.",
+    "bs_traditional": "S Kind brieggt, wyyl s aneghait isch.",
+    "variants": {
+      "bs_modern": ["S Kind brüelt, wil s umgheit isch."],
+      "bs_traditional": ["S Kind brieggt, wyyl s umghait isch."]
+    },
+    "grammar_tags": ["k-anlaut", "lexik", "vokallaenge"],
+    "notes": "«briegge» = weinen, «aneghait / umghait» = hingefallen (von «gheie» = fallen).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0052",
+    "entry_type": "phrase",
+    "de": "Die Kinder spielen draussen im Garten.",
+    "bs_modern": "D Chinder spile dusse im Garte.",
+    "bs_traditional": "D Kinder spiile dusse im Gaarte.",
+    "variants": {
+      "bs_modern": ["D Kinder spile dusse im Garte."],
+      "bs_traditional": ["D Kinder spiile dusse im Gaarte."]
+    },
+    "grammar_tags": ["k-anlaut", "vokallaenge"],
+    "notes": "Traditionelles «Kinder» (k-Anlaut) und Dehnung vor r+Konsonant («Gaarte»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0053",
+    "entry_type": "phrase",
+    "de": "Meine Grossmutter hat früher sehr schönes Baseldytsch gesprochen.",
+    "bs_modern": "Mini Grossmueter het früener sehr schöns Baseldytsch gredt.",
+    "bs_traditional": "Myni Groossmueter het friener seer scheens Baseldytsch gredt.",
+    "variants": {
+      "bs_modern": ["Mis Grossi het früener ächts Baseldytsch gredt."],
+      "bs_traditional": ["My Groossi het friener seer scheens Baaseldytsch gredt."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "perfekt"],
+    "notes": "«friener» (früher) ist eines der Entrundungswörter, das oft sogar im modernen Baslerdütsch noch verwendet wird!",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0054",
+    "entry_type": "phrase",
+    "de": "Wir müssen die Treppe bis in den dritten Stock hinaufgehen.",
+    "bs_modern": "Mir müen d Stääge bis in dritte Stock ufelaufe.",
+    "bs_traditional": "Myr mien d Stääge bis in dritt Stogg uffegoo.",
+    "variants": {
+      "bs_modern": ["Mr müend d Stäge bis in dritte Stock ufe."],
+      "bs_traditional": ["Myr mien d Stääge bis in dritt Stogg uffelaife."]
+    },
+    "grammar_tags": ["lexik", "entrundung", "lenisierung"],
+    "notes": "Treppe = «Stääge»; «wir müssen» = «mir müen» (modern) / «myr mien» (traditionell, Entrundung).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0055",
+    "entry_type": "phrase",
+    "de": "Der Tisch in der Küche ist ziemlich klein.",
+    "bs_modern": "Dr Tisch in dr Chuchi isch zimli chlai.",
+    "bs_traditional": "Dr Disch in dr Kuchi isch zimlig glai.",
+    "variants": {
+      "bs_modern": ["Dr Tisch in dr Kuchi isch rächt chli."],
+      "bs_traditional": ["Dr Disch in dr Kuchi isch zimlig glai."]
+    },
+    "grammar_tags": ["k-anlaut", "lenisierung", "lexik"],
+    "notes": "Drei klassische Basler Merkmale in einem Satz: «Disch» (Lenisierung t → d), «Kuchi» (k-Anlaut) und «glai» (Lenisierung k/ch → g).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0056",
+    "entry_type": "phrase",
+    "de": "Mach bitte das Fenster auf, es ist warm hier drinnen.",
+    "bs_modern": "Mach bitte s Fänschter uf, es isch warm do inne.",
+    "bs_traditional": "Mach bitte s Fänschter uff, s isch waarm doo inne.",
+    "variants": {
+      "bs_modern": ["Tue bitte s Fänschter uf, s isch warm do inne."],
+      "bs_traditional": ["Mach bitte s Fänschter uff, s isch waarm doo hinne."]
+    },
+    "grammar_tags": ["imperativ", "vokallaenge"],
+    "notes": "«hier drinnen» = «do inne» / «doo inne»; «Fenster» = «Fänschter».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0057",
+    "entry_type": "phrase",
+    "de": "Vergiss nicht, die Tür abzuschliessen!",
+    "bs_modern": "Vergiss nid, d Türe abzschliesse!",
+    "bs_traditional": "Vergiss nit, d Dyyr abzschliesse!",
+    "variants": {
+      "bs_modern": ["Vergiss nid, d Türe zuezschliesse!"],
+      "bs_traditional": ["Vergiss nit, d Dyyre zuezschliesse!"]
+    },
+    "grammar_tags": ["lenisierung", "entrundung", "negation"],
+    "notes": "«Tür» wird im traditionellen Baseldytsch lenisiert und entrundet: «d Dyyr» / «d Dyyre».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0058",
+    "entry_type": "phrase",
+    "de": "Wir müssen heute noch die Wohnung aufräumen.",
+    "bs_modern": "Mir müen hüt no d Wohnig ufrume.",
+    "bs_traditional": "Myr mien hyt no d Woonig uffruume.",
+    "variants": {
+      "bs_modern": ["Mr müen hüt no d Wohnig ufrüüme."],
+      "bs_traditional": ["Myr mien hyt no d Woonig uffryyme."]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "einheitsplural"],
+    "notes": "«Wohnung» = «Wohnig / Woonig» (-ung wird im Schweizerdeutschen zu -ig).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0059",
+    "entry_type": "phrase",
+    "de": "Kannst du mir dein Telefon kurz ausleihen?",
+    "bs_modern": "Chasch mr dis Handy kurz uslehne?",
+    "bs_traditional": "Kasch myr dy Telefon kurz uusleene?",
+    "variants": {
+      "bs_modern": ["Chasch mr dis Telefon kurz gäh?"],
+      "bs_traditional": ["Kasch myr dy Handy kurz uusleene?"]
+    },
+    "grammar_tags": ["k-anlaut", "lexik", "vokallaenge"],
+    "notes": "«ausleihen» = «uslehne» / «uusleene» (wird im Schweizerdeutschen für borgen und verleihen gebraucht).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0060",
+    "entry_type": "phrase",
+    "de": "Ich rufe dich heute Abend noch an.",
+    "bs_modern": "Ich lüt dr hüt Obe no aa.",
+    "bs_traditional": "Ych lyt dr hyt Oobe no aa.",
+    "variants": {
+      "bs_modern": ["I telefoniere dr hüt Obe no."],
+      "bs_traditional": ["Ych lyt dyr hyt Oobe no aa."]
+    },
+    "grammar_tags": ["lexik", "entrundung", "rundung"],
+    "notes": "«anrufen» = «aalüte» (modern) / «aalyte» (traditionell, Entrundung ü → y).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0061",
+    "entry_type": "phrase",
+    "de": "Hat jemand nach mir gefragt?",
+    "bs_modern": "Het öpper noch mr gfrogt?",
+    "bs_traditional": "Het epper nooch myr gfrogt?",
+    "variants": {
+      "bs_modern": ["Het öbber noch mir gfrogt?"],
+      "bs_traditional": ["Het ebber nooch myr gfrogt?"]
+    },
+    "grammar_tags": ["lexik", "entrundung", "frage"],
+    "notes": "«jemand» = «öpper» / «epper» (Entrundung ö → e); «fragen» = «froge».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0062",
+    "entry_type": "phrase",
+    "de": "Niemand hat mir etwas davon gesagt.",
+    "bs_modern": "Niemer het mr öppis drvo gsait.",
+    "bs_traditional": "Niemer het myr eppis drvoo gsait.",
+    "variants": {
+      "bs_modern": ["Niemert het mr öppis gseit."],
+      "bs_traditional": ["Niemer het myr eppis drvoo gsait."]
+    },
+    "grammar_tags": ["lexik", "entrundung", "partizip"],
+    "notes": "«niemand» = «niemer» / «niemert»; «gesagt» = «gsait» (typisch Basler ai-Diphthong).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0063",
+    "entry_type": "phrase",
+    "de": "Er hat mir versprochen, dass er pünktlich kommt.",
+    "bs_modern": "Är het mr versproche, dass är pünktlich chunnt.",
+    "bs_traditional": "Äär het myr versproche, dass äär pinggtlig kunnt.",
+    "variants": {
+      "bs_modern": ["Er het mr versproche, dass er pünktlig kunnt."],
+      "bs_traditional": ["Äär het myr versproche, ass äär pinggtlig kunnt."]
+    },
+    "grammar_tags": ["entrundung", "k-anlaut", "lenisierung", "konjunktion"],
+    "notes": "Traditionell: Entrundung + Lenisierung «pünktlich → pinggtlig», k-Anlaut «kunnt», und «ass» als klassische Konjunktion für «dass».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0064",
+    "entry_type": "phrase",
+    "de": "Wenn ich mehr Geld hätte, würde ich eine Weltreise machen.",
+    "bs_modern": "Wenn ich meh Gäld hätt, würd ich e Wältreis mache.",
+    "bs_traditional": "Wenn ych mee Gääld hätt, däät ych e Wältrais mache.",
+    "variants": {
+      "bs_modern": ["Wenn i meh Gäld hätt, täti e Wältreis mache."],
+      "bs_traditional": ["Wenn ych mee Gääld hätt, dieg ych e Wältrais mache."]
+    },
+    "grammar_tags": ["konjunktiv", "vokallaenge", "lenisierung"],
+    "notes": "Der Konjunktiv II wird im Baseldeutschen meist mit «tät / däät» (oder «würd») umschrieben.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0065",
+    "entry_type": "phrase",
+    "de": "Ich hätte gerne ein Stück Kuchen.",
+    "bs_modern": "Ich hätt gärn es Stuck Chueche.",
+    "bs_traditional": "Ych hätt gäärn e Stugg Kueche.",
+    "variants": {
+      "bs_modern": ["I hätt gärn e Stuck Kueche."],
+      "bs_traditional": ["Ych hätt gäärn e Stiggli Kueche."]
+    },
+    "grammar_tags": ["konjunktiv", "k-anlaut", "lenisierung"],
+    "notes": "Klassischer Kontrast: «Stuck Chueche» vs. traditionell «Stugg Kueche» (Lenisierung ck → gg, k-Anlaut).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0066",
+    "entry_type": "phrase",
+    "de": "Wir könnten heute Abend ins Kino gehen.",
+    "bs_modern": "Mir chönnte hüt Obe ins Kino goh.",
+    "bs_traditional": "Myr kennte hyt Oobe ins Kino goo.",
+    "variants": {
+      "bs_modern": ["Mr chönnte hüt Obe go ne Film luege."],
+      "bs_traditional": ["Myr kennte hyt Oobe go ne Film luege."]
+    },
+    "grammar_tags": ["konjunktiv", "k-anlaut", "entrundung"],
+    "notes": "Konjunktiv von «können»: «chönnte» (modern) vs. «kennte» (traditionell mit k-Anlaut + Entrundung).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0067",
+    "entry_type": "phrase",
+    "de": "Wollen wir draussen sitzen oder lieber drinnen?",
+    "bs_modern": "Wän mr dusse sitze oder lieber dinne?",
+    "bs_traditional": "Wän myr dusse hoggge oder lieber dinne?",
+    "variants": {
+      "bs_modern": ["Wölle mr dusse hocke oder lieber dinne?"],
+      "bs_traditional": ["Wän myr dusse sitze oder lieber dinne?"]
+    },
+    "grammar_tags": ["modalverb", "einheitsplural", "lexik"],
+    "notes": "Typisch Basler Plural von «wollen»: «mir/mr wän» (oder «wölle»); «hocke» = sitzen.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0068",
+    "entry_type": "phrase",
+    "de": "Lass uns noch ein Bier trinken gehen.",
+    "bs_modern": "Lass is no e Bier go trinke.",
+    "bs_traditional": "Loos uns no e Bier go dringge.",
+    "variants": {
+      "bs_modern": ["Gön mr no eis go trinke?"],
+      "bs_traditional": ["Geen myr no e Stange go dringge?"]
+    },
+    "grammar_tags": ["lenisierung", "vokallaenge", "verdopplung-go"],
+    "notes": "Traditionelles «dringge» zeigt doppelte Lenisierung (t → d, nk → ngg); «e Stange» = ein 3dl-Bier.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0069",
+    "entry_type": "phrase",
+    "de": "Zahlen, bitte! Können wir getrennt bezahlen?",
+    "bs_modern": "Zahle, bitte! Chönne mr trännt zahle?",
+    "bs_traditional": "Zaale, bitte! Kenne myr drännt zaale?",
+    "variants": {
+      "bs_modern": ["Dürfe mr zahle? Gern trännt."],
+      "bs_traditional": ["Derfe myr zaale? Gäärn drännt."]
+    },
+    "grammar_tags": ["k-anlaut", "lenisierung", "hoeflichkeit"],
+    "notes": "«dürfen» entrundet im Traditionellen zu «derfe»; «getrennt → drännt» (Lenisierung).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0070",
+    "entry_type": "phrase",
+    "de": "Das ist viel zu teuer für diese Qualität.",
+    "bs_modern": "Das isch vil z tüür für die Qualität.",
+    "bs_traditional": "Das isch vyyl z dyyr fyr die Qualideet.",
+    "variants": {
+      "bs_modern": ["Das isch viel z tüür für das, wo me überchunnt."],
+      "bs_traditional": ["Das isch vyyl z dyyr fyr das, woo me yyberkunnt."]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "vokallaenge"],
+    "notes": "«teuer» = «tüür» (modern) / «dyyr» (traditionell: Lenisierung t → d + Entrundung ü → y).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0071",
+    "entry_type": "phrase",
+    "de": "Ich habe eine kleine Frage an dich.",
+    "bs_modern": "Ich ha e chleini Frog an di.",
+    "bs_traditional": "Ych ha e glaini Froog an dy.",
+    "variants": {
+      "bs_modern": ["I ha e kurzi Frog an dich."],
+      "bs_traditional": ["Ych ha e glaini Froog an dych."]
+    },
+    "grammar_tags": ["lenisierung", "rundung", "vokallaenge"],
+    "notes": "«kleine Frage» = «chleini Frog» (modern) vs. «glaini Froog» (traditionell).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0072",
+    "entry_type": "phrase",
+    "de": "Darf ich hier kurz durch?",
+    "bs_modern": "Darf ich do kurz dure?",
+    "bs_traditional": "Derf ych doo kurz duure?",
+    "variants": {
+      "bs_modern": ["Äxgüsi, darf i kurz dure?"],
+      "bs_traditional": ["Exgysee, derf ych doo kurz duure?"]
+    },
+    "grammar_tags": ["entrundung", "modalverb", "hoeflichkeit"],
+    "notes": "«durch» = «dure / duure»; «darf» im Traditionellen oft «derf».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0073",
+    "entry_type": "phrase",
+    "de": "Mach dir keine Sorgen, es kommt schon gut!",
+    "bs_modern": "Mach dr kei Sorge, es chunnt scho guet!",
+    "bs_traditional": "Mach dr kai Sorge, s kunnt scho guet!",
+    "variants": {
+      "bs_modern": ["Kei Stress, das chunnt scho guet!"],
+      "bs_traditional": ["Mach dyr ghai Sorge, s kunnt scho guet!"]
+    },
+    "grammar_tags": ["k-anlaut", "negation", "imperativ"],
+    "notes": "«Es kommt schon gut» («S kunnt scho guet») ist eine typische Schweizer Aufmunterungsformel.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0074",
+    "entry_type": "phrase",
+    "de": "Du musst dich beeilen, sonst verpassen wir den Zug!",
+    "bs_modern": "Du muesch di beeile, sunscht verpasse mr dr Zug!",
+    "bs_traditional": "Du muesch di dummle, sunscht verbasse myr dr Zuug!",
+    "variants": {
+      "bs_modern": ["Mach vorwärts, sunscht verpasse mr dr Zug!"],
+      "bs_traditional": ["Dummle di, sunscht verbasse myr dr Zuug!"]
+    },
+    "grammar_tags": ["lexik", "lenisierung", "vokallaenge"],
+    "notes": "«sich dummle» = sich beeilen (traditionell alemannisch/baslerisch); «sonst» = «sunscht».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0075",
+    "entry_type": "phrase",
+    "de": "Bleib noch ein bisschen, es ist gerade so gemütlich!",
+    "bs_modern": "Blib no e bitz, es isch grad so gmüetlich!",
+    "bs_traditional": "Blyyb no e bitzeli, s isch graad so gmietlig!",
+    "variants": {
+      "bs_modern": ["Blib no chli, s isch grad so schön!"],
+      "bs_traditional": ["Blyyb no e glai bitz, s isch graad so gmietlig!"]
+    },
+    "grammar_tags": ["entrundung", "vokallaenge", "lexik"],
+    "notes": "Entrundung üe → ie: «gemütlich → gmüetlich (modern) / gmietlig (traditionell)».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0076",
+    "entry_type": "phrase",
+    "de": "Ich habe überhaupt keine Lust dazu.",
+    "bs_modern": "Ich ha überhaupt kei Luscht drzue.",
+    "bs_traditional": "Ych ha yyberhaupt kai Luscht drzuo.",
+    "variants": {
+      "bs_modern": ["I ha gar kei Bock druf."],
+      "bs_traditional": ["Ych ha gar ghai Luscht drzue."]
+    },
+    "grammar_tags": ["entrundung", "negation", "lexik"],
+    "notes": "«Lust» = «Luscht» (st wird im Alemannischen immer scht gesprochen).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0077",
+    "entry_type": "phrase",
+    "de": "Mir ist heute gar nicht wohl, ich habe Kopfweh.",
+    "bs_modern": "Mir isch hüt gar nid wohl, ich ha Chopfweh.",
+    "bs_traditional": "Myr isch hyt gar nit wool, ych ha Kopfwee.",
+    "variants": {
+      "bs_modern": ["Mir gohts hüt nid so guet, i ha Chopfweh."],
+      "bs_traditional": ["Myr isch hyt nit wool, ych ha Kopfwee."]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "negation"],
+    "notes": "Traditionelles «Kopfwee» (k-Anlaut) gegenüber modernem «Chopfweh».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0078",
+    "entry_type": "phrase",
+    "de": "Gute Besserung, erhol dich gut!",
+    "bs_modern": "Gueti Besserig, erhol di guet!",
+    "bs_traditional": "Gueti Besserig, erhool di guet!",
+    "variants": {
+      "bs_modern": ["Gueti Besserig und heb dr Sorg!"],
+      "bs_traditional": ["Gueti Besserig und heeb dr Sorg!"]
+    },
+    "grammar_tags": ["gruss", "lexik", "vokallaenge"],
+    "notes": "«Besserung» = «Besserig»; «pass auf dich auf» = «heb dr Sorg».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0079",
+    "entry_type": "phrase",
+    "de": "Herzlichen Glückwunsch zum Geburtstag!",
+    "bs_modern": "Härzliche Glückwunsch zum Geburtstag!",
+    "bs_traditional": "Häärzlige Gliggwunsch zum Gebuurtsdaag!",
+    "variants": {
+      "bs_modern": ["Alles Gueti zum Geburi!"],
+      "bs_traditional": ["Alles Gueti zum Gebuurtsdaag!"]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "gruss"],
+    "notes": "«Glückwunsch» wird traditionell entrundet und lenisiert zu «Gliggwunsch», «Geburtstag» zu «Gebuurtsdaag».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0080",
+    "entry_type": "phrase",
+    "de": "Das habe ich mir schon gedacht!",
+    "bs_modern": "Das ha ich mr scho dänkt!",
+    "bs_traditional": "Das ha ych myr scho dänggt!",
+    "variants": {
+      "bs_modern": ["Das hani mr no dänkt!"],
+      "bs_traditional": ["Das han i myr scho dänggt!"]
+    },
+    "grammar_tags": ["partizip", "lenisierung"],
+    "notes": "Im Schweizerdeutschen heisst das Partizip von «denken» schwach «dänkt / dänggt» (nicht «gedacht»).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0081",
+    "entry_type": "phrase",
+    "de": "Sie sind gestern über die Mittlere Brücke gelaufen.",
+    "bs_modern": "Si sind geschter über d Mittleri Brugg gloffe.",
+    "bs_traditional": "Si sinn geschter yyber d Mittleri Brugg gloffe.",
+    "variants": {
+      "bs_modern": ["Si sind geschter über d Mittleri Brügg gloffe."],
+      "bs_traditional": ["Si sinn geschter yyber d Middleri Brugg gloffe."]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "basel-kultur"],
+    "notes": "Die älteste Rheinbrücke in Basel ist d «Mittleri Brugg»; «gelaufen» = «gloffe».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0082",
+    "entry_type": "phrase",
+    "de": "Auf dem Münsterplatz hat man eine wunderbare Aussicht über die Stadt.",
+    "bs_modern": "Uf em Münschterplatz het me e wunderbari Ussicht über d Stadt.",
+    "bs_traditional": "Uff em Minschterplatz het me e wunderbaari Ussicht yyber d Stadt.",
+    "variants": {
+      "bs_modern": ["Uf dr Pfalz het me e schöni Ussicht über Basel."],
+      "bs_traditional": ["Uff dr Pfalz het me e scheeni Ussicht yyber Baasel."]
+    },
+    "grammar_tags": ["entrundung", "basel-kultur", "vokallaenge"],
+    "notes": "Das Basler Münster heisst traditionell «Minschter» (Entrundung ü → i); die Terrasse hinter dem Münster ist «d Pfalz».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0083",
+    "entry_type": "phrase",
+    "de": "Wo kann man hier in der Nähe gut parkieren?",
+    "bs_modern": "Wo cha me do in dr Nöchi guet parkiere?",
+    "bs_traditional": "Woo ka me doo in dr Neechi guet baarggiere?",
+    "variants": {
+      "bs_modern": ["Wo gits do in dr Nöchi e Parkplatz?"],
+      "bs_traditional": ["Woo git s doo in dr Neechi e Baarggplatz?"]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "lenisierung"],
+    "notes": "«Nähe» = «Nöchi» (modern) / «Neechi» (traditionell, Entrundung ö → e); «kann man» = «cha me / ka me».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0084",
+    "entry_type": "phrase",
+    "de": "Ich habe den ganzen Tag nichts von ihm gehört.",
+    "bs_modern": "Ich ha dr ganz Daag nüt vo ihm ghört.",
+    "bs_traditional": "Ych ha dr ganz Daag nyt vo iim gheert.",
+    "variants": {
+      "bs_modern": ["I ha dr ganz Tag nüt vo ihm ghört."],
+      "bs_traditional": ["Ych ha dr ganz Daag nyt vo iim gheert."]
+    },
+    "grammar_tags": ["entrundung", "negation", "lenisierung"],
+    "notes": "«nichts» = «nüt» (modern) / «nyt» (traditionell); «gehört» = «ghört» / «gheert» (Entrundung ö → e).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0085",
+    "entry_type": "phrase",
+    "de": "Du hast recht, das habe ich ganz vergessen.",
+    "bs_modern": "Du hesch rächt, das ha ich ganz vergässe.",
+    "bs_traditional": "Du hesch rächt, das ha ych ganz vergässe.",
+    "variants": {
+      "bs_modern": ["Stimmt, das hani total vergässe."],
+      "bs_traditional": ["Du hesch rächt, das han i ganz vergässe."]
+    },
+    "grammar_tags": ["perfekt", "lexik"],
+    "notes": "«hast» = «hesch» (nicht «häsch» wie in Zürich!).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0086",
+    "entry_type": "phrase",
+    "de": "Das ist eine wirklich gute Idee!",
+    "bs_modern": "Das isch e würklich gueti Idee!",
+    "bs_traditional": "Das isch e wirgglig gueti Idee!",
+    "variants": {
+      "bs_modern": ["Das isch e super Idee!"],
+      "bs_traditional": ["Das isch en uussgezaichneti Idee!"]
+    },
+    "grammar_tags": ["entrundung", "lenisierung"],
+    "notes": "Adjektivendung feminin Nominativ/Akkusativ: «e gueti Idee» (wie im gesamten Schweizerdeutschen).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0087",
+    "entry_type": "phrase",
+    "de": "Können wir das auf nächste Woche verschieben?",
+    "bs_modern": "Chönne mr das uf nöchschti Wuche verschiebe?",
+    "bs_traditional": "Kenne myr das uff neggschti Wuche verschiebe?",
+    "variants": {
+      "bs_modern": ["Gohds, wenn mr das uf nöchschti Wuche verschiebe?"],
+      "bs_traditional": ["Goot s, wenn myr das uff neggschti Wuche verschiebe?"]
+    },
+    "grammar_tags": ["k-anlaut", "entrundung", "frage"],
+    "notes": "«können wir» = «chönne mr» (modern) / «kenne myr» (traditionell).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0088",
+    "entry_type": "phrase",
+    "de": "Warum schaust du mich so komisch an?",
+    "bs_modern": "Wieso luegsch mi so komisch aa?",
+    "bs_traditional": "Worumm luegsch mi so koomisch aa?",
+    "variants": {
+      "bs_modern": ["Warum luegsch mich so schräg aa?"],
+      "bs_traditional": ["Worumm luegsch my so gspässig aa?"]
+    },
+    "grammar_tags": ["frage", "lexik", "vokallaenge"],
+    "notes": "«anschauen» = «aaluege»; «gspässig» = eigenartig / seltsam.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0089",
+    "entry_type": "phrase",
+    "de": "Wir kennen uns schon seit der Primarschule.",
+    "bs_modern": "Mir kenne uns scho sit dr Primarschuel.",
+    "bs_traditional": "Myr kenne uns scho sytt dr Primaarschuel.",
+    "variants": {
+      "bs_modern": ["Mr kenne is scho us dr Schuelzyt."],
+      "bs_traditional": ["Myr kenne is scho sytt dr Schuelzytt."]
+    },
+    "grammar_tags": ["k-anlaut", "vokallaenge", "einheitsplural"],
+    "notes": "«kennen» behält auch im modernen Baslerdütsch meistens den k-Anlaut («kenne», nicht «chänne» wie in anderen Regionen!).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0090",
+    "entry_type": "phrase",
+    "de": "Ich habe zwei Brüder und eine jüngere Schwester.",
+    "bs_modern": "Ich ha zwei Brüeder und e jüngeri Schwöschter.",
+    "bs_traditional": "Ych ha zwai Brieder und e jingeri Schweschter.",
+    "variants": {
+      "bs_modern": ["I ha zwee Brüeder und e chleineri Schwöschter."],
+      "bs_traditional": ["Ych ha zwee Brieder und e jingeri Schweschter."]
+    },
+    "grammar_tags": ["entrundung", "zahlwort", "familie"],
+    "notes": "Traditionelles Baseldytsch entrundet alle drei: «Brüeder → Brieder», «jüngeri → jingeri», «Schwöschter → Schweschter». «zwee» ist die alte maskuline Form für «zwei».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0091",
+    "entry_type": "phrase",
+    "de": "Der Hund bellt jedes Mal, wenn jemand an der Tür klingelt.",
+    "bs_modern": "Dr Hund bällt jedes Mol, wenn öpper an dr Türe lütet.",
+    "bs_traditional": "Dr Hund bällt jeedes Mool, wenn epper an dr Dyyr lytet.",
+    "variants": {
+      "bs_modern": ["Dr Hund bällt immer, wenn s lütet."],
+      "bs_traditional": ["Dr Hund bällt jeedes Mool, wenn s an dr Dyyr lytet."]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "rundung"],
+    "notes": "«klingeln» = «lüte / lyte»; «Tür» = «Türe / Dyyr»; «jedes Mal» = «jeedes Mool».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0092",
+    "entry_type": "phrase",
+    "de": "Pass auf, der Boden ist sehr rutschig!",
+    "bs_modern": "Pass uf, dr Bode isch sehr rutschig!",
+    "bs_traditional": "Bass uff, dr Boode isch seer glatt!",
+    "variants": {
+      "bs_modern": ["Lueg, dr Bode isch glatt!"],
+      "bs_traditional": ["Bass uff, dr Boode isch gruusig rutschig!"]
+    },
+    "grammar_tags": ["lenisierung", "vokallaenge", "imperativ"],
+    "notes": "«pass auf» = «pass uf» / traditionell lenisiert «bass uff».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0093",
+    "entry_type": "phrase",
+    "de": "Das ist mir jetzt wirklich peinlich.",
+    "bs_modern": "Das isch mr jetz würklich peinlich.",
+    "bs_traditional": "Das isch myr jetz wirgglig painlig.",
+    "variants": {
+      "bs_modern": ["Das isch mr mega peinlich."],
+      "bs_traditional": ["Das isch myr jetz recht schinant."]
+    },
+    "grammar_tags": ["entrundung", "lenisierung", "lexik"],
+    "notes": "«schinant» (von frz. gênant) ist ein klassischer Basler Lehnbegriff für «peinlich / unangenehm».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0094",
+    "entry_type": "phrase",
+    "de": "Hast du Lust, noch auf einen Sprung vorbeizukommen?",
+    "bs_modern": "Hesch Luscht, no uf e Sprung verbizcho?",
+    "bs_traditional": "Hesch Luscht, no uff e Gump verbyyzkoo?",
+    "variants": {
+      "bs_modern": ["Wottsch no kurz verbicho?"],
+      "bs_traditional": ["Hesch Luscht, no kurz verbyyzkoo?"]
+    },
+    "grammar_tags": ["lexik", "k-anlaut", "vokallaenge"],
+    "notes": "«e Gump» = ein Sprung; «vorbeikommen» = «verbicho» (modern) / «verbyykoo» (traditionell).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0095",
+    "entry_type": "phrase",
+    "de": "Gute Nacht, schlaf gut und träum etwas Schönes!",
+    "bs_modern": "Guet Nacht, schlof guet und träum öppis Schöns!",
+    "bs_traditional": "Guet Nacht, schloof guet und draim eppis Scheens!",
+    "variants": {
+      "bs_modern": ["Schlof guet!"],
+      "bs_traditional": ["Guet Nacht, schloof guet und draim eppis Scheens!"]
+    },
+    "grammar_tags": ["gruss", "rundung", "entrundung", "lenisierung"],
+    "notes": "Klassische Basler Lautung in einem Satz: «schloof» (a → oo), «draim» (Lenisierung t → d + Entrundung äu → ai), «eppis Scheens» (ö → e).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0096",
+    "entry_type": "idiom",
+    "de": "Du spinnst doch! / Das gibt es doch nicht!",
+    "bs_modern": "Du spinnsch jo! / Das gits doch nid!",
+    "bs_traditional": "Du bisch nit ganz bache! / Das git s doch nit!",
+    "variants": {
+      "bs_modern": ["Das chas doch nid sii!"],
+      "bs_traditional": ["Du hesch e Vogel! / Das ka s doch nit syy!"]
+    },
+    "grammar_tags": ["idiom", "negation"],
+    "notes": "«nit ganz bache syy» (nicht ganz gebacken sein) ist eine klassische Basler Redewendung.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0097",
+    "entry_type": "idiom",
+    "de": "Mach keinen Unsinn!",
+    "bs_modern": "Mach kei Seich!",
+    "bs_traditional": "Mach kai Saich!",
+    "variants": {
+      "bs_modern": ["Mach kei Blödsinn!"],
+      "bs_traditional": ["Mach kai Dummhaite!"]
+    },
+    "grammar_tags": ["idiom", "lexik", "negation"],
+    "notes": "«Seich / Saich» = Unsinn, Quatsch (im ganzen alemannischen Raum verbreitet).",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0098",
+    "entry_type": "idiom",
+    "de": "Einen schönen Abend noch!",
+    "bs_modern": "E schöne Obe no!",
+    "bs_traditional": "E scheene Oobe no!",
+    "variants": {
+      "bs_modern": ["Schöne Obe zämme!"],
+      "bs_traditional": ["E scheene Oobe mitenand!"]
+    },
+    "grammar_tags": ["gruss", "entrundung", "rundung"],
+    "notes": "Kurzer Alltagsgruss: modern «schöne Obe», traditionell «scheene Oobe».",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0099",
+    "entry_type": "idiom",
+    "de": "Ich habe die Nase voll.",
+    "bs_modern": "Ich ha gnueg drvo.",
+    "bs_traditional": "Ych ha dr Verlaider.",
+    "variants": {
+      "bs_modern": ["Es längt mr jetz."],
+      "bs_traditional": ["S längt myr jetz!", "Ych ha s satt."]
+    },
+    "grammar_tags": ["idiom", "lexik"],
+    "notes": "«dr Verlaider ha» (= etwas überdrüssig sein) und «es längt mr» (= es reicht mir) sind typisch schweizerdeutsch/baslerisch.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0100",
+    "entry_type": "idiom",
+    "de": "Das ist mir völlig unverständlich.",
+    "bs_modern": "Do verstand ich nur Bahnhof.",
+    "bs_traditional": "Doo verstand ych numme Baanhof.",
+    "variants": {
+      "bs_modern": ["Do chumm i überhaupt nid drus."],
+      "bs_traditional": ["Doo kumm ych yyberhaupt nit druus."]
+    },
+    "grammar_tags": ["idiom", "k-anlaut", "lexik"],
+    "notes": "«nid drus cho» / «nit druus koo» (= etwas nicht verstehen) ist die idiomatischste Form im Alltag.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  }
+]

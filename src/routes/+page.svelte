@@ -28,6 +28,7 @@
 		source: string;
 		modelName?: string;
 		matchedEntryId?: number;
+		matchedGlossary?: PageData['entries'];
 	} | null>(null);
 
 	// Browser WebGPU/WASM worker state
@@ -50,8 +51,11 @@
 
 	// Glossary & Community entries state
 	let entriesOverride = $state<PageData['entries'] | null>(null);
+	let countsOverride = $state<PageData['counts'] | null>(null);
 	const entries = $derived(entriesOverride ?? data.entries);
+	const counts = $derived(countsOverride ?? data.counts);
 	let searchQuery = $state('');
+	let activeTypeFilter = $state<'all' | 'phrase' | 'lexicon'>('all');
 	let votedIds = $state<Record<number, 'up' | 'down'>>({});
 	let flaggedIds = $state<Record<number, boolean>>({});
 	let entrySubmittedNotice = $state('');
@@ -59,6 +63,7 @@
 
 	// New entry modal/form state
 	let showNewEntryForm = $state(false);
+	let newEntryType = $state<'phrase' | 'word' | 'idiom'>('phrase');
 	let newDe = $state('');
 	let newModern = $state('');
 	let newTraditional = $state('');
@@ -72,9 +77,9 @@
 	const quickExamples = [
 		'Ich spreche Baseldeutsch.',
 		'Das Kind geht heute nicht in die Schule.',
-		'Vielen Dank für deine Hilfe!',
-		'Kommst du heute Abend mit an den Rhein?',
-		'Das ergibt doch überhaupt keinen Sinn.'
+		'Ich gehe schnell einkaufen, brauchst du noch etwas?',
+		'Sollen wir mit der Fähre über den Rhein fahren?',
+		'Kannst du bitte Brot, Butter und Käse mitbringen?'
 	];
 
 	onMount(() => {
@@ -116,15 +121,35 @@
 		try {
 			if (engine === 'browser') {
 				if (!localEngine) throw new Error('Browser-Engine nicht initialisiert.');
+				const normInput = trimmed.toLowerCase();
+				const matchedWords = entries
+					.filter(
+						(e) =>
+							(e.entryType === 'word' || e.entryType === 'idiom') &&
+							(normInput.includes(e.de.toLowerCase()) ||
+								normInput.includes(e.bsModern.toLowerCase()) ||
+								normInput.includes(e.bsTraditional.toLowerCase()))
+					)
+					.slice(0, 8)
+					.map((e) => ({
+						de: e.de,
+						bsModern: e.bsModern,
+						bsTraditional: e.bsTraditional
+					}));
+				const phraseExamples = entries
+					.filter((e) => e.entryType === 'phrase')
+					.slice(0, 4)
+					.map((e) => ({
+						de: e.de,
+						bsModern: e.bsModern,
+						bsTraditional: e.bsTraditional
+					}));
 				const localRes = await localEngine.translate({
 					text: trimmed,
 					direction,
 					style,
-					examples: entries.slice(0, 4).map((e) => ({
-						de: e.de,
-						bsModern: e.bsModern,
-						bsTraditional: e.bsTraditional
-					}))
+					glossary: matchedWords,
+					examples: phraseExamples
 				});
 				result = {
 					translation: localRes.translation || '(keine Ausgabe erhalten)',
@@ -212,14 +237,16 @@
 		}
 	}
 
-	async function refreshEntries(query = searchQuery) {
-		const url = query.trim()
-			? `/api/entries?q=${encodeURIComponent(query.trim())}`
-			: '/api/entries';
-		const res = await fetch(url);
+	async function refreshEntries(query = searchQuery, type = activeTypeFilter) {
+		const params = new URLSearchParams();
+		if (query.trim()) params.set('q', query.trim());
+		if (type !== 'all') params.set('type', type);
+		const qs = params.toString();
+		const res = await fetch(qs ? `/api/entries?${qs}` : '/api/entries');
 		if (res.ok) {
 			const payload = await res.json();
 			entriesOverride = payload.entries;
+			if (payload.counts) countsOverride = payload.counts;
 		}
 	}
 
@@ -254,6 +281,7 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
+					entryType: newEntryType,
 					de: newDe,
 					bsModern: newModern,
 					bsTraditional: newTraditional,
@@ -325,8 +353,11 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2 text-xs text-stone-500">
-			<span class="rounded-full bg-stone-200/70 px-2.5 py-1 font-medium text-stone-700">
-				{entries.length} Einträge
+			<span
+				class="rounded-full bg-stone-200/70 px-2.5 py-1 font-medium text-stone-700"
+				title="{counts.phrases} Sätze · {counts.words + counts.idioms} Wörter & Ausdrücke"
+			>
+				{counts.total} Einträge
 			</span>
 			<span class="rounded-full bg-stone-200/70 px-2.5 py-1 font-medium text-stone-700">
 				DB: {data.dbStatus === 'postgresql' ? 'PostgreSQL' : 'Lokal (Demo)'}
@@ -522,6 +553,26 @@
 								{result.grammarNotes}
 							</div>
 						{/if}
+
+						{#if result.matchedGlossary && result.matchedGlossary.length > 0}
+							<div class="mt-3 flex flex-wrap items-center gap-1.5">
+								<span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mr-1">
+									Glossar:
+								</span>
+								{#each result.matchedGlossary.slice(0, 6) as term (term.id)}
+									<span
+										class="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-[11px] text-stone-700"
+										title={term.notes || `${term.de} → ${term.bsModern} / ${term.bsTraditional}`}
+									>
+										<span class="text-stone-400">{term.de}</span>
+										→
+										<strong class="font-semibold text-stone-900">
+											{style === 'traditional' ? term.bsTraditional : term.bsModern}
+										</strong>
+									</span>
+								{/each}
+							</div>
+						{/if}
 					{:else}
 						<p class="text-sm text-stone-400">Deine Übersetzung erscheint hier.</p>
 					{/if}
@@ -657,7 +708,7 @@
 				onclick={() => (showNewEntryForm = !showNewEntryForm)}
 				class="inline-flex items-center justify-center rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-stone-800 transition cursor-pointer"
 			>
-				{showNewEntryForm ? 'Formular schliessen' : '+ Neuen Satz beitragen'}
+				{showNewEntryForm ? 'Formular schliessen' : '+ Neuen Eintrag beitragen'}
 			</button>
 		</div>
 
@@ -674,7 +725,38 @@
 				onsubmit={submitNewEntry}
 				class="mb-8 space-y-4 rounded-2xl border border-stone-200 bg-stone-50 p-5"
 			>
-				<h3 class="text-base font-bold text-stone-900">Neuen Community-Eintrag hinzufügen</h3>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h3 class="text-base font-bold text-stone-900">Neuen Community-Eintrag hinzufügen</h3>
+					<div class="inline-flex rounded-xl border border-stone-200 bg-white p-0.5 text-xs font-medium">
+						<button
+							type="button"
+							onclick={() => (newEntryType = 'phrase')}
+							class="rounded-lg px-2.5 py-1 transition cursor-pointer {newEntryType === 'phrase'
+								? 'bg-stone-900 text-white'
+								: 'text-stone-600 hover:text-stone-900'}"
+						>
+							Satz
+						</button>
+						<button
+							type="button"
+							onclick={() => (newEntryType = 'word')}
+							class="rounded-lg px-2.5 py-1 transition cursor-pointer {newEntryType === 'word'
+								? 'bg-stone-900 text-white'
+								: 'text-stone-600 hover:text-stone-900'}"
+						>
+							Wort / Begriff
+						</button>
+						<button
+							type="button"
+							onclick={() => (newEntryType = 'idiom')}
+							class="rounded-lg px-2.5 py-1 transition cursor-pointer {newEntryType === 'idiom'
+								? 'bg-stone-900 text-white'
+								: 'text-stone-600 hover:text-stone-900'}"
+						>
+							Redewendung
+						</button>
+					</div>
+				</div>
 
 				{#if newEntryError}
 					<div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
@@ -690,7 +772,7 @@
 							type="text"
 							required
 							bind:value={newDe}
-							placeholder="z. B. Ich gehe kurz einkaufen."
+							placeholder={newEntryType === 'word' ? 'z. B. Regenschirm' : 'z. B. Ich gehe kurz einkaufen.'}
 							class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm focus:border-stone-400 focus:outline-none"
 						/>
 					</div>
@@ -703,7 +785,7 @@
 							type="text"
 							required
 							bind:value={newModern}
-							placeholder="z. B. Ich gang schnäll go poschte."
+							placeholder={newEntryType === 'word' ? 'z. B. Schirm' : 'z. B. Ich gang schnäll go poschte.'}
 							class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm focus:border-stone-400 focus:outline-none"
 						/>
 					</div>
@@ -716,7 +798,7 @@
 							type="text"
 							required
 							bind:value={newTraditional}
-							placeholder="z. B. Ych gang schnäll go poschte."
+							placeholder={newEntryType === 'word' ? 'z. B. Baaräbli' : 'z. B. Ych gang schnäll go poschte.'}
 							class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm focus:border-stone-400 focus:outline-none"
 						/>
 					</div>
@@ -782,14 +864,53 @@
 			</form>
 		{/if}
 
-		<!-- Search Bar -->
-		<div class="mb-5">
+		<!-- Filter Tabs & Search Bar -->
+		<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+			<div class="inline-flex shrink-0 rounded-xl border border-stone-200 bg-stone-50 p-0.5 text-xs font-medium">
+				<button
+					type="button"
+					onclick={() => {
+						activeTypeFilter = 'all';
+						void refreshEntries(searchQuery, 'all');
+					}}
+					class="rounded-lg px-3 py-1.5 transition cursor-pointer {activeTypeFilter === 'all'
+						? 'bg-stone-900 text-white'
+						: 'text-stone-600 hover:text-stone-900'}"
+				>
+					Alle ({counts.total})
+				</button>
+				<button
+					type="button"
+					onclick={() => {
+						activeTypeFilter = 'phrase';
+						void refreshEntries(searchQuery, 'phrase');
+					}}
+					class="rounded-lg px-3 py-1.5 transition cursor-pointer {activeTypeFilter === 'phrase'
+						? 'bg-stone-900 text-white'
+						: 'text-stone-600 hover:text-stone-900'}"
+				>
+					Sätze ({counts.phrases})
+				</button>
+				<button
+					type="button"
+					onclick={() => {
+						activeTypeFilter = 'lexicon';
+						void refreshEntries(searchQuery, 'lexicon');
+					}}
+					class="rounded-lg px-3 py-1.5 transition cursor-pointer {activeTypeFilter === 'lexicon'
+						? 'bg-stone-900 text-white'
+						: 'text-stone-600 hover:text-stone-900'}"
+				>
+					Wörter &amp; Ausdrücke ({counts.words + counts.idioms})
+				</button>
+			</div>
+
 			<input
 				type="search"
 				bind:value={searchQuery}
 				oninput={() => void refreshEntries()}
-				placeholder="Im Glossar suchen (Hochdeutsch, Baslerdütsch, Baseldytsch)..."
-				class="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm focus:border-stone-400 focus:bg-white focus:outline-none"
+				placeholder="Im Glossar suchen (Hochdeutsch, Baslerdütsch, Baseldytsch, Quelle)..."
+				class="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2 text-sm focus:border-stone-400 focus:bg-white focus:outline-none"
 			/>
 		</div>
 
@@ -800,8 +921,17 @@
 					<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 						<div class="grid flex-1 gap-3 sm:grid-cols-3">
 							<div>
-								<div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-									Hochdeutsch
+								<div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+									<span>Hochdeutsch</span>
+									{#if entry.entryType === 'word'}
+										<span class="rounded bg-stone-100 px-1.5 py-0.2 text-[10px] font-medium normal-case text-stone-500">
+											Wort
+										</span>
+									{:else if entry.entryType === 'idiom'}
+										<span class="rounded bg-amber-50 px-1.5 py-0.2 text-[10px] font-medium normal-case text-amber-700">
+											Ausdruck
+										</span>
+									{/if}
 								</div>
 								<div class="mt-0.5 text-sm font-medium text-stone-900">{entry.de}</div>
 							</div>
@@ -871,9 +1001,23 @@
 						</div>
 					</div>
 
-					{#if entry.notes || entry.grammarTags.length > 0}
+					{#if entry.notes || entry.grammarTags.length > 0 || entry.sourceUrl}
 						<div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-2.5 text-xs text-stone-500">
-							<span>{entry.notes}</span>
+							<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+								{#if entry.notes}
+									<span>{entry.notes}</span>
+								{/if}
+								{#if entry.sourceUrl}
+									<a
+										href={entry.sourceUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 underline decoration-stone-300 hover:text-stone-900"
+									>
+										Quelle: {entry.sourceName} ({entry.sourceLicense}) ↗
+									</a>
+								{/if}
+							</div>
 							<div class="flex flex-wrap gap-1.5">
 								{#each entry.grammarTags as tag}
 									<span class="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
@@ -886,7 +1030,7 @@
 				</article>
 			{:else}
 				<div class="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">
-					Keine passenden Einträge gefunden. Trag den ersten Satz gleich oben ein!
+					Keine passenden Einträge gefunden. Trag den ersten Eintrag gleich oben ein!
 				</div>
 			{/each}
 		</div>

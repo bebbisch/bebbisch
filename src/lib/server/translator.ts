@@ -1,5 +1,5 @@
 import type { EntryRow } from './db/schema';
-import { listEntries } from './db';
+import { findRelevantEntries } from './db';
 
 export type TranslationDirection = 'de-to-bs' | 'bs-to-de';
 export type DialectStyle = 'modern' | 'traditional';
@@ -11,6 +11,7 @@ export interface TranslationResult {
 	source: 'community-exact' | 'server-llm' | 'glossary-fallback';
 	modelName?: string;
 	matchedEntryId?: number;
+	matchedGlossary: EntryRow[];
 	relatedEntries: EntryRow[];
 }
 
@@ -18,62 +19,37 @@ export function isLlmConfigured(): boolean {
 	return Boolean(process.env.LLM_API_URL && process.env.LLM_API_KEY);
 }
 
-function normalize(text: string): string {
-	return text
-		.toLowerCase()
-		.replace(/[.,!?;:"'„“‚‘()]/g, '')
-		.replace(/\s+/g, ' ')
-		.trim();
+function escapeRegExp(str: string): string {
+	return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function findBestMatches(text: string, entries: EntryRow[]): { exact: EntryRow | null; related: EntryRow[] } {
-	const norm = normalize(text);
-	const tokens = new Set(norm.split(' ').filter((t) => t.length > 2));
-
-	let exact: EntryRow | null = null;
-	const scored: Array<{ entry: EntryRow; score: number }> = [];
-
-	for (const entry of entries) {
-		const candidates = [
-			entry.de,
-			entry.bsModern,
-			entry.bsTraditional,
-			...entry.variantsModern,
-			...entry.variantsTraditional
-		];
-
-		if (!exact && candidates.some((c) => normalize(c) === norm)) {
-			exact = entry;
-		}
-
-		const entryTokens = new Set(
-			candidates
-				.map(normalize)
-				.join(' ')
-				.split(' ')
-				.filter((t) => t.length > 2)
-		);
-
-		let overlap = 0;
-		for (const t of tokens) {
-			if (entryTokens.has(t)) overlap += 1;
-		}
-		if (overlap > 0) {
-			scored.push({ entry, score: overlap });
-		}
+function preserveCase(source: string, target: string): string {
+	if (!source || !target) return target;
+	if (source === source.toUpperCase() && source.length > 1) {
+		return target.toUpperCase();
 	}
-
-	scored.sort((a, b) => b.score - a.score);
-	const related = scored.slice(0, 5).map((s) => s.entry);
-	return { exact, related };
+	const first = source[0];
+	if (first === first.toUpperCase() && first !== first.toLowerCase()) {
+		return target[0].toUpperCase() + target.slice(1);
+	}
+	return target[0].toLowerCase() + target.slice(1);
 }
 
 function buildSystemPrompt(
 	direction: TranslationDirection,
 	style: DialectStyle,
-	examples: EntryRow[]
+	glossaryWords: EntryRow[],
+	examplePhrases: EntryRow[]
 ): string {
-	const exampleLines = examples
+	const glossaryLines = glossaryWords
+		.slice(0, 14)
+		.map(
+			(w) =>
+				`- ${w.de} → Modern: «${w.bsModern}» | Traditionell: «${w.bsTraditional}»${w.notes ? ` (${w.notes.slice(0, 90)})` : ''}`
+		)
+		.join('\n');
+
+	const exampleLines = examplePhrases
 		.slice(0, 6)
 		.map(
 			(e) =>
@@ -83,24 +59,28 @@ function buildSystemPrompt(
 
 	const styleRules =
 		style === 'traditional'
-			? `Zielvariante: TRADITIONELLES BASELDYTSCH (klassisches Stadtbasel):
-- Konsequente Entrundung: ü → y/i (z. B. Baseldytsch, hyt, fyr, Hyyser), ö → e (z. B. scheen, greeßer), eu/äu → ai/ei.
-- Typisch niederalemannischer k-Anlaut statt ch- (z. B. Kind, Kunnsch, Kuchi statt Chind, Chunsch, Chuchi).
-- Klassischer Basler Wortschatz und gedehnte Vokale (z. B. danggscheen, Oobe, goot, nit, kai/ghai, ych/i).
-- Kein Zürcher oder Berner Einheits-Schwiizerdütsch.`
-			: `Zielvariante: MODERNES BASLERDÜTSCH (heutige Alltagssprache in Basel):
-- Natürliche, lockere Basler Umgangssprache von heute (z. B. Baslerdütsch, hüt, für, Merci, goht, nid/nit).
-- Keine übertriebene künstliche Archaik, aber klar baslerisch geprägt (nicht Zürcher/Berner Dialekt).`;
+			? `Zielvariante: TRADITIONELLES BASELDYTSCH (klassisches Stadtbaseldytsch):
+- Konsequente Entrundung: ü → y/i (Baseldytsch, hyt, fyr, Hyyser, Lyt, Schlissel), ö → e (scheen, greesser, Epfel, eppis, selle), üe → ie (grien, friener, mied, Gmies, Brieder), eu/äu → ai (fraie, draime, kai).
+- Niederalemannischer k-Anlaut statt ch-: Kind, Kunnsch, Kuchi, Kääs, Kopf, Kueche, kalt, kaufe, kenne, Käller.
+- Basler Konsonantenschwächung (Lenisierung): Daag, Disch, Däller, Dyyr, Dram, Brugg, dringge, Danggscheen, glai, Blaggedde, bass uff.
+- Vokaldehnung in offener Tonsilbe & Rundung /aː/ → /oː/: Baasel, Oobe, goot, stoot, reed, vyyl, Joor, Hoor, Strooss, schloofe, frooge.
+- Basler Morphologie: Negation «nit» (nie «nöd»), «kai/ghai», «nyt», Verbformen «ych/i ha, du hesch, är het, myr/ihr/si hän» (nie «händ»!), «sinn» (sind), «syy/gsyy», «saage/gsait», «goot» (nie «gaht»!).
+- Kein Zürcher oder Berner Einheits-Schwiizerdütsch (kein «nöd», kein «gaht», kein «händ», keine Berner l-Vokalisierung wie «Schueu»).`
+			: `Zielvariante: MODERNES BASLERDÜTSCH (heutige Alltagssprache in und um Basel):
+- Natürliche, lockere Basler Umgangssprache von heute (Baslerdütsch, hüt, für, Merci, goht, nid/nit, kei, nüt, Chind/Kind, Chunsch/Kunsch, Dram/Tram, Velo, poschte, luege, schaffe, briegge, Zmittag/Znacht).
+- Klar baslerische Morphologie & Lautung: «nid/nit» (nie Zürcher «nöd»), «goht/stoh» (nie «gaht/stah»), «du hesch» (nie «häsch»), «mir/ihr/si hän» (nie «händ»), «sage/gsait» (statt Zürcher «säge»), «sii/gsii», «öppis/öpper».
+- Keine künstliche Archaik, aber eindeutig Basler Färbung (kein Züritüütsch, kein Berner l-Vokalismus wie «Schueu/Choufe»).`;
 
 	const task =
 		direction === 'de-to-bs'
 			? `Übersetze den gegebenen hochdeutschen Text ins Baseldeutsche.\n${styleRules}`
-			: `Übersetze den gegebenen baseldeutschen Text (modernes Baslerdütsch oder traditionelles Baseldytsch) in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).`;
+			: `Übersetze den gegebenen baseldeutschen Text (modernes Baslerdütsch oder traditionelles Baseldytsch) präzise in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).`;
 
 	return `Du bist die Übersetzungs-Engine von Bebbisch.ch, einer offenen Community-Plattform für Basler Mundart.
 ${task}
 
-Geprüfte Community-Beispiele als Stil-Referenz:
+${glossaryLines ? `Verbindliche Glossar-Begriffe aus Bebbisch.ch (bevorzugt verwenden, grammatisch passend flektieren):\n${glossaryLines}\n` : ''}
+Geprüfte Community-Satzbeispiele als Stil-Referenz:
 ${exampleLines || '(noch keine passenden Beispiele)'}
 
 Antworte ausschliesslich als valides JSON-Objekt mit genau diesen Schlüsseln:
@@ -112,80 +92,367 @@ Antworte ausschliesslich als valides JSON-Objekt mit genau diesen Schlüsseln:
 }
 
 /**
- * Lightweight deterministic fallback when no LLM API key is configured yet.
- * Transparently demonstrates Basel dialect rules so the UI is useful out-of-the-box.
+ * Bidirectional glossary + rule-based fallback when no LLM API key is configured.
+ * Uses live matched glossary words first, then clean Basel morphological/phonological rules.
  */
 function ruleBasedFallback(
 	text: string,
 	direction: TranslationDirection,
-	style: DialectStyle
+	style: DialectStyle,
+	glossaryWords: EntryRow[]
 ): { translation: string; otherStyleTranslation?: string; grammarNotes: string } {
 	if (direction === 'bs-to-de') {
+		let out = text;
+		const replacements: Array<[string, string]> = [];
+
+		for (const w of glossaryWords) {
+			const forms = [
+				w.bsTraditional,
+				w.bsModern,
+				...w.variantsTraditional,
+				...w.variantsModern
+			].filter((f) => f && f.length >= 2);
+			for (const f of forms) {
+				replacements.push([f, w.de]);
+			}
+		}
+
+		// Essential Basel function words for BS -> DE fallback
+		const baseBsToDe: Array<[string, string]> = [
+			['danggscheen vyylmol', 'vielen Dank'],
+			['merci vilmol', 'vielen Dank'],
+			['danggscheen', 'danke'],
+			['baseldytsch', 'Baseldeutsch'],
+			['baslerdütsch', 'Baseldeutsch'],
+			['häärdepfel', 'Kartoffeln'],
+			['härdöpfel', 'Kartoffeln'],
+			['baaräbli', 'Regenschirm'],
+			['blaggedde', 'Plakette'],
+			['nomidaag', 'Nachmittag'],
+			['noomidaag', 'Nachmittag'],
+			['wuchenänd', 'Wochenende'],
+			['geschter', 'gestern'],
+			['friener', 'früher'],
+			['früener', 'früher'],
+			['scheen', 'schön'],
+			['dringge', 'trinken'],
+			['poschte', 'einkaufen'],
+			['schaffe', 'arbeiten'],
+			['briegge', 'weinen'],
+			['kunnsch', 'kommst'],
+			['chunsch', 'kommst'],
+			['gsyy', 'gewesen'],
+			['gsii', 'gewesen'],
+			['goot', 'geht'],
+			['goht', 'geht'],
+			['isch', 'ist'],
+			['hän', 'haben'],
+			['hesch', 'hast'],
+			['het', 'hat'],
+			['eppis', 'etwas'],
+			['öppis', 'etwas'],
+			['epper', 'jemand'],
+			['öpper', 'jemand'],
+			['niemer', 'niemand'],
+			['numme', 'nur'],
+			['hyt', 'heute'],
+			['hüt', 'heute'],
+			['morn', 'morgen'],
+			['oobe', 'Abend'],
+			['obe', 'Abend'],
+			['daag', 'Tag'],
+			['dram', 'Tram'],
+			['velo', 'Fahrrad'],
+			['anke', 'Butter'],
+			['angge', 'Butter'],
+			['kuchi', 'Küche'],
+			['chuchi', 'Küche'],
+			['kääs', 'Käse'],
+			['chääs', 'Käse'],
+			['glai', 'klein'],
+			['chlai', 'klein'],
+			['luege', 'schauen'],
+			['nit', 'nicht'],
+			['nid', 'nicht'],
+			['nyt', 'nichts'],
+			['nüt', 'nichts'],
+			['kai', 'kein'],
+			['ghai', 'kein'],
+			['kei', 'kein'],
+			['fyr', 'für'],
+			['yyber', 'über'],
+			['ych', 'ich'],
+			['myr', 'wir'],
+			['mir', 'wir'],
+			['sali', 'hallo'],
+			['adee', 'auf Wiedersehen'],
+			['ade', 'tschüss'],
+			['rhy', 'Rhein']
+		];
+
+		replacements.push(...baseBsToDe);
+		replacements.sort((a, b) => b[0].length - a[0].length);
+
+		const applied = new Set<string>();
+		for (const [src, dst] of replacements) {
+			const key = src.toLowerCase();
+			if (applied.has(key)) continue;
+			applied.add(key);
+			const re = new RegExp(`(?<![\\p{L}])${escapeRegExp(src)}(?![\\p{L}])`, 'giu');
+			out = out.replace(re, (m) => preserveCase(m, dst));
+		}
+
 		return {
-			translation: text,
+			translation: out,
 			grammarNotes:
-				'Noch kein Community-Treffer und keine Server-KI konfiguriert. Aktiviere oben den «Im-Browser»-Modus (WebGPU/WASM) oder hinterlege einen API-Key (z. B. Apertus) in /app/data/env.'
+				'Vorschau über Community-Glossar & Basisregeln (noch kein Server-LLM-Key in /app/data/env hinterlegt). Nutze oben den «Im-Browser»-Modus oder reiche den Satz direkt für die Community ein.'
 		};
 	}
 
-	const replacementsModern: Array<[RegExp, string]> = [
-		[/\bGuten Tag\b/gi, 'Sali'],
-		[/\bHallo\b/gi, 'Sali'],
-		[/\bDanke\b/gi, 'Merci'],
-		[/\bVielen Dank\b/gi, 'Merci vilmol'],
-		[/\bheute\b/gi, 'hüt'],
-		[/\bnicht\b/gi, 'nid'],
-		[/\bkein\b/gi, 'kei'],
-		[/\bkeine\b/gi, 'kei'],
-		[/\bRhein\b/gi, 'Rhy'],
-		[/\bBaseldeutsch\b/gi, 'Baslerdütsch'],
-		[/\bgehen\b/gi, 'goh'],
-		[/\bgeht\b/gi, 'goht'],
-		[/\bist\b/gi, 'isch'],
-		[/\bund\b/gi, 'und'],
-		[/\bfür\b/gi, 'für'],
-		[/\bich\b/gi, 'ich']
-	];
+	// DE -> BS: combine live matched glossary entries with curated Basel rules
+	const buildRules = (targetStyle: DialectStyle): Array<[RegExp, string]> => {
+		const rules: Array<[RegExp, string]> = [];
 
-	const replacementsTraditional: Array<[RegExp, string]> = [
-		[/\bGuten Tag\b/gi, 'Sali'],
-		[/\bHallo\b/gi, 'Sali'],
-		[/\bVielen Dank\b/gi, 'Danggscheen vyylmol'],
-		[/\bDanke\b/gi, 'Danggscheen'],
-		[/\bheute\b/gi, 'hyt'],
-		[/\bnicht\b/gi, 'nit'],
-		[/\bkein\b/gi, 'kai'],
-		[/\bkeine\b/gi, 'kai'],
-		[/\bRhein\b/gi, 'Rhy'],
-		[/\bBaseldeutsch\b/gi, 'Baseldytsch'],
-		[/\bKind\b/gi, 'Kind'],
-		[/\bAbend\b/gi, 'Oobe'],
-		[/\bgeht\b/gi, 'goot'],
-		[/\bist\b/gi, 'isch'],
-		[/\bfür\b/gi, 'fyr'],
-		[/\bich\b/gi, 'ych'],
-		[/ü/g, 'y'],
-		[/Ü/g, 'Y'],
-		[/ö/g, 'e'],
-		[/Ö/g, 'E']
-	];
+		// 1. Live matched glossary words (longest first)
+		const sortedGlossary = [...glossaryWords].sort((a, b) => b.de.length - a.de.length);
+		for (const w of sortedGlossary) {
+			const target = targetStyle === 'traditional' ? w.bsTraditional : w.bsModern;
+			if (!w.de || !target) continue;
+			rules.push([
+				new RegExp(`(?<![\\p{L}])${escapeRegExp(w.de)}(?![\\p{L}])`, 'giu'),
+				target
+			]);
+		}
 
-	const applyRules = (input: string, rules: Array<[RegExp, string]>) => {
-		let out = input;
-		for (const [pattern, repl] of rules) {
-			out = out.replace(pattern, repl);
+		// 2. Core function words & common everyday forms
+		const corePairs: Array<[string, string]> =
+			targetStyle === 'traditional'
+				? [
+						['Guten Morgen', 'Guete Morge'],
+						['Guten Abend', 'Guete Oobe'],
+						['Guten Tag', 'Sali'],
+						['Auf Wiedersehen', 'Adee'],
+						['Vielen Dank', 'Danggscheen vyylmol'],
+						['Entschuldigung', 'Exgysee'],
+						['Baseldeutsch', 'Baseldytsch'],
+						['Kleinbasel', 'Glaibasel'],
+						['Wochenende', 'Wuchenänd'],
+						['Nachmittag', 'Noomidaag'],
+						['Kartoffeln', 'Häärdepfel'],
+						['Kartoffel', 'Häärdepfel'],
+						['Regenschirm', 'Baaräbli'],
+						['Strassenbahn', 'Dram'],
+						['Straßenbahn', 'Dram'],
+						['wir haben', 'myr hän'],
+						['wir sind', 'myr sinn'],
+						['wir gehen', 'myr geen'],
+						['wir müssen', 'myr mien'],
+						['wir können', 'myr kenne'],
+						['kommst du', 'kunnsch'],
+						['hast du', 'hesch'],
+						['bist du', 'bisch'],
+						['ich bin', 'ych bi'],
+						['ich habe', 'ych ha'],
+						['ich gehe', 'ych gang'],
+						['ich spreche', 'ych reed'],
+						['ich weiss', 'ych waiss'],
+						['ich weiß', 'ych waiss'],
+						['danke', 'danggscheen'],
+						['hallo', 'sali'],
+						['heute', 'hyt'],
+						['morgen', 'morn'],
+						['gestern', 'geschter'],
+						['nicht', 'nit'],
+						['nichts', 'nyt'],
+						['keinen', 'kai'],
+						['keine', 'kai'],
+						['kein', 'kai'],
+						['etwas', 'eppis'],
+						['jemand', 'epper'],
+						['niemand', 'niemer'],
+						['warum', 'worumm'],
+						['weil', 'wyyl'],
+						['nur', 'numme'],
+						['viel', 'vyyl'],
+						['immer', 'alewyyl'],
+						['Abend', 'Oobe'],
+						['Tag', 'Daag'],
+						['Jahr', 'Joor'],
+						['Jahre', 'Joor'],
+						['Jahren', 'Joor'],
+						['Zeit', 'Zytt'],
+						['Woche', 'Wuche'],
+						['Rhein', 'Rhy'],
+						['Kind', 'Kind'],
+						['Kinder', 'Kinder'],
+						['Küche', 'Kuchi'],
+						['Käse', 'Kääs'],
+						['Butter', 'Angge'],
+						['Fahrrad', 'Veelo'],
+						['Treppe', 'Stääge'],
+						['Brücke', 'Brugg'],
+						['Tisch', 'Disch'],
+						['Tür', 'Dyyr'],
+						['Häuser', 'Hyyser'],
+						['Leute', 'Lyt'],
+						['Gemüse', 'Gmies'],
+						['schön', 'scheen'],
+						['grün', 'grien'],
+						['klein', 'glai'],
+						['kalt', 'kalt'],
+						['müde', 'mied'],
+						['teuer', 'dyyr'],
+						['spät', 'spoot'],
+						['früher', 'friener'],
+						['einkaufen', 'poschte'],
+						['arbeiten', 'schaffe'],
+						['schauen', 'luege'],
+						['trinken', 'dringge'],
+						['weinen', 'briegge'],
+						['gehen', 'goo'],
+						['geht', 'goot'],
+						['stehen', 'stoo'],
+						['steht', 'stoot'],
+						['kommen', 'koo'],
+						['kommt', 'kunnt'],
+						['haben', 'hän'],
+						['ist', 'isch'],
+						['sind', 'sinn'],
+						['hat', 'het'],
+						['hast', 'hesch'],
+						['für', 'fyr'],
+						['über', 'yyber'],
+						['ich', 'ych'],
+						['wir', 'myr']
+					]
+				: [
+						['Guten Morgen', 'Guete Morge'],
+						['Guten Abend', 'Guete Obe'],
+						['Guten Tag', 'Sali'],
+						['Auf Wiedersehen', 'Ade'],
+						['Vielen Dank', 'Merci vilmol'],
+						['Entschuldigung', 'Äxgüsi'],
+						['Baseldeutsch', 'Baslerdütsch'],
+						['Kleinbasel', 'Chleibasel'],
+						['Wochenende', 'Wuchenänd'],
+						['Nachmittag', 'Nomidaag'],
+						['Kartoffeln', 'Härdöpfel'],
+						['Kartoffel', 'Härdöpfel'],
+						['Strassenbahn', 'Dram'],
+						['Straßenbahn', 'Dram'],
+						['wir haben', 'mir hän'],
+						['wir sind', 'mir sind'],
+						['wir gehen', 'mir gön'],
+						['wir müssen', 'mir müen'],
+						['wir können', 'mir chönne'],
+						['kommst du', 'chunsch'],
+						['hast du', 'hesch'],
+						['bist du', 'bisch'],
+						['ich bin', 'ich bi'],
+						['ich habe', 'ich ha'],
+						['ich gehe', 'ich gang'],
+						['ich spreche', 'ich red'],
+						['danke', 'merci'],
+						['hallo', 'sali'],
+						['heute', 'hüt'],
+						['morgen', 'morn'],
+						['gestern', 'geschter'],
+						['nicht', 'nid'],
+						['nichts', 'nüt'],
+						['keinen', 'kei'],
+						['keine', 'kei'],
+						['kein', 'kei'],
+						['etwas', 'öppis'],
+						['jemand', 'öpper'],
+						['niemand', 'niemer'],
+						['warum', 'wieso'],
+						['weil', 'wil'],
+						['viel', 'vil'],
+						['Abend', 'Obe'],
+						['Tag', 'Daag'],
+						['Jahr', 'Johr'],
+						['Jahre', 'Johr'],
+						['Jahren', 'Johr'],
+						['Zeit', 'Zyt'],
+						['Woche', 'Wuche'],
+						['Rhein', 'Rhy'],
+						['Kind', 'Chind'],
+						['Kinder', 'Chinder'],
+						['Küche', 'Chuchi'],
+						['Käse', 'Chääs'],
+						['Butter', 'Anke'],
+						['Fahrrad', 'Velo'],
+						['Treppe', 'Stääge'],
+						['Brücke', 'Brugg'],
+						['Häuser', 'Hüüser'],
+						['Leute', 'Lüt'],
+						['Gemüse', 'Gmües'],
+						['grün', 'grüen'],
+						['klein', 'chlai'],
+						['kalt', 'chalt'],
+						['müde', 'müed'],
+						['teuer', 'tüür'],
+						['spät', 'spot'],
+						['früher', 'früener'],
+						['einkaufen', 'poschte'],
+						['arbeiten', 'schaffe'],
+						['schauen', 'luege'],
+						['weinen', 'briegge'],
+						['gehen', 'goh'],
+						['geht', 'goht'],
+						['stehen', 'stoh'],
+						['steht', 'stoht'],
+						['kommen', 'cho'],
+						['kommt', 'chunnt'],
+						['haben', 'hän'],
+						['ist', 'isch'],
+						['hat', 'het'],
+						['hast', 'hesch'],
+						['wir', 'mir']
+					];
+
+		for (const [src, dst] of corePairs) {
+			rules.push([
+				new RegExp(`(?<![\\p{L}])${escapeRegExp(src)}(?![\\p{L}])`, 'giu'),
+				dst
+			]);
+		}
+
+		return rules;
+	};
+
+	const applyWordRules = (input: string, targetStyle: DialectStyle): string => {
+		let out = input.replace(/ß/g, 'ss');
+		const rules = buildRules(targetStyle);
+		for (const [re, repl] of rules) {
+			out = out.replace(re, (match) => preserveCase(match, repl));
+		}
+		if (targetStyle === 'traditional') {
+			// Gentle traditional Entrundung on remaining Standard German umlauts
+			out = out
+				.replace(/üe/g, 'ie')
+				.replace(/Üe/g, 'Ie')
+				.replace(/äu/g, 'ai')
+				.replace(/Äu/g, 'Ai')
+				.replace(/ü/g, 'y')
+				.replace(/Ü/g, 'Y')
+				.replace(/ö/g, 'e')
+				.replace(/Ö/g, 'E');
 		}
 		return out;
 	};
 
-	const modern = applyRules(text, replacementsModern);
-	const traditional = applyRules(text, replacementsTraditional);
+	const modern = applyWordRules(text, 'modern');
+	const traditional = applyWordRules(text, 'traditional');
+	const glossaryHint =
+		glossaryWords.length > 0
+			? ` (${glossaryWords.length} passende Glossar-Begriffe einbezogen)`
+			: '';
 
 	return {
 		translation: style === 'traditional' ? traditional : modern,
 		otherStyleTranslation: style === 'traditional' ? modern : traditional,
-		grammarNotes:
-			'Vorschau über einfache Basisregeln (noch kein Server-LLM-Key in /app/data/env hinterlegt). Nutze den «Im-Browser»-Modus für lokale KI oder reiche den Satz direkt als Community-Beitrag ein!'
+		grammarNotes: `Vorschau über Community-Glossar & Basler Basisregeln${glossaryHint} – noch kein Server-LLM-Key in /app/data/env hinterlegt. Nutze oben den «Im-Browser»-Modus oder reiche den Satz direkt für die Community ein!`
 	};
 }
 
@@ -194,10 +461,9 @@ export async function translateOnServer(
 	direction: TranslationDirection,
 	style: DialectStyle
 ): Promise<TranslationResult> {
-	const entries = await listEntries(undefined, 100);
-	const { exact, related } = findBestMatches(text, entries);
+	const { exact, glossaryWords, relatedPhrases } = await findRelevantEntries(text);
 
-	// 1. Exact Community Glossary Match
+	// 1. Exact Community Glossary / Phrase Match
 	if (exact) {
 		const translation =
 			direction === 'bs-to-de'
@@ -213,14 +479,21 @@ export async function translateOnServer(
 					: exact.bsTraditional
 				: undefined;
 
+		const attributionSuffix =
+			exact.sourceName && exact.sourceName !== 'Bebbisch.ch Kuratiert' && exact.sourceName !== 'Bebbisch.ch Community'
+				? ` (Quelle: ${exact.sourceName}, ${exact.sourceLicense})`
+				: '';
+
 		return {
 			translation,
 			otherStyleTranslation,
 			grammarNotes:
-				exact.notes || 'Geprüfter Eintrag direkt aus dem offenen Bebbisch.ch Community-Glossar.',
+				(exact.notes || 'Geprüfter Eintrag direkt aus dem offenen Bebbisch.ch Community-Glossar.') +
+				attributionSuffix,
 			source: 'community-exact',
 			matchedEntryId: exact.id,
-			relatedEntries: related.filter((e) => e.id !== exact.id)
+			matchedGlossary: glossaryWords.filter((e) => e.id !== exact.id),
+			relatedEntries: relatedPhrases.filter((e) => e.id !== exact.id)
 		};
 	}
 
@@ -236,11 +509,7 @@ export async function translateOnServer(
 			? apiUrl
 			: `${apiUrl.replace(/\/$/, '')}/chat/completions`;
 
-		const systemPrompt = buildSystemPrompt(
-			direction,
-			style,
-			related.length > 0 ? related : entries.slice(0, 5)
-		);
+		const systemPrompt = buildSystemPrompt(direction, style, glossaryWords, relatedPhrases);
 
 		const callApi = async (useJsonFormat: boolean) => {
 			const payload: Record<string, unknown> = {
@@ -259,7 +528,7 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.1.2 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.3.0 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});
@@ -299,15 +568,17 @@ export async function translateOnServer(
 						grammarNotes: String(parsed.grammarNotes ?? '').trim(),
 						source: 'server-llm',
 						modelName: model,
-						relatedEntries: related
+						matchedGlossary: glossaryWords,
+						relatedEntries: relatedPhrases
 					};
 				} catch {
 					return {
 						translation: rawContent,
-						grammarNotes: 'Automatisch übersetzt via Open-Weight-Sprachmodell.',
+						grammarNotes: 'Automatisch übersetzt via Open-Weight-Sprachmodell + Bebbisch.ch Glossar.',
 						source: 'server-llm',
 						modelName: model,
-						relatedEntries: related
+						matchedGlossary: glossaryWords,
+						relatedEntries: relatedPhrases
 					};
 				}
 			} else {
@@ -321,14 +592,15 @@ export async function translateOnServer(
 		}
 	}
 
-	// 3. Transparent Rule/Glossary Fallback
-	const fallback = ruleBasedFallback(text, direction, style);
+	// 3. Transparent Glossary + Rule Fallback
+	const fallback = ruleBasedFallback(text, direction, style, glossaryWords);
 	if (llmFailureReason) {
-		fallback.grammarNotes = `Server-KI temporär nicht erreichbar (${llmFailureReason}) – daher Vorschau über Basisregeln. Prüfe LLM_API_URL / LLM_MODEL in /app/data/env oder die Cloudron-Logs.`;
+		fallback.grammarNotes = `Server-KI temporär nicht erreichbar (${llmFailureReason}) – daher Vorschau über Glossar & Basisregeln. Prüfe LLM_API_URL / LLM_MODEL in /app/data/env oder die Cloudron-Logs.`;
 	}
 	return {
 		...fallback,
 		source: 'glossary-fallback',
-		relatedEntries: related
+		matchedGlossary: glossaryWords,
+		relatedEntries: relatedPhrases
 	};
 }

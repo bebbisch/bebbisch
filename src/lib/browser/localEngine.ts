@@ -90,6 +90,7 @@ export class LocalBrowserTranslator {
 		text: string;
 		direction: 'de-to-bs' | 'bs-to-de';
 		style: 'modern' | 'traditional';
+		glossary?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
 		examples?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
 	}): Promise<{ translation: string; device: 'webgpu' | 'wasm'; modelId: string }> {
 		const w = this.ensureWorker();

@@ -3,10 +3,10 @@ import type { Actions, PageServerLoad } from './$types';
 import { getOidcProviderName, isOidcConfigured } from '$lib/server/auth';
 import {
 	approveSuggestionToEntry,
+	countPublicEntries,
 	deleteEntry,
 	deleteSuggestion,
 	isDirectCommunityReviewEnabled,
-	listEntries,
 	listPendingEntries,
 	listPendingSuggestions,
 	updateEntryModeration
@@ -31,10 +31,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		};
 	}
 
-	const [pendingSuggestions, pendingEntries, publicEntries] = await Promise.all([
+	const [pendingSuggestions, pendingEntries, counts] = await Promise.all([
 		listPendingSuggestions(100),
 		listPendingEntries(100),
-		listEntries(undefined, 500)
+		countPublicEntries()
 	]);
 
 	return {
@@ -45,7 +45,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		directReviewEnabled: isDirectCommunityReviewEnabled(),
 		pendingSuggestions,
 		pendingEntries,
-		publicCount: publicEntries.length
+		publicCount: counts.total
 	};
 };
 
