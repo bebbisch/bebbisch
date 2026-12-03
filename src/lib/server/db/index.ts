@@ -754,13 +754,15 @@ export async function findRelevantEntries(text: string): Promise<{
 		const statusFilter = inArray(schema.entries.status, publicStatuses);
 		const tokenConditions = [];
 
-		// Direct exact / substring check on normalized input
+		// Direct exact / substring check on normalized input (including variant arrays)
 		if (norm.length >= 2 && norm.length <= 160) {
 			const cleanPattern = `%${norm}%`;
 			tokenConditions.push(
 				ilike(schema.entries.de, cleanPattern),
 				ilike(schema.entries.bsModern, cleanPattern),
-				ilike(schema.entries.bsTraditional, cleanPattern)
+				ilike(schema.entries.bsTraditional, cleanPattern),
+				sql`${schema.entries.variantsModern}::text ILIKE ${cleanPattern}`,
+				sql`${schema.entries.variantsTraditional}::text ILIKE ${cleanPattern}`
 			);
 		}
 
@@ -774,18 +776,22 @@ export async function findRelevantEntries(text: string): Promise<{
 			tokenConditions.push(
 				ilike(schema.entries.de, p),
 				ilike(schema.entries.bsModern, p),
-				ilike(schema.entries.bsTraditional, p)
+				ilike(schema.entries.bsTraditional, p),
+				sql`${schema.entries.variantsModern}::text ILIKE ${p}`,
+				sql`${schema.entries.variantsTraditional}::text ILIKE ${p}`
 			);
 		}
 
-		// PostgreSQL pg_trgm fuzzy recall for dialect spelling variants & typos (e.g. Herdöpfel, Chuchi, Stäge)
+		// PostgreSQL pg_trgm fuzzy recall for dialect spelling variants & typos (e.g. Herdöpfel, Chuchi, Nastuch -> Nastuech)
 		const trgmConditions = [];
 		if (pgTrgmAvailable) {
 			if (norm.length >= 4 && norm.length <= 160) {
 				trgmConditions.push(
 					sql`similarity(${schema.entries.de}, ${norm}) > 0.35`,
 					sql`similarity(${schema.entries.bsModern}, ${norm}) > 0.35`,
-					sql`similarity(${schema.entries.bsTraditional}, ${norm}) > 0.35`
+					sql`similarity(${schema.entries.bsTraditional}, ${norm}) > 0.35`,
+					sql`similarity(${schema.entries.variantsModern}::text, ${norm}) > 0.25`,
+					sql`similarity(${schema.entries.variantsTraditional}::text, ${norm}) > 0.25`
 				);
 			}
 			for (const tok of rankedTokens.filter((t) => t.length >= 4).slice(0, 8)) {
