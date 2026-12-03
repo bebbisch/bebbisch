@@ -1,0 +1,13 @@
+# Core training stack (PyTorch + Hugging Face + PEFT + TRL)
+torch>=2.4.0
+transformers>=4.51.0
+datasets>=3.0.0
+accelerate>=1.0.0
+peft>=0.14.0
+trl>=0.15.0
+sentencepiece>=0.2.0
+
+# ONNX export & quantization (compatible with Transformers.js v4 & onnxruntime-node)
+optimum[onnxruntime]>=1.24.0
+onnx>=1.16.0
+onnxruntime>=1.20.0

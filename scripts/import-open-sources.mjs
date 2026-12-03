@@ -637,7 +637,11 @@ async function enrichWithIdiotikon(entries, maxLookups = 150) {
  * Extrahiert saubere Baseldeutsche Beispielsätze inkl. de.wikipedia.org-Interwiki-Referenz für Phase-2-Training.
  */
 async function exportBaseldytschWikiCorpus(limit) {
-	console.log(`[als.wiki-corpus] Lade bis zu ${limit} Artikel aus Kategorie:Artikel_uf_Baseldytsch...`);
+	const fullArticles = hasFlag('full-articles');
+	const maxPerArticle = fullArticles ? 25 : 4;
+	console.log(
+		`[als.wiki-corpus] Lade bis zu ${limit} Artikel aus Kategorie:Artikel_uf_Baseldytsch (${fullArticles ? 'Volltext' : 'Einleitung'})...`
+	);
 	const members = [];
 	let cmcontinue = '';
 	while (members.length < limit) {
@@ -661,20 +665,27 @@ async function exportBaseldytschWikiCorpus(limit) {
 		const chunk = selected.slice(i, i + BATCH);
 		const pageIds = chunk.map((m) => m.pageid).join('|');
 		try {
+			const introParam = fullArticles ? '' : '&exintro=1';
 			const pageData = await fetchJson(
-				`https://als.wikipedia.org/w/api.php?action=query&prop=extracts|langlinks&explaintext=1&exintro=1&lllang=de&pageids=${pageIds}&format=json`
+				`https://als.wikipedia.org/w/api.php?action=query&prop=extracts|langlinks&explaintext=1${introParam}&lllang=de&pageids=${pageIds}&format=json`
 			);
 			const pages = Object.values(pageData?.query?.pages || {});
 
 			for (const page of pages) {
 				if (!page?.extract) continue;
 				const deTitle = page.langlinks?.[0]?.['*'] || null;
-				const sentences = page.extract
-					.replace(/\s+/g, ' ')
+				// Strip section headings (== Titel ==) and protect German/Alemannic ordinals (e.g. «14. Joorhundert», «3. Mai»)
+				const cleanedExtract = page.extract
+					.replace(/==+[^=]+==+/g, '\n')
+					.replace(/\b(\d{1,4})\.\s+(?=(?:Joorhundert|Johrhundert|Joor|Johr|Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember|Platz|Rang|Klasse|Wältchrieg|Wältkrieg|Krieg|Sitzig)\b)/gi, '$1\u0007 ')
+					.replace(/\s+/g, ' ');
+
+				const sentences = cleanedExtract
 					.split(/(?<!\b\d{1,2})(?<!\b(?:dr|st|ca|vgl|bzw|usw|nr|z\.B))(?<=[.!?])\s+(?=[A-ZÄÖÜ])/i)
-					.map((s) => s.trim())
+					.map((s) => s.replace(/\u0007/g, '.').trim())
 					.filter((s) => {
 						if (s.length < 28 || s.length > 240 || hasSensitiveData(s)) return false;
+						if (/[{}|[\]=<>]/.test(s)) return false;
 						const openParens = (s.match(/\(/g) || []).length;
 						const closeParens = (s.match(/\)/g) || []).length;
 						if (openParens !== closeParens) return false;
@@ -684,7 +695,7 @@ async function exportBaseldytschWikiCorpus(limit) {
 						return true;
 					});
 
-				for (const sentence of sentences.slice(0, 4)) {
+				for (const sentence of sentences.slice(0, maxPerArticle)) {
 					const normS = normalizeKey(sentence);
 					if (seenSentences.has(normS)) continue;
 					seenSentences.add(normS);

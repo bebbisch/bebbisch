@@ -1,6 +1,8 @@
 export type LocalEngineState = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface LocalEngineCallbacks {
+	modelId?: string;
+	arch?: string;
 	onStatus?: (info: {
 		state: LocalEngineState;
 		device?: 'webgpu' | 'wasm';
@@ -83,7 +85,11 @@ export class LocalBrowserTranslator {
 
 	preload(): void {
 		const w = this.ensureWorker();
-		w.postMessage({ type: 'preload' });
+		w.postMessage({
+			type: 'preload',
+			modelId: this.callbacks.modelId,
+			arch: this.callbacks.arch
+		});
 	}
 
 	translate(params: {
@@ -100,6 +106,8 @@ export class LocalBrowserTranslator {
 			w.postMessage({
 				type: 'translate',
 				id,
+				modelId: this.callbacks.modelId,
+				arch: this.callbacks.arch,
 				...params
 			});
 		});
