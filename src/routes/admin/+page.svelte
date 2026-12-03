@@ -20,7 +20,15 @@
 		</div>
 
 		{#if data.user}
-			<div class="flex items-center gap-3">
+			<div class="flex flex-wrap items-center gap-3">
+				{#if data.user.isModerator}
+					<a
+						href="/api/export?format=eval-jsonl&status=verified"
+						class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
+					>
+						Testsatz-Sammlung (JSONL) ↓
+					</a>
+				{/if}
 				<span class="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-medium text-stone-700">
 					Angemeldet als <strong>{data.user.name}</strong>
 				</span>
@@ -239,8 +247,13 @@
 					{#each data.pendingEntries as entry (entry.id)}
 						<div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
 							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-								<span>
-									Von <strong>{entry.authorName}</strong> · Status: <code>{entry.status}</code>
+								<span class="flex flex-wrap items-center gap-1.5">
+									<span>Von <strong>{entry.authorName}</strong> · Status: <code>{entry.status}</code></span>
+									{#if entry.grammarTags.includes('ki-korrektur')}
+										<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
+											KI-Korrektur → Testsatz
+										</span>
+									{/if}
 								</span>
 								{#if entry.flags > 0}
 									<span class="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-800">

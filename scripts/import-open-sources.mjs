@@ -41,12 +41,14 @@ const getNumericFlag = (name, fallback) => {
 const runAll = hasFlag('all') || args.length === 0;
 const runSds = runAll || hasFlag('sds');
 const runWikiVocab = runAll || hasFlag('wiki-vocab');
+const runPlaceNames = runAll || hasFlag('places');
 const runWiktionary = runAll || hasFlag('wiktionary');
 const runIdiotikon = runAll || hasFlag('idiotikon');
 const runWikiCorpus = hasFlag('wiki-corpus') || hasFlag('all-with-corpus');
 
-const sdsLimit = getNumericFlag('sds-limit', 140);
-const corpusLimit = getNumericFlag('corpus-limit', 50);
+const sdsLimit = getNumericFlag('sds-limit', 450);
+const idiotikonLimit = getNumericFlag('idiotikon-limit', 150);
+const corpusLimit = getNumericFlag('corpus-limit', 250);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,7 +122,7 @@ function cleanSdsTitle(rawTitle) {
 
 	// Skip overly long explanatory titles or linguistic meta titles
 	if (t.length < 2 || t.length > 42) return null;
-	if (/[:;/]|Lautung|Vokalismus|Konsonant|Plural|Deklination|Konjugation|Suffix|Präfix|Aussprache/i.test(t)) {
+	if (/[:;/|]|Lautung|Vokalismus|Konsonant|Plural|Deklination|Konjugation|Suffix|Präfix|Aussprache/i.test(t)) {
 		return null;
 	}
 	// Strip parenthetical clarifications like "die Schläfe(n)" -> keep clean form
@@ -154,9 +156,9 @@ function cleanSdsSymbol(sym) {
 		.replace(/\s+/g, ' ')
 		.trim();
 
-	// Skip entries with residual phonetic notation or stray hyphens
+	// Skip entries with residual phonetic notation, pipes, or stray hyphens
 	if (!cleaned || cleaned.length < 2 || cleaned.length > 36) return null;
-	if (/^-|-$|\d|\//.test(cleaned)) return null;
+	if (/^-|-$|\d|\/|\|/.test(cleaned)) return null;
 	return cleaned;
 }
 
@@ -175,7 +177,10 @@ async function loadExistingKeys() {
 	const files = [
 		path.join(DATA_DIR, 'examples', 'starter-phrases.json'),
 		path.join(DATA_DIR, 'core-phrases.json'),
-		path.join(DATA_DIR, 'core-glossary.json')
+		path.join(DATA_DIR, 'core-glossary.json'),
+		path.join(DATA_DIR, 'expanded-verbs.json'),
+		path.join(DATA_DIR, 'expanded-vocabulary.json'),
+		path.join(DATA_DIR, 'expanded-phrases.json')
 	];
 	const keys = new Set();
 	for (const file of files) {
@@ -206,7 +211,8 @@ async function importFromSds(existingKeys, limit) {
 		'Menschliche Gemeinschaft',
 		'Umwelt',
 		'Haustiere',
-		'Haus und Hof: Wörter und Sachen'
+		'Haus und Hof: Wörter und Sachen',
+		'Wald- und Landwirtschaft'
 	]);
 
 	const candidates = maps.filter(
@@ -217,7 +223,7 @@ async function importFromSds(existingKeys, limit) {
 			preferredSubcats.has(m.tocCatsShort[1])
 	);
 
-	// Prioritize Nahrung, Kleidung, Mensch & Gemeinschaft first for everyday utility
+	// Prioritize everyday categories first
 	const subcatOrder = [
 		'Nahrung',
 		'Kleidung',
@@ -225,7 +231,8 @@ async function importFromSds(existingKeys, limit) {
 		'Menschliche Gemeinschaft',
 		'Umwelt',
 		'Haustiere',
-		'Haus und Hof: Wörter und Sachen'
+		'Haus und Hof: Wörter und Sachen',
+		'Wald- und Landwirtschaft'
 	];
 	candidates.sort(
 		(a, b) => subcatOrder.indexOf(a.tocCatsShort[1]) - subcatOrder.indexOf(b.tocCatsShort[1])
@@ -336,8 +343,8 @@ async function importFromAlemannicWikiVocab(existingKeys) {
 	const seenDe = new Set(existingKeys);
 
 	for (const line of lines) {
-		// Match lines explicitly tagged BS (Baseldytsch)
-		if (!line.startsWith('*') || !/''BS''/.test(line)) continue;
+		// Match lines explicitly tagged BS (Baseldytsch), whether italic or plain
+		if (!line.startsWith('*') || !/\bBS\b/.test(line)) continue;
 		const cleaned = line
 			.replace(/^\*+\s*/, '')
 			.replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '')
@@ -390,12 +397,130 @@ async function importFromAlemannicWikiVocab(existingKeys) {
 }
 
 /**
+ * 2b. Alemannische Wikipedia: Gemeinden des Kantons Basel-Stadt & Basel-Landschaft (CC BY-SA 4.0)
+ * Extrahiert offizielle Ortsnamen (DE) und ihre lokalen Basler/Baselbieter Mundartformen.
+ */
+async function importFromBaselPlaceNames(existingKeys) {
+	const pages = [
+		{
+			title: 'Gemeinden_des_Kantons_Basel-Stadt',
+			region: 'Kanton Basel-Stadt',
+			tag: 'basel-stadt'
+		},
+		{
+			title: 'Gemeinden_des_Kantons_Basel-Landschaft',
+			region: 'Kanton Basel-Landschaft',
+			tag: 'baselland'
+		}
+	];
+
+	const results = [];
+	const seenDe = new Set(existingKeys);
+
+	const cleanWikiCell = (raw) =>
+		String(raw || '')
+			.replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '')
+			.replace(/<ref[^>]*\/>/g, '')
+			.replace(/\[\[(?:[^|\]]+\|)?([^\]]+)\]\]/g, '$1')
+			.replace(/''+/g, '')
+			.replace(/<[^>]+>/g, '')
+			.replace(/ß/g, 'ss')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+	for (const src of pages) {
+		console.log(`[als.wiki-places] Lade ${src.title}...`);
+		try {
+			const data = await fetchJson(
+				`https://als.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(src.title)}&prop=wikitext&format=json`
+			);
+			const wikitext = data?.parse?.wikitext?.['*'] || '';
+			const lines = wikitext.split('\n');
+
+			for (const line of lines) {
+				if (!line.startsWith('|') || line.startsWith('|-') || line.startsWith('|}') || line.startsWith('|+')) {
+					continue;
+				}
+				const cells = line.slice(1).split('||');
+				if (cells.length < 2) continue;
+
+				// BS table includes coat-of-arms in cell 0; BL table puts coat-of-arms on previous line
+				const hasImageCol = /\[\[(?:Datei|File|Image):/i.test(cells[0]);
+				const deRawCell = hasImageCol ? cells[1] : cells[0];
+				const dialectRawCell = hasImageCol ? cells[2] : cells[1];
+				if (!deRawCell || !dialectRawCell) continue;
+
+				const deName = cleanWikiCell(deRawCell).replace(/\s*\([^)]*\)\s*/g, '').trim();
+				const rawDialect = cleanWikiCell(dialectRawCell);
+				if (!deName || !rawDialect) continue;
+				if (/\d/.test(deName) || /\d/.test(rawDialect)) continue;
+				if (deName.length < 2 || deName.length > 42 || rawDialect.length < 2 || rawDialect.length > 60) {
+					continue;
+				}
+				if (/^(?:Offiziell|schriftdütsch|Wappe|Name)/i.test(deName)) continue;
+
+				// Extract optional parenthetical colloquial variants e.g. "Binnige (Binninge)" or "Münchestei, Minggestei"
+				const variants = [];
+				const parenMatches = [...rawDialect.matchAll(/\(([^)]+)\)/g)];
+				for (const pm of parenMatches) {
+					for (const part of pm[1].split(/[,;/]/)) {
+						const v = part.trim();
+						if (v.length >= 2 && v.length <= 36) variants.push(v);
+					}
+				}
+				const mainPart = rawDialect.replace(/\([^)]*\)/g, '').trim();
+				const mainForms = mainPart
+					.split(/[,;/]/)
+					.map((s) => s.trim())
+					.filter((s) => s.length >= 2 && s.length <= 36);
+
+				if (mainForms.length === 0) continue;
+				const primary = mainForms[0];
+				const extraVariants = [...mainForms.slice(1), ...variants].filter(
+					(v, idx, arr) => v.toLowerCase() !== primary.toLowerCase() && arr.indexOf(v) === idx
+				);
+
+				const key = normalizeKey(deName);
+				// Keep entries where the dialect spelling differs from Standard German or has dialect variants
+				if (normalizeKey(primary) === key && extraVariants.length === 0) continue;
+				if (seenDe.has(key) || hasSensitiveData(deName) || hasSensitiveData(primary)) continue;
+				seenDe.add(key);
+
+				results.push({
+					id: `alswiki-place-${slugify(deName)}`,
+					entry_type: 'word',
+					de: deName,
+					bs_modern: primary,
+					bs_traditional: primary,
+					variants: {
+						bs_modern: extraVariants,
+						bs_traditional: extraVariants
+					},
+					grammar_tags: ['ortsname', src.tag, 'alemannic-wiki'],
+					notes: `Gemeindename im ${src.region} gemäss Alemannischer Wikipedia (offiziell: «${deName}» → Mundart: «${primary}»).`,
+					source_name: 'Alemannische Wikipedia',
+					source_url: `https://als.wikipedia.org/wiki/${src.title}`,
+					source_license: 'CC BY-SA 4.0',
+					status: 'community'
+				});
+			}
+			await sleep(120);
+		} catch (err) {
+			console.warn(`[als.wiki-places] Konnte ${src.title} nicht laden:`, err.message);
+		}
+	}
+
+	console.log(`[als.wiki-places] ${results.length} regionale Ortsnamen (BS/BL) extrahiert.`);
+	return results;
+}
+
+/**
  * 3. Deutsches Wiktionary: Dialektausdrücke «Baseldeutsch» (CC BY-SA 4.0)
  */
 async function importFromWiktionary(existingKeys) {
 	console.log('[de.wikt] Suche nach Baseldeutsch-Dialektausdrücken...');
 	const search = await fetchJson(
-		'https://de.wiktionary.org/w/api.php?action=query&list=search&srsearch=%22Baseldeutsch:%22&srlimit=30&format=json'
+		'https://de.wiktionary.org/w/api.php?action=query&list=search&srsearch=%22Baseldeutsch:%22&srlimit=50&format=json'
 	);
 	const titles = (search?.query?.search || []).map((h) => h.title);
 
@@ -462,39 +587,46 @@ async function importFromWiktionary(existingKeys) {
 /**
  * 4. Schweizerisches Idiotikon digital REST-API (CC BY-SA 4.0) – Lemma-Anreicherung
  */
-async function enrichWithIdiotikon(entries, maxLookups = 40) {
-	console.log(`[Idiotikon] Reichere bis zu ${Math.min(entries.length, maxLookups)} Einträge mit Idiotikon-Belegen an...`);
+async function enrichWithIdiotikon(entries, maxLookups = 150) {
+	const targetEntries = entries.slice(0, maxLookups);
+	console.log(`[Idiotikon] Reichere bis zu ${targetEntries.length} Einträge mit Idiotikon-Belegen an...`);
 	let enriched = 0;
 
-	for (let i = 0; i < entries.length && i < maxLookups; i++) {
-		const entry = entries[i];
-		const queryWord = entry.bs_traditional.split(/\s+/)[0];
-		if (!queryWord || queryWord.length < 3) continue;
+	const BATCH = 5;
+	for (let i = 0; i < targetEntries.length; i += BATCH) {
+		const slice = targetEntries.slice(i, i + BATCH);
+		await Promise.all(
+			slice.map(async (entry) => {
+				if (entry.grammar_tags.includes('ortsname')) return;
+				const queryWord = entry.bs_traditional.split(/\s+/)[0];
+				if (!queryWord || queryWord.length < 3) return;
 
-		try {
-			const data = await fetchJson(
-				`https://digital.idiotikon.ch/api/lemmata?query=${encodeURIComponent(queryWord)}&limit=3`
-			);
-			const hit = (data?.results || []).find(
-				(r) =>
-					r.vol &&
-					r.col &&
-					normalizeKey(r.lemmaSimple || r.lemmaText) === normalizeKey(queryWord)
-			);
-			if (hit) {
-				const refText = `Schweizerisches Idiotikon Bd. ${hit.vol}, Sp. ${hit.col} (${hit.url})`;
-				if (!entry.notes.includes('Schweizerisches Idiotikon')) {
-					entry.notes = `${entry.notes} Beleg: ${refText}.`.trim();
+				try {
+					const data = await fetchJson(
+						`https://digital.idiotikon.ch/api/lemmata?query=${encodeURIComponent(queryWord)}&limit=3`
+					);
+					const hit = (data?.results || []).find(
+						(r) =>
+							r.vol &&
+							r.col &&
+							normalizeKey(r.lemmaSimple || r.lemmaText) === normalizeKey(queryWord)
+					);
+					if (hit) {
+						const refText = `Schweizerisches Idiotikon Bd. ${hit.vol}, Sp. ${hit.col} (${hit.url})`;
+						if (!entry.notes.includes('Schweizerisches Idiotikon')) {
+							entry.notes = `${entry.notes} Beleg: ${refText}.`.trim();
+						}
+						if (!entry.grammar_tags.includes('idiotikon')) {
+							entry.grammar_tags.push('idiotikon');
+						}
+						enriched += 1;
+					}
+				} catch {
+					// Best-effort enrichment
 				}
-				if (!entry.grammar_tags.includes('idiotikon')) {
-					entry.grammar_tags.push('idiotikon');
-				}
-				enriched += 1;
-			}
-			await sleep(90);
-		} catch {
-			// Best-effort enrichment
-		}
+			})
+		);
+		await sleep(110);
 	}
 
 	console.log(`[Idiotikon] ${enriched} Einträge mit Band/Spalte & Direktlink angereichert.`);
@@ -506,59 +638,79 @@ async function enrichWithIdiotikon(entries, maxLookups = 40) {
  */
 async function exportBaseldytschWikiCorpus(limit) {
 	console.log(`[als.wiki-corpus] Lade bis zu ${limit} Artikel aus Kategorie:Artikel_uf_Baseldytsch...`);
-	const catData = await fetchJson(
-		`https://als.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Kategorie:Artikel_uf_Baseldytsch&cmnamespace=0&cmlimit=${Math.min(limit, 500)}&format=json`
-	);
-	const members = catData?.query?.categorymembers || [];
-	const rows = [];
+	const members = [];
+	let cmcontinue = '';
+	while (members.length < limit) {
+		const batchSize = Math.min(limit - members.length, 500);
+		const url =
+			`https://als.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Kategorie:Artikel_uf_Baseldytsch&cmnamespace=0&cmlimit=${batchSize}&format=json` +
+			(cmcontinue ? `&cmcontinue=${encodeURIComponent(cmcontinue)}` : '');
+		const catData = await fetchJson(url);
+		const pageMembers = catData?.query?.categorymembers || [];
+		members.push(...pageMembers);
+		cmcontinue = catData?.continue?.cmcontinue || '';
+		if (!cmcontinue || pageMembers.length === 0) break;
+	}
 
-	for (const member of members.slice(0, limit)) {
+	const rows = [];
+	const seenSentences = new Set();
+	const selected = members.slice(0, limit);
+	const BATCH = 5;
+
+	for (let i = 0; i < selected.length; i += BATCH) {
+		const chunk = selected.slice(i, i + BATCH);
+		const pageIds = chunk.map((m) => m.pageid).join('|');
 		try {
 			const pageData = await fetchJson(
-				`https://als.wikipedia.org/w/api.php?action=query&prop=extracts|langlinks&explaintext=1&exintro=1&lllang=de&pageids=${member.pageid}&format=json`
+				`https://als.wikipedia.org/w/api.php?action=query&prop=extracts|langlinks&explaintext=1&exintro=1&lllang=de&pageids=${pageIds}&format=json`
 			);
-			const page = pageData?.query?.pages?.[String(member.pageid)];
-			if (!page?.extract) continue;
+			const pages = Object.values(pageData?.query?.pages || {});
 
-			const deTitle = page.langlinks?.[0]?.['*'] || null;
-			const sentences = page.extract
-				.replace(/\s+/g, ' ')
-				.split(/(?<!\b\d{1,2})(?<!\b(?:dr|st|ca|vgl|bzw|usw|nr|z\.B))(?<=[.!?])\s+(?=[A-ZÄÖÜ])/i)
-				.map((s) => s.trim())
-				.filter((s) => {
-					if (s.length < 28 || s.length > 240 || hasSensitiveData(s)) return false;
-					const openParens = (s.match(/\(/g) || []).length;
-					const closeParens = (s.match(/\)/g) || []).length;
-					if (openParens !== closeParens) return false;
-					if (/^(?:Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember)\b/i.test(s)) {
-						return false;
-					}
-					return true;
-				});
+			for (const page of pages) {
+				if (!page?.extract) continue;
+				const deTitle = page.langlinks?.[0]?.['*'] || null;
+				const sentences = page.extract
+					.replace(/\s+/g, ' ')
+					.split(/(?<!\b\d{1,2})(?<!\b(?:dr|st|ca|vgl|bzw|usw|nr|z\.B))(?<=[.!?])\s+(?=[A-ZÄÖÜ])/i)
+					.map((s) => s.trim())
+					.filter((s) => {
+						if (s.length < 28 || s.length > 240 || hasSensitiveData(s)) return false;
+						const openParens = (s.match(/\(/g) || []).length;
+						const closeParens = (s.match(/\)/g) || []).length;
+						if (openParens !== closeParens) return false;
+						if (/^(?:Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember)\b/i.test(s)) {
+							return false;
+						}
+						return true;
+					});
 
-			for (const sentence of sentences.slice(0, 4)) {
-				rows.push({
-					bs_text: sentence,
-					als_title: page.title,
-					de_title: deTitle,
-					als_url: `https://als.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
-					de_url: deTitle
-						? `https://de.wikipedia.org/wiki/${encodeURIComponent(deTitle.replace(/ /g, '_'))}`
-						: null,
-					source_name: 'Alemannische Wikipedia (Kategorie:Artikel uf Baseldytsch)',
-					license: 'CC BY-SA 4.0'
-				});
+				for (const sentence of sentences.slice(0, 4)) {
+					const normS = normalizeKey(sentence);
+					if (seenSentences.has(normS)) continue;
+					seenSentences.add(normS);
+					rows.push({
+						bs_text: sentence,
+						als_title: page.title,
+						de_title: deTitle,
+						als_url: `https://als.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+						de_url: deTitle
+							? `https://de.wikipedia.org/wiki/${encodeURIComponent(deTitle.replace(/ /g, '_'))}`
+							: null,
+						source_name: 'Alemannische Wikipedia (Kategorie:Artikel uf Baseldytsch)',
+						license: 'CC BY-SA 4.0'
+					});
+				}
 			}
-			await sleep(80);
+			await sleep(100);
 		} catch {
-			// Skip page on error
+			// Skip batch on transient error
 		}
 	}
 
 	await fs.mkdir(IMPORTED_DIR, { recursive: true });
 	const jsonl = rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
 	await fs.writeFile(WIKI_CORPUS_OUT, jsonl, 'utf8');
-	console.log(`[als.wiki-corpus] ${rows.length} Baseldytsch-Sätze in ${path.relative(ROOT, WIKI_CORPUS_OUT)} gespeichert.`);
+	console.log(`[als.wiki-corpus] ${rows.length} Baseldytsch-Sätze aus ${selected.length} Artikeln in ${path.relative(ROOT, WIKI_CORPUS_OUT)} gespeichert.`);
 }
 
 async function main() {
@@ -582,6 +734,9 @@ async function main() {
 	if (runWikiVocab) {
 		appendUnique(await importFromAlemannicWikiVocab(mergedKeys));
 	}
+	if (runPlaceNames) {
+		appendUnique(await importFromBaselPlaceNames(mergedKeys));
+	}
 	if (runWiktionary) {
 		appendUnique(await importFromWiktionary(mergedKeys));
 	}
@@ -589,10 +744,10 @@ async function main() {
 		appendUnique(await importFromSds(mergedKeys, sdsLimit));
 	}
 	if (runIdiotikon && collected.length > 0) {
-		await enrichWithIdiotikon(collected, 50);
+		await enrichWithIdiotikon(collected, idiotikonLimit);
 	}
 
-	if (runSds || runWikiVocab || runWiktionary) {
+	if (runSds || runWikiVocab || runPlaceNames || runWiktionary) {
 		await fs.writeFile(OPEN_SOURCES_OUT, JSON.stringify(collected, null, 2) + '\n', 'utf8');
 		console.log(
 			`\nFertig! ${collected.length} frei lizenzierte Einträge (CC BY-SA 4.0) geschrieben nach ${path.relative(ROOT, OPEN_SOURCES_OUT)}.`

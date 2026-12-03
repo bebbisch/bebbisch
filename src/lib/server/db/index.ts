@@ -6,6 +6,9 @@ import type { EntryRow, SuggestionRow } from './schema';
 import starterPhrases from '../../../../data/examples/starter-phrases.json';
 import corePhrases from '../../../../data/core-phrases.json';
 import coreGlossary from '../../../../data/core-glossary.json';
+import expandedVerbs from '../../../../data/expanded-verbs.json';
+import expandedVocabulary from '../../../../data/expanded-vocabulary.json';
+import expandedPhrases from '../../../../data/expanded-phrases.json';
 import openSourcesData from '../../../../data/imported/open-sources.json';
 
 export type EntryType = 'phrase' | 'word' | 'idiom';
@@ -28,7 +31,14 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-const SEED_VERSION = 'v0.3.1-open-seed-2';
+const SEED_VERSION = 'v0.4.2-expanded-base-1';
+const REFRESHED_CURATED_SLUGS = new Set([
+	'bs-core-0065',
+	'bs-word-0063',
+	'bs-word-0064',
+	'bs-word-0087',
+	'bs-word-0093'
+]);
 
 function normalizeSeedType(raw?: string): EntryType {
 	if (raw === 'word' || raw === 'idiom' || raw === 'phrase') return raw;
@@ -79,6 +89,27 @@ function buildAllSeedEntries(): Array<{
 			defaultSource: 'Bebbisch.ch Kuratiert',
 			defaultStatus: 'verified',
 			baseUpvotes: 4
+		},
+		{
+			items: expandedVerbs as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Erweiterung',
+			defaultSource: 'Bebbisch.ch Erweiterung',
+			defaultStatus: 'community',
+			baseUpvotes: 2
+		},
+		{
+			items: expandedVocabulary as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Erweiterung',
+			defaultSource: 'Bebbisch.ch Erweiterung',
+			defaultStatus: 'community',
+			baseUpvotes: 2
+		},
+		{
+			items: expandedPhrases as RawSeedEntry[],
+			defaultAuthor: 'Bebbisch.ch Erweiterung',
+			defaultSource: 'Bebbisch.ch Erweiterung',
+			defaultStatus: 'community',
+			baseUpvotes: 2
 		},
 		{
 			items: openSourcesData as RawSeedEntry[],
@@ -337,6 +368,25 @@ async function ensureSchemaAndSeed(
 				insertedCount += inserted.length;
 			}
 
+			for (const s of ALL_SEEDS) {
+				if (!REFRESHED_CURATED_SLUGS.has(s.slug)) continue;
+				await txDb
+					.update(schema.entries)
+					.set({
+						bsModern: s.bsModern,
+						bsTraditional: s.bsTraditional,
+						variantsModern: s.variantsModern,
+						variantsTraditional: s.variantsTraditional,
+						notes: s.notes
+					})
+					.where(
+						and(
+							eq(schema.entries.slug, s.slug),
+							eq(schema.entries.sourceName, 'Bebbisch.ch Kuratiert')
+						)
+					);
+			}
+
 			await client.query(
 				`INSERT INTO app_meta (key, value) VALUES ('seed_version', $1)
 				 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
@@ -413,11 +463,12 @@ export async function listEntries(
 	query?: string,
 	limit = 50,
 	entryType?: 'all' | 'phrase' | 'word' | 'idiom' | 'lexicon',
-	offset = 0
+	offset = 0,
+	statusFilter: 'all-public' | 'verified' = 'all-public'
 ): Promise<EntryRow[]> {
 	const db = await getDb();
 	const trimmed = query?.trim();
-	const publicStatuses = ['community', 'verified'];
+	const publicStatuses = statusFilter === 'verified' ? ['verified'] : ['community', 'verified'];
 	const safeOffset = Math.max(0, offset);
 
 	const allowedTypes =
@@ -492,6 +543,120 @@ function normalizeForLookup(text: string): string {
 		.trim();
 }
 
+const IRREGULAR_DE_LEMMA_MAP: Record<string, string[]> = {
+	gegeben: ['geben'],
+	gibt: ['geben'],
+	gibst: ['geben'],
+	gib: ['geben'],
+	gegangen: ['gehen'],
+	ging: ['gehen'],
+	kann: ['können'],
+	kannst: ['können'],
+	konnte: ['können'],
+	könnte: ['können'],
+	könnten: ['können'],
+	könntet: ['können'],
+	muss: ['müssen'],
+	musst: ['müssen'],
+	musste: ['müssen'],
+	müsste: ['müssen'],
+	darf: ['dürfen'],
+	darfst: ['dürfen'],
+	durfte: ['dürfen'],
+	dürfte: ['dürfen'],
+	dürften: ['dürfen'],
+	soll: ['sollen'],
+	sollst: ['sollen'],
+	sollte: ['sollen'],
+	solltest: ['sollen'],
+	will: ['wollen'],
+	willst: ['wollen'],
+	wollte: ['wollen'],
+	möchte: ['mögen'],
+	möchtest: ['mögen'],
+	kommst: ['kommen'],
+	kommt: ['kommen'],
+	gekommen: ['kommen'],
+	kam: ['kommen'],
+	bin: ['sein'],
+	bist: ['sein'],
+	ist: ['sein'],
+	sind: ['sein'],
+	seid: ['sein'],
+	war: ['sein'],
+	waren: ['sein'],
+	wäre: ['sein'],
+	gewesen: ['sein'],
+	habe: ['haben'],
+	hast: ['haben'],
+	hat: ['haben'],
+	habt: ['haben'],
+	hatte: ['haben'],
+	hätte: ['haben'],
+	hätten: ['haben'],
+	gehabt: ['haben'],
+	wird: ['werden'],
+	wirst: ['werden'],
+	wurde: ['werden'],
+	würde: ['werden'],
+	geworden: ['werden'],
+	gesagt: ['sagen'],
+	weiss: ['wissen'],
+	weisst: ['wissen'],
+	gewusst: ['wissen'],
+	nimmt: ['nehmen'],
+	nimmst: ['nehmen'],
+	nimm: ['nehmen'],
+	genommen: ['nehmen'],
+	sieht: ['sehen'],
+	siehst: ['sehen'],
+	gesehen: ['sehen'],
+	isst: ['essen'],
+	gegessen: ['essen'],
+	trinkt: ['trinken'],
+	getrunken: ['trinken'],
+	schläft: ['schlafen'],
+	geschlafen: ['schlafen'],
+	fährt: ['fahren'],
+	fährst: ['fahren'],
+	gefahren: ['fahren'],
+	läuft: ['laufen'],
+	gelaufen: ['laufen'],
+	hilft: ['helfen'],
+	geholfen: ['helfen'],
+	trägt: ['tragen'],
+	getragen: ['tragen'],
+	liest: ['lesen'],
+	gelesen: ['lesen'],
+	spricht: ['sprechen'],
+	gesprochen: ['sprechen'],
+	trifft: ['treffen'],
+	getroffen: ['treffen'],
+	fällt: ['fallen'],
+	gefallen: ['fallen'],
+	hält: ['halten'],
+	lässt: ['lassen'],
+	gelassen: ['lassen'],
+	gebracht: ['bringen'],
+	gedacht: ['denken'],
+	gefunden: ['finden'],
+	geblieben: ['bleiben'],
+	geschrieben: ['schreiben'],
+	gesessen: ['sitzen'],
+	gelegen: ['liegen'],
+	verloren: ['verlieren'],
+	gewonnen: ['gewinnen'],
+	verstanden: ['verstehen'],
+	gekauft: ['kaufen'],
+	äpfel: ['apfel'],
+	häuser: ['haus'],
+	keine: ['kein'],
+	keinen: ['kein'],
+	keinem: ['kein'],
+	keiner: ['kein'],
+	keines: ['kein']
+};
+
 function extractSearchTokens(text: string): string[] {
 	const norm = normalizeForLookup(text);
 	const raw = norm.split(' ').filter((t) => t.length >= 2);
@@ -502,8 +667,17 @@ function extractSearchTokens(text: string): string[] {
 			seen.add(token);
 			unique.push(token);
 		}
+		const expanded = IRREGULAR_DE_LEMMA_MAP[token];
+		if (expanded) {
+			for (const lemma of expanded) {
+				if (!seen.has(lemma)) {
+					seen.add(lemma);
+					unique.push(lemma);
+				}
+			}
+		}
 	}
-	return unique.slice(0, 40);
+	return unique.slice(0, 48);
 }
 
 /**
@@ -543,10 +717,10 @@ export async function findRelevantEntries(text: string): Promise<{
 			);
 		}
 
-		// Token-level ILIKE lookup (capped at 20 tokens so longer messages still match contractions like hanis/ases/sott/längt)
+		// Token-level ILIKE lookup (capped at 24 tokens so longer messages still match contractions & expanded lemmas)
 		const rankedTokens = [...tokens]
 			.filter((t) => t.length >= 3)
-			.slice(0, 20);
+			.slice(0, 24);
 
 		for (const tok of rankedTokens) {
 			const p = `%${tok}%`;
@@ -582,6 +756,7 @@ export async function findRelevantEntries(text: string): Promise<{
 	}
 
 	let exact: EntryRow | null = null;
+	let exactQuality = -1;
 	const tokenSet = new Set(tokens);
 	const contentTokenSet = new Set(contentTokens);
 
@@ -597,11 +772,14 @@ export async function findRelevantEntries(text: string): Promise<{
 			...entry.variantsTraditional
 		];
 
-		if (!exact && candidates.some((c) => normalizeForLookup(c) === norm)) {
-			exact = entry;
-		}
-
 		const qualityBoost = (entry.status === 'verified' ? 2 : 0) + Math.min(entry.upvotes, 10) * 0.1;
+
+		if (candidates.some((c) => normalizeForLookup(c) === norm)) {
+			if (qualityBoost > exactQuality) {
+				exact = entry;
+				exactQuality = qualityBoost;
+			}
+		}
 
 		if (entry.entryType === 'word' || entry.entryType === 'idiom') {
 			let score = 0;
@@ -620,7 +798,7 @@ export async function findRelevantEntries(text: string): Promise<{
 							tok === `${cn}n` || tok === `${cn}e` || tok === `${cn}en` || tok === `${cn}s` || tok === `${cn}er`;
 						const isVerbInflection =
 							verbStem !== null &&
-							verbStem.length >= 4 &&
+							verbStem.length >= 3 &&
 							(tok === verbStem ||
 								tok === `${verbStem}e` ||
 								tok === `${verbStem}t` ||

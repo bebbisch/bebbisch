@@ -1,9 +1,26 @@
 import type { RequestHandler } from './$types';
 import { listEntries } from '$lib/server/db';
+import { toGoldenEvalRecord } from '$lib/server/evalSync';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const format = url.searchParams.get('format') ?? 'jsonl';
-	const entries = await listEntries(undefined, 10000);
+	const statusParam = url.searchParams.get('status') === 'verified' ? 'verified' : 'all-public';
+	const onlyParam = url.searchParams.get('only') ?? '';
+
+	let entries = await listEntries(undefined, 10000, 'all', 0, statusParam);
+	if (onlyParam === 'ki-korrektur') {
+		entries = entries.filter((e) => e.grammarTags.includes('ki-korrektur'));
+	}
+
+	if (format === 'eval-jsonl') {
+		const evalLines = entries.map((e) => JSON.stringify(toGoldenEvalRecord(e))).join('\n');
+		return new Response(evalLines ? `${evalLines}\n` : '', {
+			headers: {
+				'Content-Type': 'application/x-ndjson; charset=utf-8',
+				'Content-Disposition': 'attachment; filename="bebbisch-de-bs-eval.jsonl"'
+			}
+		});
+	}
 
 	const payload = entries.map((e) => ({
 		id: e.slug,

@@ -83,8 +83,12 @@ const OFFLINE_DE_TO_BS_MODERN: Array<[string, string]> = [
 	['kein', 'kei'],
 	['etwas', 'öppis'],
 	['ist', 'isch'],
+	['sind', 'sinn'],
 	['geht', 'goht'],
-	['haben', 'hän']
+	['haben', 'hän'],
+	['gegeben', 'gäh'],
+	['Riehen', 'Rieche'],
+	['Stück', 'Stuck']
 ];
 
 const OFFLINE_DE_TO_BS_TRAD: Array<[string, string]> = [
@@ -111,8 +115,12 @@ const OFFLINE_DE_TO_BS_TRAD: Array<[string, string]> = [
 	['kein', 'kai'],
 	['etwas', 'eppis'],
 	['ist', 'isch'],
+	['sind', 'sinn'],
 	['geht', 'goot'],
-	['haben', 'hän']
+	['haben', 'hän'],
+	['gegeben', 'gää'],
+	['Riehen', 'Rieche'],
+	['Stück', 'Stigg']
 ];
 
 /**

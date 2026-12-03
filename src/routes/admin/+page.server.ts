@@ -11,6 +11,7 @@ import {
 	listPendingSuggestions,
 	updateEntryModeration
 } from '$lib/server/db';
+import { appendEntryToGoldenEval } from '$lib/server/evalSync';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = locals.user;
@@ -60,6 +61,7 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const targetStatus = form.get('targetStatus') === 'verified' ? 'verified' : 'community';
+		const includeInEval = form.get('includeInEval') !== 'false';
 
 		if (!Number.isInteger(id) || !de || !bsModern || !bsTraditional) {
 			return fail(400, {
@@ -67,7 +69,24 @@ export const actions: Actions = {
 			});
 		}
 
-		await approveSuggestionToEntry(id, { de, bsModern, bsTraditional, notes, targetStatus });
+		const created = await approveSuggestionToEntry(id, {
+			de,
+			bsModern,
+			bsTraditional,
+			notes,
+			targetStatus
+		});
+
+		if (created && targetStatus === 'verified' && includeInEval) {
+			const evalRes = await appendEntryToGoldenEval(created);
+			if (evalRes.synced) {
+				return {
+					success: true,
+					message: 'Vorschlag verifiziert & in die Testsatz-Sammlung übernommen.'
+				};
+			}
+		}
+
 		return { success: true, message: 'Vorschlag ins Glossar übernommen.' };
 	},
 
@@ -90,12 +109,13 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const status = form.get('status') === 'verified' ? 'verified' : 'community';
+		const includeInEval = form.get('includeInEval') !== 'false';
 
 		if (!Number.isInteger(id) || !de || !bsModern || !bsTraditional) {
 			return fail(400, { error: 'Bitte alle Pflichtfelder ausfüllen.' });
 		}
 
-		await updateEntryModeration(id, {
+		const updated = await updateEntryModeration(id, {
 			de,
 			bsModern,
 			bsTraditional,
@@ -103,6 +123,17 @@ export const actions: Actions = {
 			status,
 			clearFlags: true
 		});
+
+		if (updated && status === 'verified' && includeInEval) {
+			const evalRes = await appendEntryToGoldenEval(updated);
+			if (evalRes.synced) {
+				return {
+					success: true,
+					message: 'Eintrag verifiziert & in die Testsatz-Sammlung übernommen.'
+				};
+			}
+		}
+
 		return { success: true, message: 'Eintrag freigegeben.' };
 	},
 

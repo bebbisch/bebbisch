@@ -4,11 +4,15 @@ In diesem Verzeichnis sammeln wir offene, strukturierte Sprachdaten für **moder
 
 ## Struktur
 
-- [`examples/starter-phrases.json`](examples/starter-phrases.json) – 5 ursprüngliche Beispielsätze
-- [`core-phrases.json`](core-phrases.json) – 100 handkuratierte Alltagssätze & Redewendungen (Modern & Traditionell)
-- [`core-glossary.json`](core-glossary.json) – 130 handkuratierte Basler Kernvokabeln für Glossar-Lookups & LLM-RAG
-- [`imported/open-sources.json`](imported/open-sources.json) – Automatisiert importierte, CC BY-SA 4.0-lizenzierte Einträge (SDS Basel `BA 1`, Deutsches Wiktionary, Idiotikon-Belege), erzeugt über `npm run data:import`
-- [`imported/wikipedia-baseldytsch-samples.jsonl`](imported/wikipedia-baseldytsch-samples.jsonl) – Baseldeutsche Beispielsätze aus `Kategorie:Artikel uf Baseldytsch` (`npm run data:import:corpus`)
+- [`examples/starter-phrases.json`](examples/starter-phrases.json) – 5 ursprüngliche Beispielsätze (`verified`)
+- [`core-phrases.json`](core-phrases.json) – 100 handkuratierte Alltagssätze & Redewendungen (Modern & Traditionell, `verified`)
+- [`core-glossary.json`](core-glossary.json) – 172 handkuratierte Basler Kernvokabeln für Glossar-Lookups & LLM-RAG (`verified`)
+- [`expanded-verbs.json`](expanded-verbs.json) – 112 Basler Verben, Partizipien, Modalverben & Konjunktiv-Formen (`community` zur Prüfung)
+- [`expanded-vocabulary.json`](expanded-vocabulary.json) – 140 Alltagsbegriffe, Basler Quartiere, Zeiten, Zahlen & Funktionswörter (`community` zur Prüfung)
+- [`expanded-phrases.json`](expanded-phrases.json) – 80 thematische Alltagssätze für ÖV, Einkaufen, Arbeit, Familie & Grammatik (`community` zur Prüfung)
+- [`eval/de-bs-golden.jsonl`](eval/de-bs-golden.jsonl) – 60 geprüfte DE→BS-Testsätze für Regressionstests (`npm run eval`)
+- [`imported/open-sources.json`](imported/open-sources.json) – Automatisiert importierte, CC BY-SA 4.0-lizenzierte Einträge (SDS Basel `BA 1`, Basler/Baselbieter Ortsnamen, Deutsches Wiktionary, Idiotikon-Belege), erzeugt über `npm run data:import`
+- [`imported/wikipedia-baseldytsch-samples.jsonl`](imported/wikipedia-baseldytsch-samples.jsonl) – 635 Baseldeutsche Beispielsätze aus `Kategorie:Artikel uf Baseldytsch` (`npm run data:import:corpus`)
 - [`SOURCES.md`](SOURCES.md) – Vollständige Quellen- & Lizenzübersicht inkl. Pflichtangaben
 
 ## Beispiel-Format

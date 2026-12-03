@@ -16,6 +16,10 @@
 		sourceText?: string;
 		currentTranslation?: string;
 		entry?: GlossaryLikeEntry | null;
+		prefillDe?: string;
+		prefillModern?: string;
+		prefillTraditional?: string;
+		fromAiCorrection?: boolean;
 	}
 
 	let {
@@ -79,9 +83,9 @@
 		noteText = '';
 
 		if (context.mode === 'entry') {
-			newDe = context.sourceText?.trim() ?? '';
-			newModern = '';
-			newTraditional = '';
+			newDe = (context.prefillDe ?? context.sourceText ?? '').trim();
+			newModern = (context.prefillModern ?? '').trim();
+			newTraditional = (context.prefillTraditional ?? '').trim();
 			variantsModern = [];
 			variantsTraditional = [];
 			variantDraftModern = '';
@@ -179,6 +183,7 @@
 						bsTraditional: trad,
 						variantsModern,
 						variantsTraditional,
+						grammarTags: context.fromAiCorrection ? ['ki-korrektur'] : [],
 						notes: noteText.trim(),
 						authorName: authorName.trim() || 'Community',
 						licenseAccepted
@@ -191,9 +196,13 @@
 				}
 				onEntryCreated?.(payload.entry, Boolean(payload.pending));
 				onSaved?.(
-					payload.pending
-						? 'Merci! Gespeichert – erscheint nach kurzer Prüfung.'
-						: 'Merci! Dein Eintrag ist jetzt im Wörterbuch.'
+					context.fromAiCorrection
+						? payload.pending
+							? 'Merci! Korrektur als Wörterbuch-Eintrag gespeichert – nach Prüfung auch Teil der Testsatz-Sammlung.'
+							: 'Merci! Korrektur ist jetzt im Wörterbuch.'
+						: payload.pending
+							? 'Merci! Gespeichert – erscheint nach kurzer Prüfung.'
+							: 'Merci! Dein Eintrag ist jetzt im Wörterbuch.'
 				);
 				close();
 			} catch {
@@ -287,6 +296,8 @@
 							Variante ergänzen
 						{:else if mode === 'correction'}
 							Korrektur vorschlagen
+						{:else if context.fromAiCorrection}
+							KI-Übersetzung korrigieren
 						{:else}
 							Neuer Eintrag
 						{/if}
@@ -446,6 +457,12 @@
 						</div>
 					{:else}
 						<!-- NEW ENTRY MODE -->
+						{#if context.fromAiCorrection}
+							<div class="rounded-xl border border-amber-200/80 bg-amber-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">
+								Legt direkt einen <strong>Wörterbuch-Eintrag</strong> an. Nach kurzer Prüfung wird er für zukünftige Übersetzungen und die Testsatz-Sammlung verwendet.
+							</div>
+						{/if}
+
 						<div class="grid grid-cols-3 rounded-xl bg-surface-subtle p-1 text-xs font-semibold">
 							{#each [
 								{ id: 'word', label: 'Wort' },

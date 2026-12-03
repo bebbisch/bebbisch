@@ -12,7 +12,9 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "data:import": "node scripts/import-open-sources.mjs --all --idiotikon",
-    "data:import:corpus": "node scripts/import-open-sources.mjs --wiki-corpus --corpus-limit=100"
+    "data:import:corpus": "node scripts/import-open-sources.mjs --wiki-corpus --corpus-limit=250",
+    "eval": "node scripts/eval-de-bs.mjs",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

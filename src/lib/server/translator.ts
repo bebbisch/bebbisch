@@ -1,8 +1,15 @@
 import type { EntryRow } from './db/schema';
 import { findRelevantEntries } from './db';
+import {
+	checkDialectOutput,
+	formatDialectRetryInstruction,
+	type DialectStyle
+} from '$lib/shared/dialectCheck';
 
 export type TranslationDirection = 'de-to-bs' | 'bs-to-de';
-export type DialectStyle = 'modern' | 'traditional';
+export type { DialectStyle };
+
+export type TranslationQualityStatus = 'verified' | 'unverified' | 'uncertain';
 
 export interface TranslationResult {
 	translation: string;
@@ -13,6 +20,9 @@ export interface TranslationResult {
 	};
 	grammarNotes: string;
 	source: 'community-exact' | 'server-llm' | 'glossary-fallback';
+	qualityStatus?: TranslationQualityStatus;
+	qualityWarnings?: string[];
+	retried?: boolean;
 	modelName?: string;
 	matchedEntryId?: number;
 	matchedGlossary: EntryRow[];
@@ -39,7 +49,7 @@ function preserveCase(source: string, target: string): string {
 	return target[0].toLowerCase() + target.slice(1);
 }
 
-function buildSystemPrompt(
+export function buildSystemPrompt(
 	direction: TranslationDirection,
 	style: DialectStyle,
 	glossaryWords: EntryRow[],
@@ -66,16 +76,23 @@ function buildSystemPrompt(
 	const styleRules =
 		style === 'traditional'
 			? `Zielvariante: TRADITIONELLES BASELDYTSCH (klassisches Stadtbaseldytsch):
-- Konsequente Entrundung: ü → y/i (Baseldytsch, hyt, fyr, Hyyser, Lyt, Schlissel), ö → e (scheen, greesser, Epfel, eppis, selle), üe → ie (grien, friener, mied, Gmies, Brieder), eu/äu → ai (fraie, draime, kai).
-- Niederalemannischer k-Anlaut statt ch-: Kind, Kunnsch, Kuchi, Kääs, Kopf, Kueche, kalt, kaufe, kenne, Käller.
+- Konsequente Entrundung: ü → y/i (Baseldytsch, hyt, fyr, Hyyser, Lyt, Schlissel, Stigg statt Stugg), ö → e (scheen, greesser, Epfel, eppis, selle, myr geen), üe → ie (grien, friener, mied, Gmies, Brieder), eu/äu → ai (fraie, draime, kai).
+- Niederalemannischer k-Anlaut statt ch-: Kind, koo, kunnsch, kunnt, kaa/ka, kenne, Kuchi, Kääs, Kopf, Kueche, kalt, kaufe, Käller (NIEMALS «cha», «cho», «chunsch», «Chind», «Chueche»!).
 - Basler Konsonantenschwächung (Lenisierung): Daag, Disch, Däller, Dyyr, Dram, Brugg, dringge, Danggscheen, glai, Blaggedde, bass uff.
 - Vokaldehnung in offener Tonsilbe & Rundung /aː/ → /oː/: Baasel, Oobe, goot, stoot, reed, vyyl, Joor, Hoor, Strooss, schloofe, frooge.
-- Basler Morphologie: Negation «nit» (nie «nöd»), «kai/ghai», «nyt», Verbformen «ych/i ha, du hesch, är het, myr/ihr/si hän» (nie «händ»!), «sinn» (sind), «syy/gsyy», «saage/gsait», «goot» (nie «gaht»!).
-- Kein Zürcher oder Berner Einheits-Schwiizerdütsch (kein «nöd», kein «gaht», kein «händ», keine Berner l-Vokalisierung wie «Schueu»).`
+- Basler Morphologie: Negation «nit» (nie «nid» oder «nöd»!), «kai/ghai» (nie «kei»!), «nyt», Pronomen durchgehend «ych» (nie im Satz zu «ich» wechseln!), Verbformen «ych ha, du hesch, är het, myr/ihr/si hän» (nie «händ»!), «myr/ihr/si sinn», «myr geen» (nie «myr go»!), «syy/gsyy», «gää» (geben/gegeben, nie «gäge»!), «saage/gsait», «goot» (nie «gaht»!).
+- Kein Zürcher oder Berner Einheits-Schwiizerdütsch (kein «nöd», kein «gaht», kein «stah», kein «händ», kein «häsch», kein «säge», keine Berner l-Vokalisierung wie «Schueu»).`
 			: `Zielvariante: MODERNES BASELDÜTSCH (heutige Alltagssprache in und um Basel):
 - Natürliche, lockere Basler Umgangssprache von heute (Baseldütsch, hüt, für, Merci, goht, nid/nit, kei, nüt, Chind/Kind, Chunsch/Kunsch, Dram/Tram, Velo, poschte, luege, schaffe, briegge, Zmittag/Znacht).
-- Klar baslerische Morphologie & Lautung: «nid/nit» (nie Zürcher «nöd»), «goht/stoh» (nie «gaht/stah»), «du hesch» (nie «häsch»), «mir/ihr/si hän» (nie «händ»), «sage/gsait» (statt Zürcher «säge»), «sii/gsii», «öppis/öpper».
+- Klar baslerische Morphologie & Lautung: «nid/nit» (nie Zürcher «nöd»!), «goht/stoh» (nie «gaht/stah»!), «mir gön» (wir gehen), «du hesch» (nie «häsch»!), «mir/ihr/si hän» (nie «händ»!), «mir/ihr/si sinn» (baslerisch statt «sind»), «gäh» (geben/gegeben, nie «gäge»!), «sage/gsait» (nie Zürcher «säge»!), «sii/gsii», «öppis/öpper».
 - Keine künstliche Archaik, aber eindeutig Basler Färbung (kein Züritüütsch, kein Berner l-Vokalismus wie «Schueu/Choufe»).`;
+
+	const deToBsFidelityRules = `Wichtige Regeln für DE → BS (unbedingt einhalten!):
+- Person, Numerus, Tempus, Modus und Aktiv/Passiv EXAKT beibehalten.
+- Modalverben (können, müssen, dürfen, sollen, wollen), Hilfsverben im Perfekt (sein vs. haben — z. B. «wir sind gegangen» → «mir/myr sinn gange», NIEMALS «hän gange»!) und Verneinungen (nicht, kein, nichts) MÜSSEN vollständig erhalten bleiben.
+- Lass nichts weg und dichte nichts hinzu.
+- Einheitlichen Stil im ganzen Satz durchhalten (im Traditionellen z. B. durchgehend «ych», «nit», «kai» — niemals im selben Satz zwischen «ych» und «ich» oder «nit» und «nid» wechseln).
+- Einzelwörter und regionale Eigennamen ins Baseldeutsche übertragen, sofern eine gebräuchliche Basler Form existiert (z. B. «Riehen» → «Rieche», «Marienkäfer» → «Himmelstierli / Jeesusdierli», «Johannisbeere» → «Santihanstrübeli / Santihanstryybel»).`;
 
 	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baseldütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).
 
@@ -97,7 +114,7 @@ Wichtige Regeln für BS → DE (unbedingt einhalten!):
 
 	const task =
 		direction === 'de-to-bs'
-			? `Übersetze den gegebenen hochdeutschen Text ins Baseldeutsche.\n${styleRules}`
+			? `Übersetze den gegebenen hochdeutschen Text ins Baseldeutsche.\n${styleRules}\n\n${deToBsFidelityRules}`
 			: bsToDeRules;
 
 	return `Du bist die Übersetzungs-Engine von Bebbisch.ch, einer offenen Community-Plattform für Basler Mundart.
@@ -368,10 +385,16 @@ function ruleBasedFallback(
 						['weinen', 'briegge'],
 						['gehen', 'goo'],
 						['geht', 'goot'],
+						['gegangen', 'gange'],
 						['stehen', 'stoo'],
 						['steht', 'stoot'],
 						['kommen', 'koo'],
 						['kommt', 'kunnt'],
+						['kommst', 'kunnsch'],
+						['gegeben', 'gää'],
+						['kann', 'kaa'],
+						['Stück', 'Stigg'],
+						['Riehen', 'Rieche'],
 						['haben', 'hän'],
 						['ist', 'isch'],
 						['sind', 'sinn'],
@@ -398,7 +421,7 @@ function ruleBasedFallback(
 						['Strassenbahn', 'Dram'],
 						['Straßenbahn', 'Dram'],
 						['wir haben', 'mir hän'],
-						['wir sind', 'mir sind'],
+						['wir sind', 'mir sinn'],
 						['wir gehen', 'mir gön'],
 						['wir müssen', 'mir müen'],
 						['wir können', 'mir chönne'],
@@ -433,6 +456,8 @@ function ruleBasedFallback(
 						['Zeit', 'Zyt'],
 						['Woche', 'Wuche'],
 						['Rhein', 'Rhy'],
+						['Riehen', 'Rieche'],
+						['Stück', 'Stuck'],
 						['Kind', 'Chind'],
 						['Kinder', 'Chinder'],
 						['Küche', 'Chuchi'],
@@ -457,11 +482,16 @@ function ruleBasedFallback(
 						['weinen', 'briegge'],
 						['gehen', 'goh'],
 						['geht', 'goht'],
+						['gegangen', 'gange'],
 						['stehen', 'stoh'],
 						['steht', 'stoht'],
 						['kommen', 'cho'],
 						['kommt', 'chunnt'],
+						['kommst', 'chunsch'],
+						['gegeben', 'gäh'],
+						['kann', 'cha'],
 						['haben', 'hän'],
+						['sind', 'sinn'],
 						['ist', 'isch'],
 						['hat', 'het'],
 						['hast', 'hesch'],
@@ -511,6 +541,54 @@ function ruleBasedFallback(
 	};
 }
 
+interface ParsedLlmOutput {
+	translation: string;
+	otherStyleTranslation?: string;
+	variants?: {
+		modern: string[];
+		traditional: string[];
+	};
+	grammarNotes: string;
+}
+
+function parseLlmPayload(rawContent: string, style: DialectStyle): ParsedLlmOutput {
+	// Extract JSON even if wrapped in ```json ... ``` fences or extra text
+	const cleaned = rawContent
+		.replace(/^```(?:json)?\s*/i, '')
+		.replace(/\s*```$/i, '')
+		.trim();
+	const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+
+	try {
+		const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+		const parsedVariants = Array.isArray(parsed.variants)
+			? parsed.variants
+					.filter((v: unknown): v is string => typeof v === 'string' && v.trim().length > 0)
+					.map((v: string) => v.trim())
+					.slice(0, 4)
+			: [];
+		return {
+			translation: String(parsed.translation ?? rawContent).trim(),
+			otherStyleTranslation: parsed.otherStyleTranslation
+				? String(parsed.otherStyleTranslation).trim()
+				: undefined,
+			variants:
+				parsedVariants.length > 0
+					? {
+							modern: style === 'modern' ? parsedVariants : [],
+							traditional: style === 'traditional' ? parsedVariants : []
+						}
+					: undefined,
+			grammarNotes: String(parsed.grammarNotes ?? '').trim()
+		};
+	} catch {
+		return {
+			translation: rawContent,
+			grammarNotes: ''
+		};
+	}
+}
+
 export async function translateOnServer(
 	text: string,
 	direction: TranslationDirection,
@@ -548,6 +626,7 @@ export async function translateOnServer(
 			},
 			grammarNotes: (exact.notes || '') + attributionSuffix,
 			source: 'community-exact',
+			qualityStatus: 'verified',
 			matchedEntryId: exact.id,
 			matchedGlossary: glossaryWords.filter((e) => e.id !== exact.id),
 			relatedEntries: relatedPhrases.filter((e) => e.id !== exact.id)
@@ -568,14 +647,13 @@ export async function translateOnServer(
 
 		const systemPrompt = buildSystemPrompt(direction, style, glossaryWords, relatedPhrases);
 
-		const callApi = async (useJsonFormat: boolean) => {
+		type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+
+		const callApi = async (messages: ChatMessage[], useJsonFormat: boolean) => {
 			const payload: Record<string, unknown> = {
 				model,
 				temperature: 0.1,
-				messages: [
-					{ role: 'system', content: systemPrompt },
-					{ role: 'user', content: text }
-				]
+				messages
 			};
 			if (useJsonFormat) {
 				payload.response_format = { type: 'json_object' };
@@ -592,7 +670,12 @@ export async function translateOnServer(
 		};
 
 		try {
-			let response = await callApi(true);
+			const initialMessages: ChatMessage[] = [
+				{ role: 'system', content: systemPrompt },
+				{ role: 'user', content: text }
+			];
+			let supportsJsonFormat = true;
+			let response = await callApi(initialMessages, true);
 
 			// Many OpenAI-compatible / vLLM / Apertus endpoints reject response_format: json_object
 			if (!response.ok && (response.status === 400 || response.status === 422)) {
@@ -601,56 +684,71 @@ export async function translateOnServer(
 					`LLM returned ${response.status} with response_format, retrying without it:`,
 					errPreview.slice(0, 300)
 				);
-				response = await callApi(false);
+				supportsJsonFormat = false;
+				response = await callApi(initialMessages, false);
 			}
 
 			if (response.ok) {
 				const data = await response.json();
 				const rawContent: string = String(data?.choices?.[0]?.message?.content ?? '').trim();
+				let finalParsed = parseLlmPayload(rawContent, style);
+				let retried = false;
+				let qualityWarnings: string[] = [];
+				let qualityStatus: TranslationQualityStatus = 'unverified';
 
-				// Extract JSON even if wrapped in ```json ... ``` fences or extra text
-				const cleaned = rawContent
-					.replace(/^```(?:json)?\s*/i, '')
-					.replace(/\s*```$/i, '')
-					.trim();
-				const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+				// Post-translation rule check for DE -> BS with 1 corrective retry
+				if (direction === 'de-to-bs' && finalParsed.translation) {
+					const initialCheck = checkDialectOutput(finalParsed.translation, style, text);
+					if (!initialCheck.ok) {
+						retried = true;
+						const retryPrompt = formatDialectRetryInstruction(initialCheck.violations);
+						const retryMessages: ChatMessage[] = [
+							...initialMessages,
+							{ role: 'assistant', content: rawContent },
+							{ role: 'user', content: retryPrompt }
+						];
 
-				try {
-					const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-					const parsedVariants = Array.isArray(parsed.variants)
-						? parsed.variants
-								.filter((v: unknown): v is string => typeof v === 'string' && v.trim().length > 0)
-								.map((v: string) => v.trim())
-								.slice(0, 4)
-						: [];
-					return {
-						translation: String(parsed.translation ?? rawContent).trim(),
-						otherStyleTranslation: parsed.otherStyleTranslation
-							? String(parsed.otherStyleTranslation).trim()
-							: undefined,
-						variants:
-							parsedVariants.length > 0
-								? {
-										modern: style === 'modern' ? parsedVariants : [],
-										traditional: style === 'traditional' ? parsedVariants : []
+						try {
+							const retryResp = await callApi(retryMessages, supportsJsonFormat);
+							if (retryResp.ok) {
+								const retryData = await retryResp.json();
+								const retryRaw = String(retryData?.choices?.[0]?.message?.content ?? '').trim();
+								if (retryRaw) {
+									const retryParsed = parseLlmPayload(retryRaw, style);
+									const retryCheck = checkDialectOutput(retryParsed.translation, style, text);
+									if (retryCheck.violations.length <= initialCheck.violations.length) {
+										finalParsed = retryParsed;
+										qualityWarnings = retryCheck.violations.map((v) => v.hint);
+										qualityStatus = retryCheck.ok ? 'unverified' : 'uncertain';
+									} else {
+										qualityWarnings = initialCheck.violations.map((v) => v.hint);
+										qualityStatus = 'uncertain';
 									}
-								: undefined,
-						grammarNotes: String(parsed.grammarNotes ?? '').trim(),
-						source: 'server-llm',
-						modelName: model,
-						matchedGlossary: glossaryWords,
-						relatedEntries: relatedPhrases
-					};
-				} catch {
-					return {
-						translation: rawContent,
-						grammarNotes: '',
-						source: 'server-llm',
-						modelName: model,
-						matchedGlossary: glossaryWords,
-						relatedEntries: relatedPhrases
-					};
+								} else {
+									qualityWarnings = initialCheck.violations.map((v) => v.hint);
+									qualityStatus = 'uncertain';
+								}
+							} else {
+								qualityWarnings = initialCheck.violations.map((v) => v.hint);
+								qualityStatus = 'uncertain';
+							}
+						} catch {
+							qualityWarnings = initialCheck.violations.map((v) => v.hint);
+							qualityStatus = 'uncertain';
+						}
+					}
 				}
+
+				return {
+					...finalParsed,
+					source: 'server-llm',
+					qualityStatus,
+					qualityWarnings: qualityWarnings.length > 0 ? qualityWarnings : undefined,
+					retried,
+					modelName: model,
+					matchedGlossary: glossaryWords,
+					relatedEntries: relatedPhrases
+				};
 			} else {
 				const errBody = await response.text().catch(() => '');
 				llmFailureReason = `HTTP ${response.status} (${errBody.slice(0, 180) || response.statusText})`;
@@ -667,10 +765,14 @@ export async function translateOnServer(
 	if (llmFailureReason) {
 		fallback.grammarNotes = 'Server-KI kurzzeitig nicht erreichbar – über Wörterbuch & Basisregeln übersetzt.';
 	}
+	const fallbackCheck =
+		direction === 'de-to-bs' ? checkDialectOutput(fallback.translation, style, text) : { ok: true, violations: [] };
 	return {
 		...fallback,
 		variants: { modern: [], traditional: [] },
 		source: 'glossary-fallback',
+		qualityStatus: fallbackCheck.ok ? 'unverified' : 'uncertain',
+		qualityWarnings: fallbackCheck.ok ? undefined : fallbackCheck.violations.map((v) => v.hint),
 		matchedGlossary: glossaryWords,
 		relatedEntries: relatedPhrases
 	};

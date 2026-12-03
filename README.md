@@ -62,13 +62,19 @@ bebbisch/
 │   ├── README.md              # Datenformat & Qualitätsrichtlinien
 │   ├── SOURCES.md             # Offene Quellen & CC BY-SA 4.0 Pflichtangaben
 │   ├── core-phrases.json      # 100 kuratierte Alltagssätze & Redewendungen (Modern & Traditionell)
-│   ├── core-glossary.json     # 130 kuratierte Basler Kernvokabeln für Glossar & RAG
+│   ├── core-glossary.json     # 172 kuratierte Basler Kernvokabeln für Glossar & RAG
+│   ├── expanded-verbs.json    # 112 Basler Verben, Partizipien, Modalverben & Konjunktiv (Community)
+│   ├── expanded-vocabulary.json # 140 Alltagsbegriffe, Quartiere, Zeiten & Zahlen (Community)
+│   ├── expanded-phrases.json  # 80 thematische Alltagssätze für RAG & Wörterbuch (Community)
+│   ├── eval/
+│   │   └── de-bs-golden.jsonl # 60 DE→BS-Testsätze für Regressionstests (npm run eval)
 │   ├── examples/
 │   │   └── starter-phrases.json # Starter-Beispiele
 │   └── imported/
-│       └── open-sources.json  # Automatischer Import (SDS Basel, Wiktionary, Idiotikon, CC BY-SA 4.0)
+│       └── open-sources.json  # Automatischer Import (SDS Basel, BS/BL-Ortsnamen, Wiktionary, Idiotikon)
 ├── scripts/
-│   └── import-open-sources.mjs # Reproduzierbarer Importer für freie CC BY-SA 4.0 Quellen
+│   ├── import-open-sources.mjs # Reproduzierbarer Importer für freie CC BY-SA 4.0 Quellen
+│   └── eval-de-bs.mjs         # Regressionstest-Runner (verbotene Formen, Exakt-Treffer, chrF)
 └── .github/
     ├── workflows/release.yml  # CI & automatische ghcr.io + Cloudron-Releases
     └── ISSUE_TEMPLATE/        # Vorlagen für Begriffe & Features
