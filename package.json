@@ -1,6 +1,6 @@
 {
   "name": "bebbisch",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "type": "module",
   "description": "Open-source community translator & dataset for Basel German (modern Baseldütsch & traditional Baseldytsch)",
