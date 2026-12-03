@@ -7,6 +7,8 @@ import {
 	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
+	isCollapsedTranslation,
+	splitClausesForRetry,
 	splitSentencesForModel
 } from '../src/lib/shared/localModelProtocol.ts';
 
@@ -73,4 +75,26 @@ test('localModelProtocol: cleanModelTranslation strips <think> blocks, fences, p
 		cleanModelTranslation('```text\nMir gön hüt go poschte.\n```\nExtra Hinweis'),
 		'Mir gön hüt go poschte.'
 	);
+});
+
+test('localModelProtocol: detects ByT5 single-word collapses and splits complex em-dash/& clauses for retry', () => {
+	const src =
+		'Open-Source-Community-Übersetzer für Baslerdütsch & traditionelles Baseldytsch — von allen, für alle.';
+	assert.equal(isCollapsedTranslation(src, 'Bützgi'), true);
+	assert.equal(isCollapsedTranslation(src, ''), true);
+	assert.equal(
+		isCollapsedTranslation(
+			'Mit Bewertungen, Grammatik und Vision für offene Mundart-Sprachmodelle (STT/TTS).',
+			'Mit Bewärtige, Grammatik und Vision für offeni Mundart-Sprachmodell (STT/TTS).'
+		),
+		false
+	);
+
+	const clauses = splitClausesForRetry(src);
+	assert.equal(clauses.length, 3);
+	assert.equal(clauses[0].text, 'Open-Source-Community-Übersetzer für Baslerdütsch');
+	assert.equal(clauses[0].joiner, ' & ');
+	assert.equal(clauses[1].text, 'traditionelles Baseldytsch');
+	assert.equal(clauses[1].joiner, ' — ');
+	assert.equal(clauses[2].text, 'von allen, für alle.');
 });

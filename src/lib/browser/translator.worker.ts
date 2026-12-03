@@ -6,6 +6,8 @@ import {
 	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
+	isCollapsedTranslation,
+	splitClausesForRetry,
 	splitSentencesForModel,
 	type LocalModelArch
 } from '$lib/shared/localModelProtocol';
@@ -16,7 +18,7 @@ env.useBrowserCache = true;
 
 // Default own fine-tuned ByT5-small ONNX INT8 model (Apache 2.0 weights + CC BY-SA 4.0 data).
 // Can be overridden via BROWSER_ONNX_MODEL / LOCAL_ONNX_MODEL.
-const DEFAULT_MODEL_ID = 'patattzel/bebbisch-mt-v1-onnx';
+const DEFAULT_MODEL_ID = 'patattzel/bebbisch-mt-v2-onnx';
 
 type AnyPipeline = (input: unknown, options?: Record<string, unknown>) => Promise<unknown>;
 type ByT5Runner = (input: string) => Promise<string>;
@@ -171,13 +173,29 @@ self.addEventListener('message', async (event: MessageEvent) => {
 			let translation = '';
 
 			if (runtime.kind === 'byt5') {
-				// Dedicated own ByT5 byte-level Seq2Seq model: sentence-by-sentence with zero prompt overhead
+				// Dedicated own ByT5 byte-level Seq2Seq model: sentence-by-sentence with collapse guard
 				const sentences = splitSentencesForModel(data.text);
 				const parts: string[] = [];
 				for (const sentence of sentences) {
 					const input = formatByT5Input(sentence, data.direction, data.style);
-					const raw = await runtime.run(input);
-					parts.push(cleanModelTranslation(raw));
+					let candidate = cleanModelTranslation(await runtime.run(input));
+					if (isCollapsedTranslation(sentence, candidate)) {
+						const clauses = splitClausesForRetry(sentence);
+						if (clauses.length > 1) {
+							let rebuilt = '';
+							for (const clause of clauses) {
+								const cInput = formatByT5Input(clause.text, data.direction, data.style);
+								const cOut = cleanModelTranslation(await runtime.run(cInput));
+								rebuilt +=
+									(isCollapsedTranslation(clause.text, cOut) ? clause.text : cOut) + clause.joiner;
+							}
+							candidate = rebuilt.trim();
+						}
+						if (isCollapsedTranslation(sentence, candidate)) {
+							candidate = sentence;
+						}
+					}
+					parts.push(candidate);
 				}
 				translation = parts.filter(Boolean).join(' ').trim();
 			} else if (activeArch === 'causal-sft') {

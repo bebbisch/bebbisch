@@ -8,6 +8,8 @@ import {
 	encodeByT5,
 	formatByT5Input,
 	inferLocalModelArch,
+	isCollapsedTranslation,
+	splitClausesForRetry,
 	splitSentencesForModel,
 	type LocalModelArch
 } from '$lib/shared/localModelProtocol';
@@ -170,8 +172,26 @@ export async function translateWithLocalOnnx(params: {
 	for (const sentence of sentences) {
 		if (runtime.kind === 'byt5') {
 			const input = formatByT5Input(sentence, params.direction, params.style);
-			const raw = await runtime.run(input);
-			translatedParts.push(cleanModelTranslation(raw));
+			let candidate = cleanModelTranslation(await runtime.run(input));
+
+			if (isCollapsedTranslation(sentence, candidate)) {
+				const clauses = splitClausesForRetry(sentence);
+				if (clauses.length > 1) {
+					let rebuilt = '';
+					for (const clause of clauses) {
+						const cInput = formatByT5Input(clause.text, params.direction, params.style);
+						const cOut = cleanModelTranslation(await runtime.run(cInput));
+						rebuilt += (isCollapsedTranslation(clause.text, cOut) ? clause.text : cOut) + clause.joiner;
+					}
+					candidate = rebuilt.trim();
+				}
+				if (isCollapsedTranslation(sentence, candidate)) {
+					// Preserve original clause rather than returning a hallucinated 1-word collapse
+					candidate = sentence;
+				}
+			}
+
+			translatedParts.push(candidate);
 		} else {
 			const messages = buildCausalSftMessages(sentence, params.direction, params.style);
 			const out = await runtime.pipe(messages, {

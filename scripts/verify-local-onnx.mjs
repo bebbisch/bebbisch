@@ -5,8 +5,8 @@
  * that runs on Cloudron.
  *
  * Usage:
- *   node scripts/verify-local-onnx.mjs --model ml/artifacts/bebbisch-mt-v1-onnx
- *   node scripts/verify-local-onnx.mjs --model patattzel/bebbisch-mt-v1-onnx
+ *   node scripts/verify-local-onnx.mjs --model ml/artifacts/bebbisch-mt-v2-onnx
+ *   node scripts/verify-local-onnx.mjs --model patattzel/bebbisch-mt-v2-onnx
  */
 
 import path from 'node:path';
@@ -26,7 +26,7 @@ function getArg(flag, fallback) {
 	return hit ? hit.slice(pref.length) : fallback;
 }
 
-const modelArg = getArg('--model', process.env.LOCAL_ONNX_MODEL || 'patattzel/bebbisch-mt-v1-onnx');
+const modelArg = getArg('--model', process.env.LOCAL_ONNX_MODEL || 'patattzel/bebbisch-mt-v2-onnx');
 const dtype = getArg('--dtype', 'q8');
 const isLocal =
 	modelArg.startsWith('/') ||
@@ -49,6 +49,8 @@ const model = await AutoModelForSeq2SeqLM.from_pretrained(modelRef, {
 console.log(`[Verify Node.js ONNX] Modell geladen in ${Math.round(performance.now() - tLoad)} ms.\n`);
 
 const samples = [
+	{ text: 'Hallo ich bin Patrick', direction: 'de-to-bs', style: 'modern' },
+	{ text: 'Hallo ich bin Patrick', direction: 'de-to-bs', style: 'traditional' },
 	{ text: 'Wir gehen am Samstag mit dem Tram nach Riehen.', direction: 'de-to-bs', style: 'modern' },
 	{
 		text: 'Wir gehen am Samstag mit dem Tram nach Riehen.',

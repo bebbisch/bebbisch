@@ -410,13 +410,18 @@ async function loadAllSourceTriples() {
 		for (const f of files.filter((x) => x.endsWith('.jsonl')).sort()) {
 			const rows = await readJsonlFile(path.join(SYNTHETIC_DIR, f));
 			for (const r of rows) {
-				if (!r?.de || !r?.bs_modern || !r?.bs_traditional) continue;
+				if (!r?.de || !r?.bs_traditional) continue;
+				const bsTrad = String(r.bs_traditional).trim();
+				const bsMod = r.bs_modern
+					? String(r.bs_modern).trim()
+					: convertBaselStyle(bsTrad, 'modern');
+				if (!bsMod) continue;
 				triples.push({
 					id: String(r.id || `syn-${triples.length + 1}`),
 					entryType: r.entry_type === 'word' || r.entry_type === 'idiom' ? r.entry_type : 'phrase',
 					de: String(r.de).trim().replace(/ß/g, 'ss'),
-					bsModern: String(r.bs_modern).trim(),
-					bsTraditional: String(r.bs_traditional).trim(),
+					bsModern: bsMod,
+					bsTraditional: bsTrad,
 					variantsModern: Array.isArray(r.variants?.bs_modern) ? r.variants.bs_modern : [],
 					variantsTraditional: Array.isArray(r.variants?.bs_traditional)
 						? r.variants.bs_traditional

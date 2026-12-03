@@ -183,7 +183,7 @@ def main() -> None:
     parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE, help="Existing ByT5 ONNX export directory")
     parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_CHECKPOINT, help="Fallback PyTorch checkpoint if --source-dir lacks FP32 ONNX")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT, help="Clean output directory ready for HF upload / Cloudron")
-    parser.add_argument("--repo-id", default="patattzel/bebbisch-mt-v1-onnx", help="Target HF repo ID for README model card")
+    parser.add_argument("--repo-id", default="patattzel/bebbisch-mt-v2-onnx", help="Target HF repo ID for README model card")
     parser.add_argument("--eval-json", type=Path, default=DEFAULT_EVAL, help="Optional eval JSON to embed in README")
     parser.add_argument("--skip-smoke-test", action="store_true")
     args = parser.parse_args()
