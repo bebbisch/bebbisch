@@ -221,3 +221,127 @@ export function splitClausesForRetry(sentence: string): Array<{ text: string; jo
 	}
 	return parts.length > 1 ? parts : [];
 }
+
+const NON_NAME_CAPITALIZED_WORDS = new Set([
+	'tag',
+	'morgen',
+	'abend',
+	'nacht',
+	'leute',
+	'zusammen',
+	'alle',
+	'freund',
+	'freundin',
+	'arzt',
+	'ärztin',
+	'lehrer',
+	'lehrerin',
+	'chef',
+	'chefin',
+	'kind',
+	'kinder',
+	'frau',
+	'mann',
+	'haus',
+	'buch',
+	'tram',
+	'zug',
+	'bus',
+	'kaffee',
+	'kuchen',
+	'käse',
+	'brot',
+	'wasser',
+	'wetter',
+	'essen',
+	'tisch',
+	'tür',
+	'park',
+	'platz',
+	'bahnhof',
+	'stadt',
+	'name',
+	'frage',
+	'problem',
+	'basel',
+	'zürich',
+	'bern',
+	'riehen',
+	'schweiz',
+	'deutschland'
+]);
+
+const NAME_INTRO_PATTERNS = [
+	/(?:^|[\s,;.!?])mein\s+name\s+ist\s+(?:(?:der|die|dr|d)\s+)?([\p{L}-]{3,})/giu,
+	/(?:^|[\s,;.!?])ich\s+(?:bin|heisse|heiße)\s+(?:(?:der|die|dr|d)\s+)?([\p{L}-]{3,})/giu,
+	/(?:^|[\s,;.!?])das\s+ist\s+(?:(?:der|die|dr|d)\s+)?([\p{L}-]{3,})/giu,
+	/(?:^|[\s,;.!?])(?:hallo|sali|hoi|grüezi)(?:,)?\s+([\p{L}-]{3,})/giu
+];
+
+function isCapitalizedWord(word: string): boolean {
+	if (!word) return false;
+	const first = word[0];
+	return first === first.toUpperCase() && first !== first.toLowerCase();
+}
+
+function lenitionSkeleton(word: string): string {
+	return word
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/ph/g, 'f')
+		.replace(/th/g, 't')
+		.replace(/ck/g, 'k')
+		.replace(/gg/g, 'k')
+		.replace(/g/g, 'k')
+		.replace(/b/g, 'p')
+		.replace(/d/g, 't')
+		.replace(/v/g, 'f')
+		.replace(/y/g, 'i')
+		.replace(/(.)\1+/g, '$1');
+}
+
+/**
+ * Restores person names that byte-level ByT5 accidentally lenited (e.g. "Patrick" -> "Batrigg",
+ * "Thomas" -> "Domas", "Peter" -> "Beter") while leaving ordinary Basel nouns (Tram -> Dram) intact.
+ */
+export function restoreLenitedProperNames(source: string, output: string): string {
+	if (!source.trim() || !output.trim()) return output;
+
+	const names: string[] = [];
+	const seen = new Set<string>();
+	for (const re of NAME_INTRO_PATTERNS) {
+		re.lastIndex = 0;
+		let match: RegExpExecArray | null;
+		while ((match = re.exec(source)) !== null) {
+			const candidate = match[1];
+			if (!candidate || !isCapitalizedWord(candidate)) continue;
+			const lower = candidate.toLowerCase();
+			if (NON_NAME_CAPITALIZED_WORDS.has(lower)) continue;
+			if (seen.has(lower)) continue;
+			seen.add(lower);
+			names.push(candidate);
+		}
+	}
+
+	if (names.length === 0) return output;
+
+	let fixed = output;
+	for (const name of names) {
+		const exactRe = new RegExp(`(?<![\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu');
+		if (exactRe.test(fixed)) continue;
+
+		const targetSkel = lenitionSkeleton(name);
+		if (targetSkel.length < 4) continue;
+
+		fixed = fixed.replace(/[\p{L}-]{3,}/gu, (token) => {
+			if (lenitionSkeleton(token) === targetSkel) {
+				return name;
+			}
+			return token;
+		});
+	}
+
+	return fixed;
+}
+

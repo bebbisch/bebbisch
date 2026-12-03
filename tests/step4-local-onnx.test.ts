@@ -8,6 +8,7 @@ import {
 	formatByT5Input,
 	inferLocalModelArch,
 	isCollapsedTranslation,
+	restoreLenitedProperNames,
 	splitClausesForRetry,
 	splitSentencesForModel
 } from '../src/lib/shared/localModelProtocol.ts';
@@ -98,3 +99,24 @@ test('localModelProtocol: detects ByT5 single-word collapses and splits complex 
 	assert.equal(clauses[1].joiner, ' — ');
 	assert.equal(clauses[2].text, 'von allen, für alle.');
 });
+
+test('localModelProtocol: restores lenited person names without touching ordinary Basel nouns', () => {
+	assert.equal(
+		restoreLenitedProperNames('Hallo mein name ist Patrick', 'Hallo mi namm isch Batrigg'),
+		'Hallo mi namm isch Patrick'
+	);
+	assert.equal(
+		restoreLenitedProperNames('Ich heisse Thomas und wohne hier.', 'Ich haiss Domas und wohn do.'),
+		'Ich haiss Thomas und wohn do.'
+	);
+	assert.equal(
+		restoreLenitedProperNames('Hallo Peter!', 'Sali Beter!'),
+		'Sali Peter!'
+	);
+	// Must NOT revert genuine Basel nouns like Tram -> Dram
+	assert.equal(
+		restoreLenitedProperNames('Das ist das Tram nach Riehen.', 'Daas isch s Dram uff Rieche.'),
+		'Daas isch s Dram uff Rieche.'
+	);
+});
+

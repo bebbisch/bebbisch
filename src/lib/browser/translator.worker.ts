@@ -7,6 +7,7 @@ import {
 	formatByT5Input,
 	inferLocalModelArch,
 	isCollapsedTranslation,
+	restoreLenitedProperNames,
 	splitClausesForRetry,
 	splitSentencesForModel,
 	type LocalModelArch
@@ -194,6 +195,9 @@ self.addEventListener('message', async (event: MessageEvent) => {
 						if (isCollapsedTranslation(sentence, candidate)) {
 							candidate = sentence;
 						}
+					}
+					if (data.direction === 'de-to-bs') {
+						candidate = restoreLenitedProperNames(sentence, candidate);
 					}
 					parts.push(candidate);
 				}

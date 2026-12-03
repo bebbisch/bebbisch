@@ -167,6 +167,7 @@ const STYLE_PAIRS: Array<[string, string, boolean]> = [
 	['Stuck', 'Stigg', true],
 	['Stugg', 'Stigg', false],
 	['Obe', 'Oobe', true],
+	['Name', 'Naame', true],
 	['Johr', 'Joor', true],
 	['Zyt', 'Zytt', true],
 	['Nomidaag', 'Noomidaag', true],
