@@ -163,6 +163,7 @@ def smoke_test_packaged_model(output_dir: Path) -> None:
         encoder_file_name="encoder_model_quantized.onnx",
         decoder_file_name="decoder_model_merged_quantized.onnx",
         use_cache=True,
+        use_merged=True,
         provider="CPUExecutionProvider",
     )
 
