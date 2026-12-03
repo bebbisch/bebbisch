@@ -113,6 +113,57 @@ def compare_reports(path_a: Path, path_b: Path) -> None:
     print("─" * 84)
 
 
+class _FixEmptyKVSession:
+    """Workaround for optimum-onnx bug on models with explicit head_dim != hidden_size // num_attention_heads (e.g. Qwen3-0.6B: head_dim=128 vs 1024//16=64)."""
+
+    def __init__(self, session: Any, expected_head_dims: dict[str, int]) -> None:
+        self._session = session
+        self._expected_head_dims = expected_head_dims
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._session, name)
+
+    def run(self, output_names: Any, input_feed: dict[str, Any], run_options: Any = None) -> Any:
+        import numpy as np
+
+        fixed = input_feed
+        for key, exp_dim in self._expected_head_dims.items():
+            arr = input_feed.get(key)
+            if arr is not None and getattr(arr, "ndim", 0) == 4 and arr.shape[2] == 0 and arr.shape[3] != exp_dim:
+                if fixed is input_feed:
+                    fixed = dict(input_feed)
+                fixed[key] = np.empty((arr.shape[0], arr.shape[1], 0, exp_dim), dtype=arr.dtype)
+        if run_options is None:
+            return self._session.run(output_names, fixed)
+        return self._session.run(output_names, fixed, run_options)
+
+
+def patch_causal_ort_head_dim(model: Any) -> Any:
+    """Patches ORTModelForCausalLM.session when ONNX past_key_values head_dim differs from Optimum's inferred head_dim."""
+    session = getattr(model, "session", None)
+    if session is None:
+        return model
+    expected: dict[str, int] = {}
+    for inp in session.get_inputs():
+        if inp.name.startswith("past_key_values.") and len(inp.shape) == 4 and isinstance(inp.shape[3], int):
+            expected[inp.name] = inp.shape[3]
+    if expected:
+        model.session = _FixEmptyKVSession(session, expected)
+    return model
+
+
+def _clean_causal_output(text: str) -> str:
+    import re
+
+    out = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
+    if "\n" in out:
+        for line in out.splitlines():
+            line = line.strip()
+            if line:
+                return line
+    return out
+
+
 def run_benchmark(args: argparse.Namespace) -> None:
     from optimum.onnxruntime import ORTModelForCausalLM, ORTModelForSeq2SeqLM
     from transformers import AutoTokenizer
@@ -127,6 +178,7 @@ def run_benchmark(args: argparse.Namespace) -> None:
         model = ORTModelForSeq2SeqLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
     else:
         model = ORTModelForCausalLM.from_pretrained(str(model_dir), provider="CPUExecutionProvider")
+        patch_causal_ort_head_dim(model)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
@@ -157,7 +209,7 @@ def run_benchmark(args: argparse.Namespace) -> None:
                 do_sample=False,
                 pad_token_id=tokenizer.pad_token_id,
             )
-            out_text = tokenizer.decode(out_ids[0][prompt_len:], skip_special_tokens=True).strip()
+            out_text = _clean_causal_output(tokenizer.decode(out_ids[0][prompt_len:], skip_special_tokens=True))
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return out_text, elapsed_ms
