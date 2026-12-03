@@ -236,8 +236,8 @@ class MergedByT5OnnxRunner:
                 if out_name.startswith("present."):
                     past_name = "past_key_values." + out_name[len("present.") :]
                     if past_name in past:
-                        # On step 0 we get encoder + decoder KV; on step > 0 keep encoder KV if present is empty
-                        if ".encoder." in past_name and step > 0 and val.shape[2] == 0:
+                        # Encoder cross-attention KV is constant after step 0 (merged decoder emits 0-batch dummy on cached branch)
+                        if ".encoder." in past_name and step > 0:
                             continue
                         past[past_name] = val
 
