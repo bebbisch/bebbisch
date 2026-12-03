@@ -38,3 +38,4 @@ venv/
 # Generated ML training splits & model checkpoints
 data/training/generated/
 ml/artifacts/
+.cache/
