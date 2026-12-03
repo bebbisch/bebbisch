@@ -244,22 +244,29 @@ def main() -> None:
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
         )
 
-        grpo_config = GRPOConfig(
-            output_dir=str(grpo_adapter_dir),
-            max_steps=args.grpo_steps,
-            learning_rate=args.grpo_lr,
-            per_device_train_batch_size=max(2, args.batch_size // 2),
-            gradient_accumulation_steps=2,
-            num_generations=args.grpo_generations,
-            max_prompt_length=160,
-            max_completion_length=128,
-            bf16=use_bf16,
-            fp16=not use_bf16 and torch.cuda.is_available(),
-            logging_steps=20,
-            save_steps=100,
-            seed=args.seed,
-            report_to="none",
-        )
+        import inspect
+
+        # Ensure per_device_train_batch_size is a positive multiple of num_generations (required by TRL GRPO)
+        grpo_bs = max(args.grpo_generations, (max(2, args.batch_size // 2) // args.grpo_generations) * args.grpo_generations)
+        grpo_kwargs: dict[str, Any] = {
+            "output_dir": str(grpo_adapter_dir),
+            "max_steps": args.grpo_steps,
+            "learning_rate": args.grpo_lr,
+            "per_device_train_batch_size": grpo_bs,
+            "gradient_accumulation_steps": 2,
+            "num_generations": args.grpo_generations,
+            "max_prompt_length": 160,
+            "max_completion_length": 128,
+            "bf16": use_bf16,
+            "fp16": not use_bf16 and torch.cuda.is_available(),
+            "logging_steps": 20,
+            "save_steps": 100,
+            "seed": args.seed,
+            "report_to": "none",
+        }
+        valid_grpo_params = set(inspect.signature(GRPOConfig.__init__).parameters)
+        filtered_grpo_kwargs = {k: v for k, v in grpo_kwargs.items() if k in valid_grpo_params}
+        grpo_config = GRPOConfig(**filtered_grpo_kwargs)
 
         grpo_trainer = GRPOTrainer(
             model=grpo_init_model,
