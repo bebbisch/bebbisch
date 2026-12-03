@@ -13,6 +13,7 @@
 	} from '$lib/shared/offlineTranslator';
 	import { checkBsToDeOutput, checkDialectOutput } from '$lib/shared/dialectCheck';
 	import { analyzeBaselLinguistics, convertBaselStyle } from '$lib/shared/baselLinguistics';
+	import { computeLiveTranslatePlan } from '$lib/shared/liveTranslate';
 	import ContributeSheet, { type SheetContext } from '$lib/components/ContributeSheet.svelte';
 	import GlossaryCard from '$lib/components/GlossaryCard.svelte';
 	import WordInspector from '$lib/components/WordInspector.svelte';
@@ -68,6 +69,7 @@
 	// Debounce & abort controllers
 	let translateTimer: ReturnType<typeof setTimeout> | null = null;
 	let translateAbort: AbortController | null = null;
+	let lastTranslatedKey = '';
 	let searchTimer: ReturnType<typeof setTimeout> | null = null;
 	let searchAbort: AbortController | null = null;
 
@@ -276,11 +278,16 @@
 		localEngine?.destroy();
 	});
 
-	function scheduleLiveTranslate() {
+	function getTranslateKey(trimmed: string): string {
+		return `${engine}|${direction}|${style}|${trimmed}`;
+	}
+
+	function scheduleLiveTranslate(event?: Event) {
 		if (translateTimer) clearTimeout(translateTimer);
 		const trimmed = inputText.trim();
 		if (!trimmed) {
 			translateAbort?.abort();
+			lastTranslatedKey = '';
 			result = null;
 			selectedVariant = null;
 			inspectedWord = null;
@@ -290,14 +297,28 @@
 		}
 		// In Local WebGPU/WASM mode, let user trigger explicitly if model isn't loaded yet
 		if (engine === 'browser' && localState !== 'ready') return;
+
+		const inputType =
+			event && 'inputType' in event && typeof (event as InputEvent).inputType === 'string'
+				? (event as InputEvent).inputType
+				: undefined;
+		const plan = computeLiveTranslatePlan({
+			rawText: inputText,
+			lastTranslatedKey,
+			currentKey: getTranslateKey(trimmed),
+			inputType
+		});
+		if (!plan.shouldTranslate) return;
+
 		translateTimer = setTimeout(() => {
 			void runTranslate();
-		}, 320);
+		}, plan.delayMs);
 	}
 
 	function clearInput() {
 		if (translateTimer) clearTimeout(translateTimer);
 		translateAbort?.abort();
+		lastTranslatedKey = '';
 		inputText = '';
 		result = null;
 		selectedVariant = null;
@@ -327,6 +348,7 @@
 			inputText = nextText;
 			void runTranslate();
 		} else {
+			lastTranslatedKey = '';
 			result = null;
 		}
 	}
@@ -343,6 +365,7 @@
 	async function runTranslate() {
 		const trimmed = inputText.trim();
 		if (!trimmed) return;
+		const requestKey = getTranslateKey(trimmed);
 
 		if (translateTimer) clearTimeout(translateTimer);
 		translateAbort?.abort();
@@ -362,6 +385,7 @@
 				// 0 ms verified fast-path when an exact community/phonetic dictionary match exists
 				if (ranked.exact) {
 					result = translateOffline(trimmed, direction, style, pool);
+					lastTranslatedKey = requestKey;
 					saveRecent(trimmed);
 					return;
 				}
@@ -417,6 +441,7 @@
 					modelName: localRes.modelId,
 					matchedGlossary: ranked.matchedGlossary
 				};
+				lastTranslatedKey = requestKey;
 				saveRecent(trimmed);
 				return;
 			}
@@ -425,6 +450,7 @@
 			if (!pwa.isOnline) {
 				const pool = cachedAllEntries.length > 0 ? cachedAllEntries : entries;
 				result = translateOffline(trimmed, direction, style, pool);
+				lastTranslatedKey = requestKey;
 				saveRecent(trimmed);
 				return;
 			}
@@ -441,6 +467,7 @@
 				throw new Error(payload.error ?? 'Übersetzung fehlgeschlagen.');
 			}
 			result = payload;
+			lastTranslatedKey = requestKey;
 			saveRecent(trimmed);
 		} catch (err) {
 			if (err instanceof DOMException && err.name === 'AbortError') return;
