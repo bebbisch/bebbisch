@@ -1,6 +1,10 @@
 # Bebbisch-MT Training & ONNX-Export (`ml/`)
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bebbisch/bebbisch/blob/main/ml/Bebbisch_MT_Colab_Training.ipynb)
+
 Dieses Verzeichnis enthält die reproduzierbare, **100 % Apache-2.0 / CC BY-SA 4.0-konforme** Trainings- und Benchmark-Pipeline für das eigene, lokale Übersetzungsmodell von **Bebbisch.ch** (`bebbisch-mt-v1`) — ohne Laufzeit-Abhängigkeit von externen LLM-APIs.
+
+> **1-Klick-Start ohne lokale GPU:** Öffne direkt [`Bebbisch_MT_Colab_Training.ipynb`](Bebbisch_MT_Colab_Training.ipynb) in Google Colab (GPU-Laufzeit `T4` / `L4` / `A100`). Hinweis: Solange PR #1 noch nicht auf `main` gemergt ist, stelle in Zelle 1 `BRANCH = "feat/sovereign-local-mt"` ein (oder nutze den Branch-Link in Colab).
 
 ## Architektur-Duell (A/B-Benchmark)
 
