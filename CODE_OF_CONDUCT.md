@@ -5,7 +5,7 @@
 ## Unsere Grundsätze
 
 - **Respektvoller Umgang:** Wir diskutieren sachlich und konstruktiv — auch wenn wir unterschiedlicher Meinung sind.
-- **Keine Sprachpolizei:** Dialekt ist lebendig. Niemand wird abgewertet, weil er/sie „zu modern“, „zu altmodisch“ oder mit Akzent schreibt oder spricht. Genau deshalb dokumentieren wir *beide* Formen (modernes Baslerdütsch & traditionelles Baseldytsch) und akzeptieren Varianten.
+- **Keine Sprachpolizei:** Dialekt ist lebendig. Niemand wird abgewertet, weil er/sie „zu modern“, „zu altmodisch“ oder mit Akzent schreibt oder spricht. Genau deshalb dokumentieren wir *beide* Formen (modernes Baseldütsch & traditionelles Baseldytsch) und akzeptieren Varianten.
 - **Offenheit für Neulinge:** Neuzuzügerinnen, Lernende und Erst-Beitragende sind genauso willkommen wie Ur-Bebbi.
 - **Keine Diskriminierung oder Belästigung:** Beleidigungen, Hassrede, abwertende Sprache oder persönliche Angriffe werden nicht toleriert.
 

@@ -440,7 +440,7 @@
 									? style === 'traditional'
 										? 'z. B. Barabli, Kääs…'
 										: 'z. B. Chäs, Nastuech…'
-									: 'Wie sagst du es auf Baslerdütsch?'}
+									: 'Wie sagst du es auf Baseldütsch?'}
 								class="w-full rounded-xl border border-hairline bg-white px-3.5 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 focus:border-basel-ink focus:outline-none"
 							/>
 						</div>
@@ -481,7 +481,7 @@
 						<div class="grid gap-3">
 							<div>
 								<label for="entry-mod" class="mb-1 block text-xs font-semibold text-basel-ink">
-									Modern <span class="font-normal text-stone-400">(Baslerdütsch)</span>
+									Modern <span class="font-normal text-stone-400">(Baseldütsch)</span>
 								</label>
 								<input
 									id="entry-mod"

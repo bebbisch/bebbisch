@@ -139,7 +139,7 @@
 									</div>
 									<div>
 										<label class="mb-1 block text-xs font-semibold text-stone-700" for="sug-mod-{s.id}">
-											Modernes Baslerdütsch
+											Modernes Baseldütsch
 										</label>
 										<input
 											id="sug-mod-{s.id}"

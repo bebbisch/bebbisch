@@ -122,7 +122,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
 				.slice(0, 4)
 				.map(
 					(e) =>
-						`DE: ${e.de}\nModernes Baslerdütsch: ${e.bsModern}\nTraditionelles Baseldytsch: ${e.bsTraditional}`
+						`DE: ${e.de}\nModernes Baseldütsch: ${e.bsModern}\nTraditionelles Baseldytsch: ${e.bsTraditional}`
 				)
 				.join('\n\n');
 
@@ -131,7 +131,7 @@ self.addEventListener('message', async (event: MessageEvent) => {
 					? 'Schweizer Standarddeutsch (ohne ß, immer ss; hanis=habe ich es, ases=dass es, sott=sollte, längt=reicht, 20h/am 20i=um 20 Uhr)'
 					: data.style === 'traditional'
 						? 'traditionelles Baseldytsch (Entrundung ü→y/i, ö→e, üe→ie; k-Anlaut wie Kind/Kunnsch/Kuchi; Lenisierung Daag/Disch/Dram; nit/kai/hän/goot)'
-						: 'modernes Baslerdütsch (heutige Basler Alltagssprache: nid/nit, goht, hän, hesch, sii/gsii, kein Zürcher nöd/gaht/händ)';
+						: 'modernes Baseldütsch (heutige Basler Alltagssprache: nid/nit, goht, hän, hesch, sii/gsii, kein Zürcher nöd/gaht/händ)';
 
 			const messages = [
 				{

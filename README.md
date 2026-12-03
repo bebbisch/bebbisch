@@ -1,6 +1,6 @@
 # Bebbisch.ch
 
-**Der offene Community-Übersetzer für modernes Baslerdütsch und traditionelles Baseldytsch.**  
+**Der offene Community-Übersetzer für modernes Baseldütsch und traditionelles Baseldytsch.**  
 Open Source — von allen, für alle.
 
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
@@ -14,12 +14,12 @@ Open Source — von allen, für alle.
 
 - **Übersetzen (DE ↔ BS):** Hochdeutsch in Basler Mundart und umgekehrt.
 - **Zwei Sprachformen bewusst getrennt:**
-  - **Modernes Baslerdütsch** – die heute im Alltag gesprochene Sprache in und um Basel.
+  - **Modernes Baseldütsch** – die heute im Alltag gesprochene Sprache in und um Basel.
   - **Traditionelles Baseldytsch** – klassische Lautung (z. B. Entrundung *dytsch/hyt*, niederalemannisches *k-* wie *Kind/Kunnsch*), traditioneller Wortschatz und Grammatik.
 - **Community-Qualität:** Übersetzungen bewerten, Alternativen vorschlagen, Schreibweisen und grammatikalische Feinheiten diskutieren.
 - **Offener Datensatz & Sprachmodelle:** Langfristiger Aufbau eines rechtssicheren, offenen Korpus (Text & später Audio) als Grundlage für freie KI-Modelle (**Übersetzung**, **Speech-to-Text** und **Text-to-Speech** in Basler Mundart).
 
-> **English summary:** *Bebbisch.ch* is an open-source, community-driven translator and open dataset project for Basel German (distinguishing modern *Baslerdütsch* and traditional *Baseldytsch*), aiming to support high-quality dialect translation and future open speech models (STT/TTS).
+> **English summary:** *Bebbisch.ch* is an open-source, community-driven translator and open dataset project for Basel German (distinguishing modern *Baseldütsch* and traditional *Baseldytsch*), aiming to support high-quality dialect translation and future open speech models (STT/TTS).
 
 ---
 
@@ -92,7 +92,7 @@ Das Projekt steht ganz am Anfang — jede Hilfe ist willkommen!
 
 - **Mundart & Sprache:** Neue Sätze, Begriffe oder Korrekturen über [GitHub Issues](https://github.com/bebbisch/bebbisch/issues) einreichen.
 - **Entwicklung & Design:** Web-App, Backend, Daten-Pipelines, UI/UX oder NLP/ML.
-- **Kultur & Linguistik:** Feedback zu Grammatikregeln und den Unterschieden zwischen traditionellem Baseldytsch und modernem Baslerdütsch.
+- **Kultur & Linguistik:** Feedback zu Grammatikregeln und den Unterschieden zwischen traditionellem Baseldytsch und modernem Baseldütsch.
 
 Lies vor deinem ersten Beitrag kurz [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

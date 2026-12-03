@@ -1,6 +1,6 @@
 # Sprachdaten (`data/`)
 
-In diesem Verzeichnis sammeln wir offene, strukturierte Sprachdaten für **modernes Baslerdütsch** und **traditionelles Baseldytsch** unter der Lizenz [CC BY-SA 4.0](../DATA_LICENSE.md).
+In diesem Verzeichnis sammeln wir offene, strukturierte Sprachdaten für **modernes Baseldütsch** und **traditionelles Baseldytsch** unter der Lizenz [CC BY-SA 4.0](../DATA_LICENSE.md).
 
 ## Struktur
 
@@ -41,7 +41,7 @@ Ein einzelner Eintrag in JSON sieht so aus:
 | `id` | ja | Eindeutige Kennung des Eintrags (wird als `slug` in PostgreSQL gespeichert) |
 | `entry_type` | nein | `phrase` (Satz, Standard), `word` (Einzelwort/Begriff) oder `idiom` (Redewendung) |
 | `de` | ja | Hochdeutsche Referenz (Schweizer Standarddeutsch, ohne `ß`) |
-| `bs_modern` | ja | Natürliches, heutiges Baslerdütsch |
+| `bs_modern` | ja | Natürliches, heutiges Baseldütsch |
 | `bs_traditional` | ja | Traditionelles Baseldytsch (klassische Lautung & Grammatik) |
 | `variants` | nein | Weitere gebräuchliche Schreibweisen oder Formulierungen |
 | `grammar_tags` | nein | Schlagwörter zu sprachlichen Phänomenen (z. B. `entrundung`, `k-anlaut`, `lenisierung`, `lexik`) |

@@ -63,7 +63,7 @@ export const actions: Actions = {
 
 		if (!Number.isInteger(id) || !de || !bsModern || !bsTraditional) {
 			return fail(400, {
-				error: 'Bitte Hochdeutsch, modernes Baslerdütsch und traditionelles Baseldytsch ausfüllen.'
+				error: 'Bitte Hochdeutsch, modernes Baseldütsch und traditionelles Baseldytsch ausfüllen.'
 			});
 		}
 

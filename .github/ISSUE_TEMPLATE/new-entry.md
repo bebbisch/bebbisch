@@ -1,6 +1,6 @@
 ---
 name: Neuer Begriff oder Satz
-about: Schlage eine neue Übersetzung für Baslerdütsch / Baseldytsch vor
+about: Schlage eine neue Übersetzung für Baseldütsch / Baseldytsch vor
 title: "[Beitrag] "
 labels: ["sprachdaten"]
 ---
@@ -8,7 +8,7 @@ labels: ["sprachdaten"]
 ### Hochdeutsch (Referenz)
 <!-- z. B. "Ich gehe kurz einkaufen." -->
 
-### Modernes Baslerdütsch
+### Modernes Baseldütsch
 <!-- Wie sagt man das heute im Alltag? -->
 
 ### Traditionelles Baseldytsch (optional)

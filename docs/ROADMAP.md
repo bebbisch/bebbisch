@@ -8,7 +8,7 @@ Diese Roadmap beschreibt die geplanten Ausbaustufen des Projekts. Sie ist offen 
 
 **Ziel:** Eine funktionierende Web-App auf `bebbisch.ch`, die sofort Mehrwert bietet und erste Community-Beiträge sammelt.
 
-- [ ] Datenmodell für parallele Sätze (`DE` ↔ `Modernes Baslerdütsch` ↔ `Traditionelles Baseldytsch`)
+- [ ] Datenmodell für parallele Sätze (`DE` ↔ `Modernes Baseldütsch` ↔ `Traditionelles Baseldytsch`)
 - [ ] Basis-Übersetzung mit offenem Basis-LLM (z. B. Apertus) + Community-Glossar & Stilregeln (RAG / Prompting)
 - [ ] Web-Oberfläche mit Modus-Umschalter (*Modern* / *Traditionell*) und optionalen Grammatik-Hinweisen
 - [ ] Community-Funktionen: Bewerten (Up-/Downvote), Gegenvorschläge einreichen, Varianten markieren
@@ -33,4 +33,4 @@ Diese Roadmap beschreibt die geplanten Ausbaustufen des Projekts. Sie ist offen 
 
 - [ ] Community-Aufnahmefunktion (*„Sprich diesen Satz ein“*) mit expliziter CC0 / CC BY-SA Freigabe und Qualitäts-Review (inspiriert von Mozilla Common Voice)
 - [ ] Integration / Fine-Tuning offener STT-Modelle (z. B. Whisper mit bestehenden offenen Schweizerdeutsch-Datensätzen + Basler Fokus)
-- [ ] Training offener Basler TTS-Stimmen (z. B. Piper / VITS / Flow-Matching-TTS) für modernes Baslerdütsch und traditionelles Baseldytsch
+- [ ] Training offener Basler TTS-Stimmen (z. B. Piper / VITS / Flow-Matching-TTS) für modernes Baseldütsch und traditionelles Baseldytsch

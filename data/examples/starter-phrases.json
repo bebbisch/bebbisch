@@ -2,10 +2,10 @@
   {
     "id": "bs-0001",
     "de": "Ich spreche Baseldeutsch.",
-    "bs_modern": "Ich red Baslerdütsch.",
+    "bs_modern": "Ich red Baseldütsch.",
     "bs_traditional": "Ych reed Baseldytsch.",
     "variants": {
-      "bs_modern": ["I red Baslerdütsch."],
+      "bs_modern": ["I red Baseldütsch."],
       "bs_traditional": ["I reed Baseldytsch."]
     },
     "grammar_tags": ["entrundung", "vokallaenge"],

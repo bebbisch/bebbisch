@@ -611,7 +611,7 @@
 	<!-- Minimal Single-Line Header -->
 	<div class="mb-3.5 flex items-baseline justify-between gap-3 sm:mb-5">
 		<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">
-			Baslerdütsch &amp; Baseldytsch
+			Baseldütsch &amp; Baseldytsch
 		</h1>
 		<span class="shrink-0 text-xs font-medium text-stone-400 tabular-nums">
 			{counts.total} Einträge
@@ -654,7 +654,7 @@
 						<button
 							type="button"
 							onclick={() => switchStyle('modern')}
-							title="Modernes Baslerdütsch"
+							title="Modernes Baseldütsch"
 							class="min-h-9 whitespace-nowrap rounded-lg px-3 transition cursor-pointer {style === 'modern'
 								? 'bg-basel-ink text-white'
 								: 'text-stone-600 hover:text-basel-ink'}"
@@ -791,7 +791,7 @@
 					maxlength="2000"
 					placeholder={direction === 'de-to-bs'
 						? 'Wort oder Satz eingeben…'
-						: 'Uf Baslerdütsch schrybe…'}
+						: 'Uf Baseldütsch schrybe…'}
 					onkeydown={(e) => {
 						if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
 							e.preventDefault();
@@ -831,7 +831,7 @@
 						{:else if style === 'traditional'}
 							Traditionell · Baseldytsch
 						{:else}
-							Modern · Baslerdütsch
+							Modern · Baseldütsch
 						{/if}
 					</span>
 

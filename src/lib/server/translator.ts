@@ -59,7 +59,7 @@ function buildSystemPrompt(
 		.map((e) =>
 			direction === 'bs-to-de'
 				? `- BS (Modern): "${e.bsModern}" | BS (Trad.): "${e.bsTraditional}" → DE: "${e.de}"`
-				: `- DE: "${e.de}" | Modernes Baslerdütsch: "${e.bsModern}" | Traditionelles Baseldytsch: "${e.bsTraditional}"`
+				: `- DE: "${e.de}" | Modernes Baseldütsch: "${e.bsModern}" | Traditionelles Baseldytsch: "${e.bsTraditional}"`
 		)
 		.join('\n');
 
@@ -72,12 +72,12 @@ function buildSystemPrompt(
 - Vokaldehnung in offener Tonsilbe & Rundung /aː/ → /oː/: Baasel, Oobe, goot, stoot, reed, vyyl, Joor, Hoor, Strooss, schloofe, frooge.
 - Basler Morphologie: Negation «nit» (nie «nöd»), «kai/ghai», «nyt», Verbformen «ych/i ha, du hesch, är het, myr/ihr/si hän» (nie «händ»!), «sinn» (sind), «syy/gsyy», «saage/gsait», «goot» (nie «gaht»!).
 - Kein Zürcher oder Berner Einheits-Schwiizerdütsch (kein «nöd», kein «gaht», kein «händ», keine Berner l-Vokalisierung wie «Schueu»).`
-			: `Zielvariante: MODERNES BASLERDÜTSCH (heutige Alltagssprache in und um Basel):
-- Natürliche, lockere Basler Umgangssprache von heute (Baslerdütsch, hüt, für, Merci, goht, nid/nit, kei, nüt, Chind/Kind, Chunsch/Kunsch, Dram/Tram, Velo, poschte, luege, schaffe, briegge, Zmittag/Znacht).
+			: `Zielvariante: MODERNES BASELDÜTSCH (heutige Alltagssprache in und um Basel):
+- Natürliche, lockere Basler Umgangssprache von heute (Baseldütsch, hüt, für, Merci, goht, nid/nit, kei, nüt, Chind/Kind, Chunsch/Kunsch, Dram/Tram, Velo, poschte, luege, schaffe, briegge, Zmittag/Znacht).
 - Klar baslerische Morphologie & Lautung: «nid/nit» (nie Zürcher «nöd»), «goht/stoh» (nie «gaht/stah»), «du hesch» (nie «häsch»), «mir/ihr/si hän» (nie «händ»), «sage/gsait» (statt Zürcher «säge»), «sii/gsii», «öppis/öpper».
 - Keine künstliche Archaik, aber eindeutig Basler Färbung (kein Züritüütsch, kein Berner l-Vokalismus wie «Schueu/Choufe»).`;
 
-	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baslerdütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).
+	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baseldütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).
 
 Wichtige Regeln für BS → DE (unbedingt einhalten!):
 - Person, Numerus und Aktiv/Passiv EXAKT beibehalten! Löse alemannische Verschmelzungen (Enklise/Klisis) korrekt auf:
@@ -151,6 +151,7 @@ function ruleBasedFallback(
 			['fyrs eerschte', 'fürs Erste'],
 			['danggscheen', 'danke'],
 			['baseldytsch', 'Baseldeutsch'],
+			['baseldütsch', 'Baseldeutsch'],
 			['baslerdütsch', 'Baseldeutsch'],
 			['bürofänschter', 'Bürofenster'],
 			['fänschter', 'Fenster'],
@@ -388,7 +389,7 @@ function ruleBasedFallback(
 						['Auf Wiedersehen', 'Ade'],
 						['Vielen Dank', 'Merci vilmol'],
 						['Entschuldigung', 'Äxgüsi'],
-						['Baseldeutsch', 'Baslerdütsch'],
+						['Baseldeutsch', 'Baseldütsch'],
 						['Kleinbasel', 'Chleibasel'],
 						['Wochenende', 'Wuchenänd'],
 						['Nachmittag', 'Nomidaag'],

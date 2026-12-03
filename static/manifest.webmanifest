@@ -1,8 +1,8 @@
 {
 	"id": "/",
-	"name": "Bebbisch – Baslerdütsch Übersetzer",
+	"name": "Bebbisch – Baseldütsch Übersetzer",
 	"short_name": "Bebbisch",
-	"description": "Baslerdütsch & Baseldytsch übersetzen – offen, schnell und offline nutzbar.",
+	"description": "Baseldütsch & Baseldytsch übersetzen – offen, schnell und offline nutzbar.",
 	"lang": "de-CH",
 	"dir": "ltr",
 	"start_url": "/?source=pwa",

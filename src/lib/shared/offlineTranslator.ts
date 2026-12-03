@@ -65,7 +65,7 @@ const OFFLINE_DE_TO_BS_MODERN: Array<[string, string]> = [
 	['Auf Wiedersehen', 'Ade'],
 	['Vielen Dank', 'Merci vilmol'],
 	['Entschuldigung', 'Äxgüsi'],
-	['Baseldeutsch', 'Baslerdütsch'],
+	['Baseldeutsch', 'Baseldütsch'],
 	['ich bin', 'ich bi'],
 	['ich habe', 'ich ha'],
 	['ich gehe', 'ich gang'],
