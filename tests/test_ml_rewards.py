@@ -1,6 +1,11 @@
 import json
 from pathlib import Path
+import sys
 import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from ml.rewards import (
     best_chrf,
@@ -11,8 +16,6 @@ from ml.rewards import (
     grpo_reward_func,
     is_exact_match,
 )
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestMlRewardsParity(unittest.TestCase):
