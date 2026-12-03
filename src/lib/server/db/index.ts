@@ -412,11 +412,13 @@ export async function countPublicEntries(): Promise<EntryCounts> {
 export async function listEntries(
 	query?: string,
 	limit = 50,
-	entryType?: 'all' | 'phrase' | 'word' | 'idiom' | 'lexicon'
+	entryType?: 'all' | 'phrase' | 'word' | 'idiom' | 'lexicon',
+	offset = 0
 ): Promise<EntryRow[]> {
 	const db = await getDb();
 	const trimmed = query?.trim();
 	const publicStatuses = ['community', 'verified'];
+	const safeOffset = Math.max(0, offset);
 
 	const allowedTypes =
 		entryType === 'phrase'
@@ -441,13 +443,15 @@ export async function listEntries(
 					e.de.toLowerCase().includes(q) ||
 					e.bsModern.toLowerCase().includes(q) ||
 					e.bsTraditional.toLowerCase().includes(q) ||
+					e.variantsModern.some((v) => v.toLowerCase().includes(q)) ||
+					e.variantsTraditional.some((v) => v.toLowerCase().includes(q)) ||
 					e.notes.toLowerCase().includes(q) ||
 					e.sourceName.toLowerCase().includes(q)
 			);
 		}
 		return [...pub]
 			.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
-			.slice(0, limit);
+			.slice(safeOffset, safeOffset + limit);
 	}
 
 	const conditions = [inArray(schema.entries.status, publicStatuses)];
@@ -460,6 +464,8 @@ export async function listEntries(
 			ilike(schema.entries.de, pattern),
 			ilike(schema.entries.bsModern, pattern),
 			ilike(schema.entries.bsTraditional, pattern),
+			sql`${schema.entries.variantsModern}::text ILIKE ${pattern}`,
+			sql`${schema.entries.variantsTraditional}::text ILIKE ${pattern}`,
 			ilike(schema.entries.notes, pattern),
 			ilike(schema.entries.sourceName, pattern)
 		);
@@ -474,6 +480,7 @@ export async function listEntries(
 			desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
 			desc(schema.entries.createdAt)
 		)
+		.offset(safeOffset)
 		.limit(limit);
 }
 
@@ -684,6 +691,8 @@ export async function createEntry(input: {
 	de: string;
 	bsModern: string;
 	bsTraditional: string;
+	variantsModern?: string[];
+	variantsTraditional?: string[];
 	entryType?: EntryType;
 	grammarTags?: string[];
 	notes?: string;
@@ -697,6 +706,8 @@ export async function createEntry(input: {
 	const initialStatus =
 		input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
 	const entryType: EntryType = input.entryType ?? (input.de.trim().includes(' ') ? 'phrase' : 'word');
+	const variantsModern = (input.variantsModern ?? []).map((v) => v.trim()).filter(Boolean);
+	const variantsTraditional = (input.variantsTraditional ?? []).map((v) => v.trim()).filter(Boolean);
 	const db = await getDb();
 
 	if (!db) {
@@ -707,8 +718,8 @@ export async function createEntry(input: {
 			de: input.de.trim(),
 			bsModern: input.bsModern.trim(),
 			bsTraditional: input.bsTraditional.trim(),
-			variantsModern: [],
-			variantsTraditional: [],
+			variantsModern,
+			variantsTraditional,
 			grammarTags: input.grammarTags ?? [],
 			notes: input.notes?.trim() ?? '',
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
@@ -733,6 +744,8 @@ export async function createEntry(input: {
 			de: input.de.trim(),
 			bsModern: input.bsModern.trim(),
 			bsTraditional: input.bsTraditional.trim(),
+			variantsModern,
+			variantsTraditional,
 			grammarTags: input.grammarTags ?? [],
 			notes: input.notes?.trim() ?? '',
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',

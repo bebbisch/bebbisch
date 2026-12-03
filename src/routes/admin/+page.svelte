@@ -284,6 +284,18 @@
 									class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
 								/>
 
+								{#if entry.variantsModern.length > 0 || entry.variantsTraditional.length > 0}
+									<div class="flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
+										<span class="font-semibold text-stone-400">Varianten:</span>
+										{#each entry.variantsModern as v}
+											<span class="rounded-full bg-stone-100 px-2.5 py-0.5">{v}</span>
+										{/each}
+										{#each entry.variantsTraditional as v}
+											<span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-rose-700">{v}</span>
+										{/each}
+									</div>
+								{/if}
+
 								<div class="flex flex-wrap items-center justify-between gap-2 pt-2">
 									<div class="flex flex-wrap gap-2">
 										<button

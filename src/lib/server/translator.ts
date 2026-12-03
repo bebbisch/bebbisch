@@ -7,6 +7,10 @@ export type DialectStyle = 'modern' | 'traditional';
 export interface TranslationResult {
 	translation: string;
 	otherStyleTranslation?: string;
+	variants?: {
+		modern: string[];
+		traditional: string[];
+	};
 	grammarNotes: string;
 	source: 'community-exact' | 'server-llm' | 'glossary-fallback';
 	modelName?: string;
@@ -107,7 +111,8 @@ Antworte ausschliesslich als valides JSON-Objekt mit genau diesen Schlüsseln:
 {
   "translation": "Hauptübersetzung",
   "otherStyleTranslation": "Bei DE→BS: die jeweils andere Basler Variante (Modern bzw. Traditionell). Bei BS→DE: leerer String",
-  "grammarNotes": "1–2 kurze, fachlich korrekte Sätze zu tatsächlich im Eingabetext vorkommenden Basler Wörtern oder Formen (z. B. Verschmelzungen, Lautung, Wortschatz). Erfinde NIEMALS Wörter oder Regeln, die nicht im Text stehen."
+  "variants": ["Optionale 1–2 gebräuchliche Basler Wort- oder Schreibvarianten, sonst leeres Array"],
+  "grammarNotes": "1 kurzer, fachlich korrekter Satz zu tatsächlich im Eingabetext vorkommenden Basler Wörtern oder Formen. Erfinde NIEMALS Wörter oder Regeln, die nicht im Text stehen."
 }`;
 }
 
@@ -256,7 +261,7 @@ function ruleBasedFallback(
 		return {
 			translation: out,
 			grammarNotes:
-				'Vorschau über Community-Glossar & Basisregeln (noch kein Server-LLM-Key in /app/data/env hinterlegt). Nutze oben den «Im-Browser»-Modus oder reiche den Satz direkt für die Community ein.'
+				'Aus Wörterbuch & Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
 		};
 	}
 
@@ -495,15 +500,13 @@ function ruleBasedFallback(
 
 	const modern = applyWordRules(text, 'modern');
 	const traditional = applyWordRules(text, 'traditional');
-	const glossaryHint =
-		glossaryWords.length > 0
-			? ` (${glossaryWords.length} passende Glossar-Begriffe einbezogen)`
-			: '';
 
 	return {
 		translation: style === 'traditional' ? traditional : modern,
 		otherStyleTranslation: style === 'traditional' ? modern : traditional,
-		grammarNotes: `Vorschau über Community-Glossar & Basler Basisregeln${glossaryHint} – noch kein Server-LLM-Key in /app/data/env hinterlegt. Nutze oben den «Im-Browser»-Modus oder reiche den Satz direkt für die Community ein!`
+		grammarNotes: glossaryWords.length > 0
+			? `Aus Wörterbuch (${glossaryWords.length} Treffer) & Basisregeln übersetzt.`
+			: 'Aus Basisregeln übersetzt. Für freie Sätze «Lokal» aktivieren oder Variante vorschlagen.'
 	};
 }
 
@@ -532,15 +535,17 @@ export async function translateOnServer(
 
 		const attributionSuffix =
 			exact.sourceName && exact.sourceName !== 'Bebbisch.ch Kuratiert' && exact.sourceName !== 'Bebbisch.ch Community'
-				? ` (Quelle: ${exact.sourceName}, ${exact.sourceLicense})`
+				? ` · Quelle: ${exact.sourceName}`
 				: '';
 
 		return {
 			translation,
 			otherStyleTranslation,
-			grammarNotes:
-				(exact.notes || 'Geprüfter Eintrag direkt aus dem offenen Bebbisch.ch Community-Glossar.') +
-				attributionSuffix,
+			variants: {
+				modern: exact.variantsModern ?? [],
+				traditional: exact.variantsTraditional ?? []
+			},
+			grammarNotes: (exact.notes || '') + attributionSuffix,
 			source: 'community-exact',
 			matchedEntryId: exact.id,
 			matchedGlossary: glossaryWords.filter((e) => e.id !== exact.id),
@@ -579,7 +584,7 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.3.1 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.4.0 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});
@@ -611,11 +616,24 @@ export async function translateOnServer(
 
 				try {
 					const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+					const parsedVariants = Array.isArray(parsed.variants)
+						? parsed.variants
+								.filter((v: unknown): v is string => typeof v === 'string' && v.trim().length > 0)
+								.map((v: string) => v.trim())
+								.slice(0, 4)
+						: [];
 					return {
 						translation: String(parsed.translation ?? rawContent).trim(),
 						otherStyleTranslation: parsed.otherStyleTranslation
 							? String(parsed.otherStyleTranslation).trim()
 							: undefined,
+						variants:
+							parsedVariants.length > 0
+								? {
+										modern: style === 'modern' ? parsedVariants : [],
+										traditional: style === 'traditional' ? parsedVariants : []
+									}
+								: undefined,
 						grammarNotes: String(parsed.grammarNotes ?? '').trim(),
 						source: 'server-llm',
 						modelName: model,
@@ -625,7 +643,7 @@ export async function translateOnServer(
 				} catch {
 					return {
 						translation: rawContent,
-						grammarNotes: 'Automatisch übersetzt via Open-Weight-Sprachmodell + Bebbisch.ch Glossar.',
+						grammarNotes: '',
 						source: 'server-llm',
 						modelName: model,
 						matchedGlossary: glossaryWords,
@@ -646,10 +664,11 @@ export async function translateOnServer(
 	// 3. Transparent Glossary + Rule Fallback
 	const fallback = ruleBasedFallback(text, direction, style, glossaryWords);
 	if (llmFailureReason) {
-		fallback.grammarNotes = `Server-KI temporär nicht erreichbar (${llmFailureReason}) – daher Vorschau über Glossar & Basisregeln. Prüfe LLM_API_URL / LLM_MODEL in /app/data/env oder die Cloudron-Logs.`;
+		fallback.grammarNotes = 'Server-KI kurzzeitig nicht erreichbar – über Wörterbuch & Basisregeln übersetzt.';
 	}
 	return {
 		...fallback,
+		variants: { modern: [], traditional: [] },
 		source: 'glossary-fallback',
 		matchedGlossary: glossaryWords,
 		relatedEntries: relatedPhrases

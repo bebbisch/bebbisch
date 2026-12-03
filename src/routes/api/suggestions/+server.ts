@@ -25,13 +25,20 @@ export const POST: RequestHandler = async ({ request }) => {
 		typeof body.proposedTranslation === 'string' ? body.proposedTranslation.trim() : '';
 	const direction = body.direction === 'bs-to-de' ? 'bs-to-de' : 'de-to-bs';
 	const dialectStyle = body.dialectStyle === 'traditional' ? 'traditional' : 'modern';
-	const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+	const rawKind = body.kind === 'variant' ? 'variant' : 'correction';
+	const rawNotes = typeof body.notes === 'string' ? body.notes.trim() : '';
+	const notes =
+		rawKind === 'variant'
+			? rawNotes
+				? `[Variante] ${rawNotes}`
+				: '[Variante]'
+			: rawNotes;
 	const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : 'Anonym';
 	const entryId = typeof body.entryId === 'number' ? body.entryId : null;
 
 	if (!sourceText || !proposedTranslation) {
 		return json(
-			{ error: 'Bitte gib Ausgangstext und deinen Verbesserungsvorschlag an.' },
+			{ error: 'Bitte Ausgangstext und Vorschlag eingeben.' },
 			{ status: 400 }
 		);
 	}
@@ -40,7 +47,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (!pii.ok) {
 		return json(
 			{
-				error: `Datenschutz-Schutz: ${pii.reasons.join(' · ')}. Bitte anonymisiere den Satz vor dem Absenden.`
+				error: `Datenschutz: ${pii.reasons.join(' · ')}. Bitte ohne persönliche Daten.`
 			},
 			{ status: 400 }
 		);
