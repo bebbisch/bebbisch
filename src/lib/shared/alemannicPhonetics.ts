@@ -44,6 +44,7 @@ export function normalizeAlemannicToken(token: string): string {
 	// Systematic vowel & umlaut folding
 	s = s
 		.replace(/üe/g, 'ie')
+		.replace(/ue/g, 'u')
 		.replace(/äu|eu|ei|ey|ay/g, 'ai')
 		.replace(/[üy]/g, 'i')
 		.replace(/[öä]/g, 'e')

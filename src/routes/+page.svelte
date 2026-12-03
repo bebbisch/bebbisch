@@ -13,7 +13,11 @@
 	} from '$lib/shared/offlineTranslator';
 	import { checkBsToDeOutput, checkDialectOutput } from '$lib/shared/dialectCheck';
 	import { analyzeBaselLinguistics, convertBaselStyle } from '$lib/shared/baselLinguistics';
-	import { computeLiveTranslatePlan } from '$lib/shared/liveTranslate';
+	import {
+		computeLiveTranslatePlan,
+		detectDirectionHint,
+		type DirectionHint
+	} from '$lib/shared/liveTranslate';
 	import ContributeSheet, { type SheetContext } from '$lib/components/ContributeSheet.svelte';
 	import GlossaryCard from '$lib/components/GlossaryCard.svelte';
 	import WordInspector from '$lib/components/WordInspector.svelte';
@@ -37,6 +41,7 @@
 		retried?: boolean;
 		modelName?: string;
 		matchedEntryId?: number;
+		directionHint?: DirectionHint;
 		matchedGlossary?: Entry[];
 	}
 
@@ -350,6 +355,23 @@
 		} else {
 			lastTranslatedKey = '';
 			result = null;
+		}
+	}
+
+	const activeDirectionHint = $derived.by(() => {
+		if (!result || isVerifiedSource(result.source)) return null;
+		if (result.directionHint) return result.directionHint;
+		const pool = cachedAllEntries.length > 0 ? cachedAllEntries : entries;
+		return detectDirectionHint(inputText, direction, style, pool);
+	});
+
+	function applyDirectionHint(nextDirection: Direction) {
+		direction = nextDirection;
+		selectedVariant = null;
+		inspectedWord = null;
+		lastTranslatedKey = '';
+		if (inputText.trim()) {
+			void runTranslate();
 		}
 	}
 
@@ -1088,6 +1110,31 @@
 							<div class="h-5 w-1/2 rounded-lg bg-stone-200/60"></div>
 						</div>
 					{:else if result}
+						{#if activeDirectionHint}
+							<div
+								role="note"
+								class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/90 bg-sky-50/80 px-3 py-2 text-xs text-sky-950"
+							>
+								<span class="min-w-0 flex-1">
+									Meintest du
+									<strong class="font-semibold">
+										{activeDirectionHint.suggestedDirection === 'bs-to-de'
+											? 'Basler Mundart → Hochdeutsch'
+											: 'Hochdeutsch → Basler Mundart'}
+									</strong>
+									(<span class="font-medium">{activeDirectionHint.matchedTerm}</span> =
+									<span class="font-medium">{activeDirectionHint.translatedTerm}</span>)?
+								</span>
+								<button
+									type="button"
+									onclick={() => applyDirectionHint(activeDirectionHint.suggestedDirection)}
+									class="shrink-0 rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-900 transition hover:bg-sky-100 cursor-pointer"
+								>
+									Richtung wechseln
+								</button>
+							</div>
+						{/if}
+
 						<!-- Main Translation -->
 						<p
 							class="text-xl font-semibold leading-snug tracking-tight text-basel-ink whitespace-pre-wrap transition-opacity sm:text-2xl {translating

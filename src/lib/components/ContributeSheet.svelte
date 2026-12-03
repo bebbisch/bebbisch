@@ -60,37 +60,44 @@
 	let submitting = $state(false);
 	let errorMsg = $state('');
 
-	// Hydrate fields whenever the sheet opens or context changes
+	// Hydrate fields whenever the sheet opens or context changes (never read local $state here!)
 	$effect(() => {
 		if (!open) return;
-		mode = context.mode;
-		direction = context.direction ?? 'de-to-bs';
-		style = context.style ?? 'modern';
+		const initialMode = context.mode;
+		const initialDirection = context.direction ?? 'de-to-bs';
+		const initialStyle = context.style ?? 'modern';
+
+		mode = initialMode;
+		direction = initialDirection;
+		style = initialStyle;
 		errorMsg = '';
 		submitting = false;
 		showOptional = false;
 
 		if (context.entry) {
 			sourceText = context.entry.de;
-			currentText =
-				style === 'traditional' ? context.entry.bsTraditional : context.entry.bsModern;
-			proposedText = context.mode === 'variant' ? '' : currentText;
+			const initialCurrent =
+				initialStyle === 'traditional' ? context.entry.bsTraditional : context.entry.bsModern;
+			currentText = initialCurrent;
+			proposedText = initialMode === 'variant' ? '' : initialCurrent;
 		} else {
+			const initialCurrent = (context.currentTranslation ?? '').trim();
 			sourceText = (context.sourceText ?? '').trim();
-			currentText = (context.currentTranslation ?? '').trim();
-			proposedText = context.mode === 'variant' ? '' : currentText;
+			currentText = initialCurrent;
+			proposedText = initialMode === 'variant' ? '' : initialCurrent;
 		}
 		noteText = '';
 
-		if (context.mode === 'entry') {
-			newDe = (context.prefillDe ?? context.sourceText ?? '').trim();
+		if (initialMode === 'entry') {
+			const initialDe = (context.prefillDe ?? context.sourceText ?? '').trim();
+			newDe = initialDe;
 			newModern = (context.prefillModern ?? '').trim();
 			newTraditional = (context.prefillTraditional ?? '').trim();
 			variantsModern = [];
 			variantsTraditional = [];
 			variantDraftModern = '';
 			variantDraftTrad = '';
-			entryType = newDe.includes(' ') ? 'phrase' : 'word';
+			entryType = initialDe.includes(' ') ? 'phrase' : 'word';
 			licenseAccepted = false;
 		}
 	});

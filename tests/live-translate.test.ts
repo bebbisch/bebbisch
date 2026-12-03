@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeLiveTranslatePlan } from '../src/lib/shared/liveTranslate.ts';
+import { computeLiveTranslatePlan, detectDirectionHint } from '../src/lib/shared/liveTranslate.ts';
 
 test('liveTranslate: skips empty and 1-character fragments', () => {
 	assert.deepEqual(
@@ -83,4 +83,45 @@ test('liveTranslate: skips redundant request when trimmed text is already transl
 		}),
 		{ shouldTranslate: false, delayMs: 0 }
 	);
+});
+
+test('detectDirectionHint: suggests switching direction for Basel words typed in DE box (including Nastuch ≈ Nastuech)', () => {
+	const sampleEntries = [
+		{
+			de: 'Taschentuch',
+			bsModern: 'Naselümpe',
+			bsTraditional: 'Naaseduech',
+			variantsModern: ['Täschlituech', 'Nastuech'],
+			variantsTraditional: ['Naaseduech', 'Nastuech']
+		},
+		{
+			de: 'Regenschirm',
+			bsModern: 'Schirm',
+			bsTraditional: 'Baaräbli',
+			variantsModern: ['Barabli'],
+			variantsTraditional: ['Barabli', 'Schirm']
+		}
+	];
+
+	assert.deepEqual(detectDirectionHint('Nastuch', 'de-to-bs', 'modern', sampleEntries), {
+		suggestedDirection: 'bs-to-de',
+		matchedTerm: 'Nastuech',
+		translatedTerm: 'Taschentuch'
+	});
+
+	assert.deepEqual(detectDirectionHint('Baaräbli', 'de-to-bs', 'modern', sampleEntries), {
+		suggestedDirection: 'bs-to-de',
+		matchedTerm: 'Baaräbli',
+		translatedTerm: 'Regenschirm'
+	});
+
+	// Already in the right direction -> no hint
+	assert.equal(detectDirectionHint('Taschentuch', 'de-to-bs', 'modern', sampleEntries), null);
+
+	// High German word typed in BS -> DE box -> suggests DE -> BS
+	assert.deepEqual(detectDirectionHint('Regenschirm', 'bs-to-de', 'traditional', sampleEntries), {
+		suggestedDirection: 'de-to-bs',
+		matchedTerm: 'Regenschirm',
+		translatedTerm: 'Baaräbli'
+	});
 });

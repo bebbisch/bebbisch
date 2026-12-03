@@ -8,6 +8,8 @@ import {
 	type DialectStyle
 } from '$lib/shared/dialectCheck';
 import { analyzeBaselLinguistics, convertBaselStyle } from '$lib/shared/baselLinguistics';
+import { normalizeAlemannicPhonetic, normalizeLookupText } from '$lib/shared/alemannicPhonetics';
+import { detectDirectionHint, type DirectionHint } from '$lib/shared/liveTranslate';
 import {
 	getLocalOnnxConfig,
 	isLocalOnnxConfigured,
@@ -15,7 +17,7 @@ import {
 } from './localOnnxTranslator';
 
 export type TranslationDirection = 'de-to-bs' | 'bs-to-de';
-export type { DialectStyle };
+export type { DialectStyle, DirectionHint };
 
 export type TranslationQualityStatus = 'verified' | 'unverified' | 'uncertain';
 
@@ -33,6 +35,7 @@ export interface TranslationResult {
 	retried?: boolean;
 	modelName?: string;
 	matchedEntryId?: number;
+	directionHint?: DirectionHint;
 	matchedGlossary: EntryRow[];
 	relatedEntries: EntryRow[];
 }
@@ -643,6 +646,37 @@ function parseLlmPayload(rawContent: string, style: DialectStyle): ParsedLlmOutp
 	}
 }
 
+function matchesSourceSide(
+	entry: EntryRow,
+	text: string,
+	direction: TranslationDirection
+): boolean {
+	const norm = normalizeLookupText(text);
+	if (!norm) return false;
+	const phonQuery = normalizeAlemannicPhonetic(norm);
+	const isSingleWord = !norm.includes(' ') && norm.length >= 4 && phonQuery.length >= 4;
+
+	const forms =
+		direction === 'de-to-bs'
+			? [entry.de]
+			: [
+					entry.bsModern,
+					entry.bsTraditional,
+					...(entry.variantsModern ?? []),
+					...(entry.variantsTraditional ?? [])
+				];
+
+	for (const f of forms) {
+		const fn = normalizeLookupText(f);
+		if (!fn) continue;
+		if (fn === norm) return true;
+		if (isSingleWord && !fn.includes(' ') && fn.length >= 4 && normalizeAlemannicPhonetic(fn) === phonQuery) {
+			return true;
+		}
+	}
+	return false;
+}
+
 export async function translateOnServer(
 	text: string,
 	direction: TranslationDirection,
@@ -650,8 +684,8 @@ export async function translateOnServer(
 ): Promise<TranslationResult> {
 	const { exact, glossaryWords, relatedPhrases } = await findRelevantEntries(text);
 
-	// 1. Exact Community Glossary / Phrase Match
-	if (exact) {
+	// 1. Exact Community Glossary / Phrase Match (only when matching the selected source language!)
+	if (exact && matchesSourceSide(exact, text, direction)) {
 		const translation =
 			direction === 'bs-to-de'
 				? exact.de
@@ -665,6 +699,37 @@ export async function translateOnServer(
 					? exact.bsModern
 					: exact.bsTraditional
 				: undefined;
+
+		// Merge duplicate DB entries sharing the same normalized High German term into variants
+		// and omit them from the bottom "Wörter:" chip bar.
+		const exactDeNorm = normalizeLookupText(exact.de);
+		const duplicateEntries = glossaryWords.filter(
+			(e) => e.id !== exact.id && normalizeLookupText(e.de) === exactDeNorm
+		);
+		const mergedModern = [...(exact.variantsModern ?? [])];
+		const mergedTraditional = [...(exact.variantsTraditional ?? [])];
+		for (const dup of duplicateEntries) {
+			for (const v of [dup.bsModern, ...(dup.variantsModern ?? [])]) {
+				if (
+					v &&
+					normalizeLookupText(v) !== normalizeLookupText(exact.bsModern) &&
+					!mergedModern.some((m) => normalizeLookupText(m) === normalizeLookupText(v))
+				) {
+					mergedModern.push(v);
+				}
+			}
+			for (const v of [dup.bsTraditional, ...(dup.variantsTraditional ?? [])]) {
+				if (
+					v &&
+					normalizeLookupText(v) !== normalizeLookupText(exact.bsTraditional) &&
+					!mergedTraditional.some((m) => normalizeLookupText(m) === normalizeLookupText(v))
+				) {
+					mergedTraditional.push(v);
+				}
+			}
+		}
+
+		const duplicateIds = new Set<number>([exact.id, ...duplicateEntries.map((d) => d.id)]);
 
 		const attributionSuffix =
 			exact.sourceName && exact.sourceName !== 'Bebbisch.ch Kuratiert' && exact.sourceName !== 'Bebbisch.ch Community'
@@ -685,17 +750,20 @@ export async function translateOnServer(
 			translation,
 			otherStyleTranslation,
 			variants: {
-				modern: exact.variantsModern ?? [],
-				traditional: exact.variantsTraditional ?? []
+				modern: mergedModern,
+				traditional: mergedTraditional
 			},
 			grammarNotes: baseNotes + attributionSuffix,
 			source: 'community-exact',
 			qualityStatus: 'verified',
 			matchedEntryId: exact.id,
-			matchedGlossary: glossaryWords.filter((e) => e.id !== exact.id),
-			relatedEntries: relatedPhrases.filter((e) => e.id !== exact.id)
+			matchedGlossary: glossaryWords.filter((e) => !duplicateIds.has(e.id)),
+			relatedEntries: relatedPhrases.filter((e) => !duplicateIds.has(e.id))
 		};
 	}
+
+	const hintPool = [...(exact ? [exact] : []), ...glossaryWords, ...relatedPhrases];
+	const directionHint = detectDirectionHint(text, direction, style, hintPool) ?? undefined;
 
 	// 2. Own Self-Hosted Local ONNX Model on CPU (zero external API dependency!)
 	if (isLocalOnnxConfigured()) {
@@ -733,6 +801,7 @@ export async function translateOnServer(
 					qualityStatus: check.ok ? 'unverified' : 'uncertain',
 					qualityWarnings: check.ok ? undefined : check.violations.map((v) => v.hint),
 					modelName: localRes.modelName,
+					directionHint,
 					matchedGlossary: glossaryWords,
 					relatedEntries: relatedPhrases
 				};
@@ -895,6 +964,7 @@ export async function translateOnServer(
 						qualityWarnings: qualityWarnings.length > 0 ? qualityWarnings : undefined,
 						retried,
 						modelName: activeModel,
+						directionHint,
 						matchedGlossary: glossaryWords,
 						relatedEntries: relatedPhrases
 					};
@@ -941,6 +1011,7 @@ export async function translateOnServer(
 		source: 'glossary-fallback',
 		qualityStatus: fallbackCheck.ok ? 'unverified' : 'uncertain',
 		qualityWarnings: fallbackCheck.ok ? undefined : fallbackCheck.violations.map((v) => v.hint),
+		directionHint,
 		matchedGlossary: glossaryWords,
 		relatedEntries: relatedPhrases
 	};
