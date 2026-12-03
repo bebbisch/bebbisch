@@ -9,6 +9,7 @@ import {
 	formatByT5Input,
 	inferLocalModelArch,
 	isCollapsedTranslation,
+	restoreLenitedProperNames,
 	splitClausesForRetry,
 	splitSentencesForModel,
 	type LocalModelArch
@@ -189,6 +190,10 @@ export async function translateWithLocalOnnx(params: {
 					// Preserve original clause rather than returning a hallucinated 1-word collapse
 					candidate = sentence;
 				}
+			}
+
+			if (params.direction === 'de-to-bs') {
+				candidate = restoreLenitedProperNames(sentence, candidate);
 			}
 
 			translatedParts.push(candidate);
