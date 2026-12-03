@@ -28,6 +28,7 @@ if [[ ! -f /app/data/env ]]; then
 # LLM_API_URL=https://api.publicai.co/v1
 # LLM_API_KEY=dein-api-key
 # LLM_MODEL=swiss-ai/apertus-v1.5-70b
+# LLM_FALLBACK_MODEL=swiss-ai/apertus-v1.5-8b   # Optionales Ausweichmodell bei 5xx/Timeout (bei Public AI 70b→8b automatisch aktiv; "none" deaktiviert)
 #
 # Optional: Moderation & Community-Verhalten
 # COMMUNITY_DIRECT_REVIEW=false   # true = PII-geprüfte Einträge sofort in Community-Abstimmung

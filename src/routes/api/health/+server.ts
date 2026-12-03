@@ -1,21 +1,29 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import pkg from '../../../../package.json';
 import { isOidcConfigured } from '$lib/server/auth';
 import { pingDatabase } from '$lib/server/db';
-import { isLlmConfigured } from '$lib/server/translator';
+import { isLlmConfigured, resolveFallbackModel } from '$lib/server/translator';
 
 export const GET: RequestHandler = async () => {
 	const dbStatus = await pingDatabase();
 	const ok = dbStatus !== 'error';
+	const llmModel = isLlmConfigured()
+		? process.env.LLM_MODEL?.trim() || 'Infomaniak-AI/Apertus-1.5-70B-Instruct'
+		: null;
+	const llmFallbackModel = isLlmConfigured()
+		? resolveFallbackModel(process.env.LLM_API_URL?.trim() || '', llmModel || '')
+		: null;
 
 	return json(
 		{
 			ok,
 			service: 'bebbisch',
-			version: '0.3.1',
+			version: pkg.version,
 			database: dbStatus,
 			llmConfigured: isLlmConfigured(),
-			llmModel: isLlmConfigured() ? (process.env.LLM_MODEL?.trim() || 'default') : null,
+			llmModel,
+			llmFallbackModel,
 			oidcConfigured: isOidcConfigured(),
 			timestamp: new Date().toISOString()
 		},

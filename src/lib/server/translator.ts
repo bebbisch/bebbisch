@@ -35,6 +35,24 @@ export function isLlmConfigured(): boolean {
 	return Boolean(process.env.LLM_API_URL && process.env.LLM_API_KEY);
 }
 
+/**
+ * Resolves an optional fallback model for transient 5xx/429/timeout failures.
+ * Uses LLM_FALLBACK_MODEL when set (set to "none" or "false" to disable).
+ * For Public AI's 70B model, defaults to the 8B variant automatically.
+ */
+export function resolveFallbackModel(apiUrl: string, primaryModel: string): string | null {
+	const envFallback = process.env.LLM_FALLBACK_MODEL?.trim();
+	if (envFallback !== undefined && envFallback !== '') {
+		const lower = envFallback.toLowerCase();
+		if (lower === 'none' || lower === 'false' || lower === 'off') return null;
+		return envFallback !== primaryModel ? envFallback : null;
+	}
+	if (/api\.publicai\.co/i.test(apiUrl) && primaryModel === 'swiss-ai/apertus-v1.5-70b') {
+		return 'swiss-ai/apertus-v1.5-8b';
+	}
+	return null;
+}
+
 function escapeRegExp(str: string): string {
 	return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -644,7 +662,13 @@ export async function translateOnServer(
 	// 2. OpenAI-compatible Server LLM (e.g. Apertus via Infomaniak / Public AI / Ollama)
 	const apiUrl = process.env.LLM_API_URL?.trim();
 	const apiKey = process.env.LLM_API_KEY?.trim();
-	const model = process.env.LLM_MODEL?.trim() || 'Infomaniak-AI/Apertus-1.5-70B-Instruct';
+	const primaryModel = process.env.LLM_MODEL?.trim() || 'Infomaniak-AI/Apertus-1.5-70B-Instruct';
+	const fallbackModel = apiUrl ? resolveFallbackModel(apiUrl, primaryModel) : null;
+	const candidateModels = fallbackModel ? [primaryModel, fallbackModel] : [primaryModel];
+	const llmTimeoutMs = Math.max(
+		5_000,
+		Math.min(60_000, Number(process.env.LLM_TIMEOUT_MS) || 20_000)
+	);
 
 	let llmFailureReason: string | null = null;
 
@@ -657,9 +681,9 @@ export async function translateOnServer(
 
 		type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
-		const callApi = async (messages: ChatMessage[], useJsonFormat: boolean) => {
+		const callApi = async (activeModel: string, messages: ChatMessage[], useJsonFormat: boolean) => {
 			const payload: Record<string, unknown> = {
-				model,
+				model: activeModel,
 				temperature: 0.1,
 				messages
 			};
@@ -671,71 +695,81 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.5.1 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.5.2 (https://bebbisch.ch)'
 				},
-				body: JSON.stringify(payload)
+				body: JSON.stringify(payload),
+				signal: AbortSignal.timeout(llmTimeoutMs)
 			});
 		};
 
-		try {
-			const initialMessages: ChatMessage[] = [
-				{ role: 'system', content: systemPrompt },
-				{ role: 'user', content: text }
-			];
-			let supportsJsonFormat = true;
-			let response = await callApi(initialMessages, true);
+		const initialMessages: ChatMessage[] = [
+			{ role: 'system', content: systemPrompt },
+			{ role: 'user', content: text }
+		];
 
-			// Many OpenAI-compatible / vLLM / Apertus endpoints reject response_format: json_object
-			if (!response.ok && (response.status === 400 || response.status === 422)) {
-				const errPreview = await response.text().catch(() => '');
-				console.warn(
-					`LLM returned ${response.status} with response_format, retrying without it:`,
-					errPreview.slice(0, 300)
-				);
-				supportsJsonFormat = false;
-				response = await callApi(initialMessages, false);
-			}
+		for (let modelIdx = 0; modelIdx < candidateModels.length; modelIdx++) {
+			const activeModel = candidateModels[modelIdx];
+			const hasNextFallback = modelIdx + 1 < candidateModels.length;
 
-			if (response.ok) {
-				const data = await response.json();
-				const rawContent: string = String(data?.choices?.[0]?.message?.content ?? '').trim();
-				let finalParsed = parseLlmPayload(rawContent, style);
-				let retried = false;
-				let qualityWarnings: string[] = [];
-				let qualityStatus: TranslationQualityStatus = 'unverified';
+			try {
+				let supportsJsonFormat = true;
+				let response = await callApi(activeModel, initialMessages, true);
 
-				const runOutputCheck = (candidate: string) =>
-					direction === 'de-to-bs'
-						? checkDialectOutput(candidate, style, text)
-						: checkBsToDeOutput(candidate, text, glossaryWords);
+				// Many OpenAI-compatible / vLLM / Apertus endpoints reject response_format: json_object
+				if (!response.ok && (response.status === 400 || response.status === 422)) {
+					const errPreview = await response.text().catch(() => '');
+					console.warn(
+						`LLM returned ${response.status} with response_format, retrying without it:`,
+						errPreview.slice(0, 300)
+					);
+					supportsJsonFormat = false;
+					response = await callApi(activeModel, initialMessages, false);
+				}
 
-				// Post-translation rule check (DE -> BS forbidden dialect forms; BS -> DE untranslated dialect/Helvetism words) with 1 corrective retry
-				if (finalParsed.translation) {
-					const initialCheck = runOutputCheck(finalParsed.translation);
-					if (!initialCheck.ok) {
-						retried = true;
-						const retryPrompt =
-							direction === 'de-to-bs'
-								? formatDialectRetryInstruction(initialCheck.violations)
-								: formatBsToDeRetryInstruction(initialCheck.violations);
-						const retryMessages: ChatMessage[] = [
-							...initialMessages,
-							{ role: 'assistant', content: rawContent },
-							{ role: 'user', content: retryPrompt }
-						];
+				if (response.ok) {
+					const data = await response.json();
+					const rawContent: string = String(data?.choices?.[0]?.message?.content ?? '').trim();
+					let finalParsed = parseLlmPayload(rawContent, style);
+					let retried = false;
+					let qualityWarnings: string[] = [];
+					let qualityStatus: TranslationQualityStatus = 'unverified';
 
-						try {
-							const retryResp = await callApi(retryMessages, supportsJsonFormat);
-							if (retryResp.ok) {
-								const retryData = await retryResp.json();
-								const retryRaw = String(retryData?.choices?.[0]?.message?.content ?? '').trim();
-								if (retryRaw) {
-									const retryParsed = parseLlmPayload(retryRaw, style);
-									const retryCheck = runOutputCheck(retryParsed.translation);
-									if (retryCheck.violations.length <= initialCheck.violations.length) {
-										finalParsed = retryParsed;
-										qualityWarnings = retryCheck.violations.map((v) => v.hint);
-										qualityStatus = retryCheck.ok ? 'unverified' : 'uncertain';
+					const runOutputCheck = (candidate: string) =>
+						direction === 'de-to-bs'
+							? checkDialectOutput(candidate, style, text)
+							: checkBsToDeOutput(candidate, text, glossaryWords);
+
+					// Post-translation rule check (DE -> BS forbidden dialect forms; BS -> DE untranslated dialect/Helvetism words) with 1 corrective retry
+					if (finalParsed.translation) {
+						const initialCheck = runOutputCheck(finalParsed.translation);
+						if (!initialCheck.ok) {
+							retried = true;
+							const retryPrompt =
+								direction === 'de-to-bs'
+									? formatDialectRetryInstruction(initialCheck.violations)
+									: formatBsToDeRetryInstruction(initialCheck.violations);
+							const retryMessages: ChatMessage[] = [
+								...initialMessages,
+								{ role: 'assistant', content: rawContent },
+								{ role: 'user', content: retryPrompt }
+							];
+
+							try {
+								const retryResp = await callApi(activeModel, retryMessages, supportsJsonFormat);
+								if (retryResp.ok) {
+									const retryData = await retryResp.json();
+									const retryRaw = String(retryData?.choices?.[0]?.message?.content ?? '').trim();
+									if (retryRaw) {
+										const retryParsed = parseLlmPayload(retryRaw, style);
+										const retryCheck = runOutputCheck(retryParsed.translation);
+										if (retryCheck.violations.length <= initialCheck.violations.length) {
+											finalParsed = retryParsed;
+											qualityWarnings = retryCheck.violations.map((v) => v.hint);
+											qualityStatus = retryCheck.ok ? 'unverified' : 'uncertain';
+										} else {
+											qualityWarnings = initialCheck.violations.map((v) => v.hint);
+											qualityStatus = 'uncertain';
+										}
 									} else {
 										qualityWarnings = initialCheck.violations.map((v) => v.hint);
 										qualityStatus = 'uncertain';
@@ -744,35 +778,48 @@ export async function translateOnServer(
 									qualityWarnings = initialCheck.violations.map((v) => v.hint);
 									qualityStatus = 'uncertain';
 								}
-							} else {
+							} catch {
 								qualityWarnings = initialCheck.violations.map((v) => v.hint);
 								qualityStatus = 'uncertain';
 							}
-						} catch {
-							qualityWarnings = initialCheck.violations.map((v) => v.hint);
-							qualityStatus = 'uncertain';
 						}
 					}
-				}
 
-				return {
-					...finalParsed,
-					source: 'server-llm',
-					qualityStatus,
-					qualityWarnings: qualityWarnings.length > 0 ? qualityWarnings : undefined,
-					retried,
-					modelName: model,
-					matchedGlossary: glossaryWords,
-					relatedEntries: relatedPhrases
-				};
-			} else {
-				const errBody = await response.text().catch(() => '');
-				llmFailureReason = `HTTP ${response.status} (${errBody.slice(0, 180) || response.statusText})`;
-				console.error(`Server LLM call to ${endpoint} (model=${model}) failed:`, llmFailureReason);
+					return {
+						...finalParsed,
+						source: 'server-llm',
+						qualityStatus,
+						qualityWarnings: qualityWarnings.length > 0 ? qualityWarnings : undefined,
+						retried,
+						modelName: activeModel,
+						matchedGlossary: glossaryWords,
+						relatedEntries: relatedPhrases
+					};
+				} else {
+					const errBody = await response.text().catch(() => '');
+					llmFailureReason = `HTTP ${response.status} (${errBody.slice(0, 180) || response.statusText})`;
+					console.error(`Server LLM call to ${endpoint} (model=${activeModel}) failed:`, llmFailureReason);
+					const shouldTryFallback =
+						hasNextFallback && (response.status >= 500 || response.status === 429 || response.status === 404);
+					if (shouldTryFallback) {
+						console.warn(
+							`Falling back from ${activeModel} to ${candidateModels[modelIdx + 1]} after HTTP ${response.status}`
+						);
+						continue;
+					}
+					break;
+				}
+			} catch (err) {
+				llmFailureReason = err instanceof Error ? err.message : 'Netzwerkfehler';
+				console.error(`Server LLM call to ${endpoint} (model=${activeModel}) failed:`, err);
+				if (hasNextFallback) {
+					console.warn(
+						`Falling back from ${activeModel} to ${candidateModels[modelIdx + 1]} after network/timeout error`
+					);
+					continue;
+				}
+				break;
 			}
-		} catch (err) {
-			llmFailureReason = err instanceof Error ? err.message : 'Netzwerkfehler';
-			console.error(`Server LLM call to ${endpoint} failed:`, err);
 		}
 	}
 

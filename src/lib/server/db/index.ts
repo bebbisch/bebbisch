@@ -31,7 +31,7 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-const SEED_VERSION = 'v0.5.1-bs-to-de-hochdeutsch-1';
+const SEED_VERSION = 'v0.5.2-bs-to-de-hochdeutsch-2';
 const REFRESHED_CURATED_SLUGS = new Set([
 	'bs-core-0065',
 	'bs-word-0063',
@@ -223,7 +223,12 @@ export async function getDb(): Promise<NodePgDatabase<typeof schema> | null> {
 	if (!url) return null;
 
 	if (!pool) {
-		pool = new Pool({ connectionString: url, max: 10 });
+		pool = new Pool({
+			connectionString: url,
+			max: 10,
+			connectionTimeoutMillis: 4000,
+			idleTimeoutMillis: 30000
+		});
 		dbInstance = drizzle(pool, { schema });
 	}
 
@@ -248,12 +253,26 @@ export async function pingDatabase(): Promise<'postgresql' | 'memory' | 'error'>
 	const url = resolveDatabaseUrl();
 	if (!url) return 'memory';
 	try {
-		await getDb();
-		if (pool) {
-			await pool.query('SELECT 1');
-			return 'postgresql';
+		if (!pool) {
+			pool = new Pool({
+				connectionString: url,
+				max: 10,
+				connectionTimeoutMillis: 4000,
+				idleTimeoutMillis: 30000
+			});
+			dbInstance = drizzle(pool, { schema });
 		}
-		return 'error';
+		// Trigger background schema/seed initialization without blocking /api/health
+		if (!initPromise && pool && dbInstance) {
+			const activePool = pool;
+			const activeDb = dbInstance;
+			initPromise = ensureSchemaAndSeed(activePool, activeDb).catch((err) => {
+				console.error('[bebbisch] Background DB init failed:', err);
+				initPromise = null;
+			});
+		}
+		await pool.query('SELECT 1');
+		return 'postgresql';
 	} catch {
 		return 'error';
 	}
@@ -376,6 +395,7 @@ async function ensureSchemaAndSeed(
 				await txDb
 					.update(schema.entries)
 					.set({
+						de: s.de,
 						bsModern: s.bsModern,
 						bsTraditional: s.bsTraditional,
 						variantsModern: s.variantsModern,
@@ -385,7 +405,7 @@ async function ensureSchemaAndSeed(
 					.where(
 						and(
 							eq(schema.entries.slug, s.slug),
-							eq(schema.entries.sourceName, 'Bebbisch.ch Kuratiert')
+							inArray(schema.entries.sourceName, ['Bebbisch.ch Kuratiert', 'Bebbisch.ch Erweiterung'])
 						)
 					);
 			}
