@@ -31,13 +31,16 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-const SEED_VERSION = 'v0.4.2-expanded-base-1';
+const SEED_VERSION = 'v0.5.1-bs-to-de-hochdeutsch-1';
 const REFRESHED_CURATED_SLUGS = new Set([
 	'bs-core-0065',
 	'bs-word-0063',
 	'bs-word-0064',
 	'bs-word-0087',
-	'bs-word-0093'
+	'bs-word-0093',
+	'bs-exp-0005',
+	'bs-exp-0007',
+	'bs-exp-0015'
 ]);
 
 function normalizeSeedType(raw?: string): EntryType {

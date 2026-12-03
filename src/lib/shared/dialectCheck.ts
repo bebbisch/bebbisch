@@ -418,3 +418,163 @@ export function formatDialectRetryInstruction(violations: DialectViolation[]): s
 	const bullets = violations.map((v) => `- ${v.hint}.`).join('\n');
 	return `Deine vorherige Übersetzung enthält unerwünschte Nicht-Basler oder stilfremde Formen. Korrigiere die Übersetzung vollständig und beachte dabei zwingend:\n${bullets}\nLass dabei nichts weg (Modalverben, Hilfsverben und Verneinungen beibehalten) und antworte wieder ausschliesslich im vorgegebenen JSON-Format.`;
 }
+
+export interface BsToDeGlossaryHint {
+	de: string;
+	bsModern: string;
+	bsTraditional: string;
+}
+
+const BS_TO_DE_UNTRANSLATED_RULES: Array<{ id: string; pattern: RegExp; expected: string }> = [
+	{ id: 'bs2de-velo', pattern: /(?<![\p{L}])vee?lo(?![\p{L}])/giu, expected: 'Fahrrad' },
+	{ id: 'bs2de-dram', pattern: /(?<![\p{L}])dram(?![\p{L}])/giu, expected: 'Strassenbahn' },
+	{ id: 'bs2de-billett', pattern: /(?<![\p{L}])billett(?![\p{L}])/giu, expected: 'Fahrkarte' },
+	{ id: 'bs2de-trottoir', pattern: /(?<![\p{L}])trottoir(?![\p{L}])/giu, expected: 'Gehsteig / Bürgersteig' },
+	{ id: 'bs2de-zmittag', pattern: /(?<![\p{L}])zmi(?:tt|dd)aa?g(?![\p{L}])/giu, expected: 'Mittagessen' },
+	{ id: 'bs2de-znacht', pattern: /(?<![\p{L}])znacht(?![\p{L}])/giu, expected: 'Abendessen' },
+	{ id: 'bs2de-zmorge', pattern: /(?<![\p{L}])zmorge(?![\p{L}])/giu, expected: 'Frühstück' },
+	{ id: 'bs2de-glace', pattern: /(?<![\p{L}])glace(?![\p{L}])/giu, expected: 'Eis' },
+	{ id: 'bs2de-sackmesser', pattern: /(?<![\p{L}])sackmesser(?![\p{L}])/giu, expected: 'Taschenmesser' },
+	{ id: 'bs2de-haerdoepfel', pattern: /(?<![\p{L}])hää?rd[öe]pfel(?![\p{L}])/giu, expected: 'Kartoffeln' },
+	{ id: 'bs2de-anke', pattern: /(?<![\p{L}])an(?:ke|gge)(?![\p{L}])/giu, expected: 'Butter' },
+	{ id: 'bs2de-baarabli', pattern: /(?<![\p{L}])baaräbli(?![\p{L}])/giu, expected: 'Regenschirm' },
+	{ id: 'bs2de-ghueder', pattern: /(?<![\p{L}])gh(?:ü|y|i)der(?![\p{L}])/giu, expected: 'Abfall' },
+	{ id: 'bs2de-guesel', pattern: /(?<![\p{L}])güsel(?![\p{L}])/giu, expected: 'Abfall' },
+	{ id: 'bs2de-poschte', pattern: /(?<![\p{L}])poschte(?![\p{L}])/giu, expected: 'einkaufen' },
+	{ id: 'bs2de-luege', pattern: /(?<![\p{L}])lueg(?:e|t|sch)?(?![\p{L}])/giu, expected: 'schauen' },
+	{ id: 'bs2de-briegge', pattern: /(?<![\p{L}])briegg(?:e|t|sch)?(?![\p{L}])/giu, expected: 'weinen' },
+	{ id: 'bs2de-gaern', pattern: /(?<![\p{L}])gää?rn(?![\p{L}])/giu, expected: 'gerne' },
+	{ id: 'bs2de-isch', pattern: /(?<![\p{L}])isch(?![\p{L}])/giu, expected: 'ist' },
+	{ id: 'bs2de-nid-nit', pattern: /(?<![\p{L}])(?:nid|nit|nöd)(?![\p{L}])/giu, expected: 'nicht' },
+	{ id: 'bs2de-nuet-nyt', pattern: /(?<![\p{L}])(?:nüt|nyt)(?![\p{L}])/giu, expected: 'nichts' },
+	{ id: 'bs2de-haen', pattern: /(?<![\p{L}])händ?(?![\p{L}])/giu, expected: 'haben' },
+	{ id: 'bs2de-hesch', pattern: /(?<![\p{L}])h[eä]sch(?![\p{L}])/giu, expected: 'hast' },
+	{ id: 'bs2de-bisch', pattern: /(?<![\p{L}])bisch(?![\p{L}])/giu, expected: 'bist' },
+	{ id: 'bs2de-goht', pattern: /(?<![\p{L}])(?:goht|goot)(?![\p{L}])/giu, expected: 'geht' },
+	{ id: 'bs2de-eppis', pattern: /(?<![\p{L}])(?:eppis|öppis|öbbis)(?![\p{L}])/giu, expected: 'etwas' },
+	{ id: 'bs2de-epper', pattern: /(?<![\p{L}])(?:epper|öpper)(?![\p{L}])/giu, expected: 'jemand' },
+	{ id: 'bs2de-numme', pattern: /(?<![\p{L}])numme(?![\p{L}])/giu, expected: 'nur' },
+	{ id: 'bs2de-hyt', pattern: /(?<![\p{L}])h[yü]t(?![\p{L}])/giu, expected: 'heute' },
+	{ id: 'bs2de-geschter', pattern: /(?<![\p{L}])geschter(?![\p{L}])/giu, expected: 'gestern' },
+	{ id: 'bs2de-ych', pattern: /(?<![\p{L}])ych(?![\p{L}])/giu, expected: 'ich' },
+	{ id: 'bs2de-myr', pattern: /(?<![\p{L}])myr(?![\p{L}])/giu, expected: 'wir' }
+];
+
+const GERMAN_HOMONYM_SKIP = new Set([
+	'schaffe',
+	'schafft',
+	'lang',
+	'halt',
+	'mal',
+	'sicher',
+	'gut',
+	'aber',
+	'oder',
+	'also',
+	'noch',
+	'doch',
+	'schon',
+	'denn',
+	'weil',
+	'wenn',
+	'dass',
+	'tram',
+	'bus',
+	'zug',
+	'fasnacht',
+	'basel',
+	'rhein'
+]);
+
+function escapeRegexLiteral(str: string): string {
+	return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Checks a BS -> DE translation output for untranslated Basel dialect words
+ * or Swiss Helvetisms (e.g. «Velo» left untranslated instead of «Fahrrad»).
+ */
+export function checkBsToDeOutput(
+	output: string,
+	sourceText?: string,
+	glossaryTerms?: BsToDeGlossaryHint[]
+): DialectCheckResult {
+	const text = output.trim();
+	if (!text) return { ok: true, violations: [] };
+
+	const violations: DialectViolation[] = [];
+	const seenKeys = new Set<string>();
+	const src = (sourceText ?? '').trim();
+
+	// 1. Built-in unmistakable dialect / Helvetism leftovers in Hochdeutsch output
+	for (const rule of BS_TO_DE_UNTRANSLATED_RULES) {
+		rule.pattern.lastIndex = 0;
+		const match = rule.pattern.exec(text);
+		if (match) {
+			const found = match[0];
+			addViolation(violations, seenKeys, {
+				ruleId: rule.id,
+				found,
+				expected: rule.expected,
+				hint: `Übersetze «${found}» ins Hochdeutsche: verwende «${rule.expected}» statt «${found}»`,
+				scope: 'both'
+			});
+		}
+	}
+
+	// 2. Dynamic glossary check: if a matched glossary dialect word appeared in sourceText
+	//    and was copied verbatim into the Hochdeutsch output instead of its German translation
+	if (src && glossaryTerms && glossaryTerms.length > 0) {
+		for (const term of glossaryTerms) {
+			const de = term.de?.trim();
+			if (!de) continue;
+			const deLower = de.toLowerCase();
+			const candidates = [term.bsModern, term.bsTraditional]
+				.map((s) => s?.trim())
+				.filter((s): s is string => Boolean(s) && s.length >= 3 && !/\s/.test(s));
+
+			for (const bsWord of candidates) {
+				const bsLower = bsWord.toLowerCase();
+				if (bsLower === deLower) continue;
+				if (GERMAN_HOMONYM_SKIP.has(bsLower)) continue;
+				// Skip inflected German verb stems like «fahre» vs «fahren», «laufe» vs «laufen»
+				if (deLower.startsWith(bsLower) || bsLower.startsWith(deLower)) continue;
+				if (deLower.includes(bsLower)) continue;
+
+				const wordRe = new RegExp(`(?<![\\p{L}])${escapeRegexLiteral(bsWord)}(?![\\p{L}])`, 'iu');
+				if (!wordRe.test(src)) continue;
+
+				const outMatch = wordRe.exec(text);
+				if (!outMatch) continue;
+
+				const deRe = new RegExp(`(?<![\\p{L}])${escapeRegexLiteral(de)}(?![\\p{L}])`, 'iu');
+				if (deRe.test(text)) continue;
+
+				// Avoid duplicating a violation already flagged by built-in rules for the same found word
+				if (violations.some((v) => v.found.toLowerCase() === outMatch[0].toLowerCase())) continue;
+
+				addViolation(violations, seenKeys, {
+					ruleId: `bs2de-glossary-${bsLower}`,
+					found: outMatch[0],
+					expected: de,
+					hint: `Übersetze «${outMatch[0]}» gemäss Wörterbuch ins Hochdeutsche: verwende «${de}» statt «${outMatch[0]}»`,
+					scope: 'both'
+				});
+			}
+		}
+	}
+
+	return {
+		ok: violations.length === 0,
+		violations
+	};
+}
+
+/**
+ * Formats concrete retry instructions for BS -> DE when dialect/Helvetism words were left untranslated.
+ */
+export function formatBsToDeRetryInstruction(violations: DialectViolation[]): string {
+	const bullets = violations.map((v) => `- ${v.hint}.`).join('\n');
+	return `Deine vorherige Übersetzung ins Hochdeutsche enthält noch unübersetzte Mundart- oder Schweizer Wörter. Korrigiere die Übersetzung vollständig in allgemeines Hochdeutsch (mit «ss» statt «ß») und beachte dabei zwingend:\n${bullets}\nLass dabei nichts weg und antworte wieder ausschliesslich im vorgegebenen JSON-Format.`;
+}
+

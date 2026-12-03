@@ -1,7 +1,9 @@
 import type { EntryRow } from './db/schema';
 import { findRelevantEntries } from './db';
 import {
+	checkBsToDeOutput,
 	checkDialectOutput,
+	formatBsToDeRetryInstruction,
 	formatDialectRetryInstruction,
 	type DialectStyle
 } from '$lib/shared/dialectCheck';
@@ -94,9 +96,15 @@ export function buildSystemPrompt(
 - Einheitlichen Stil im ganzen Satz durchhalten (im Traditionellen z. B. durchgehend «ych», «nit», «kai» — niemals im selben Satz zwischen «ych» und «ich» oder «nit» und «nid» wechseln).
 - Einzelwörter und regionale Eigennamen ins Baseldeutsche übertragen, sofern eine gebräuchliche Basler Form existiert (z. B. «Riehen» → «Rieche», «Marienkäfer» → «Himmelstierli / Jeesusdierli», «Johannisbeere» → «Santihanstrübeli / Santihanstryybel»).`;
 
-	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baseldütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).
+	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baseldütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in klares, allgemeines Hochdeutsch (Standarddeutsch, mit «ss» statt «ß»).
 
 Wichtige Regeln für BS → DE (unbedingt einhalten!):
+- Übersetze auch typisch schweizerdeutsche bzw. helvetische Alltagswörter konsequent ins allgemeine Hochdeutsch — übernimm sie NIEMALS unübersetzt aus dem Dialekt:
+  • «Velo / Veelo» → «Fahrrad», «Dram» → «Strassenbahn», «Billett» → «Fahrkarte», «Trottoir» → «Gehsteig / Bürgersteig»
+  • «Zmittag / Zmiddaag» → «Mittagessen», «Znacht» → «Abendessen», «Zmorge» → «Frühstück», «Glace» → «Eis»
+  • «Häärdepfel / Härdöpfel» → «Kartoffeln», «Angge / Anke» → «Butter», «Baaräbli» → «Regenschirm», «Sackmesser» → «Taschenmesser»
+  • «poschte» → «einkaufen», «schaffe» → «arbeiten», «luege» → «schauen», «briegge» → «weinen», «zyygle / zügle» → «umziehen»
+  • Wenn unten in den verbindlichen Glossar-Begriffen eine hochdeutsche Entsprechung steht (z. B. «Velo» → Fahrrad), MUSS diese hochdeutsche Form zwingend verwendet werden.
 - Person, Numerus und Aktiv/Passiv EXAKT beibehalten! Löse alemannische Verschmelzungen (Enklise/Klisis) korrekt auf:
   • «hanis» / «han i s» = «habe ich es» (1. Person Aktiv, NIEMALS Passiv «ist es»!)
   • «hani» / «han i» = «habe ich», «heschs» = «hast du es», «hets» = «hat es», «häns» = «haben sie/wir es»
@@ -663,7 +671,7 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.5.0 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.5.1 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});
@@ -696,12 +704,20 @@ export async function translateOnServer(
 				let qualityWarnings: string[] = [];
 				let qualityStatus: TranslationQualityStatus = 'unverified';
 
-				// Post-translation rule check for DE -> BS with 1 corrective retry
-				if (direction === 'de-to-bs' && finalParsed.translation) {
-					const initialCheck = checkDialectOutput(finalParsed.translation, style, text);
+				const runOutputCheck = (candidate: string) =>
+					direction === 'de-to-bs'
+						? checkDialectOutput(candidate, style, text)
+						: checkBsToDeOutput(candidate, text, glossaryWords);
+
+				// Post-translation rule check (DE -> BS forbidden dialect forms; BS -> DE untranslated dialect/Helvetism words) with 1 corrective retry
+				if (finalParsed.translation) {
+					const initialCheck = runOutputCheck(finalParsed.translation);
 					if (!initialCheck.ok) {
 						retried = true;
-						const retryPrompt = formatDialectRetryInstruction(initialCheck.violations);
+						const retryPrompt =
+							direction === 'de-to-bs'
+								? formatDialectRetryInstruction(initialCheck.violations)
+								: formatBsToDeRetryInstruction(initialCheck.violations);
 						const retryMessages: ChatMessage[] = [
 							...initialMessages,
 							{ role: 'assistant', content: rawContent },
@@ -715,7 +731,7 @@ export async function translateOnServer(
 								const retryRaw = String(retryData?.choices?.[0]?.message?.content ?? '').trim();
 								if (retryRaw) {
 									const retryParsed = parseLlmPayload(retryRaw, style);
-									const retryCheck = checkDialectOutput(retryParsed.translation, style, text);
+									const retryCheck = runOutputCheck(retryParsed.translation);
 									if (retryCheck.violations.length <= initialCheck.violations.length) {
 										finalParsed = retryParsed;
 										qualityWarnings = retryCheck.violations.map((v) => v.hint);
@@ -766,7 +782,9 @@ export async function translateOnServer(
 		fallback.grammarNotes = 'Server-KI kurzzeitig nicht erreichbar – über Wörterbuch & Basisregeln übersetzt.';
 	}
 	const fallbackCheck =
-		direction === 'de-to-bs' ? checkDialectOutput(fallback.translation, style, text) : { ok: true, violations: [] };
+		direction === 'de-to-bs'
+			? checkDialectOutput(fallback.translation, style, text)
+			: checkBsToDeOutput(fallback.translation, text, glossaryWords);
 	return {
 		...fallback,
 		variants: { modern: [], traditional: [] },

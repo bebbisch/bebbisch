@@ -1028,11 +1028,19 @@
 												? 'border-basel-ink bg-basel-ink text-white'
 												: 'border-hairline bg-white text-stone-700 hover:border-stone-400'}"
 										>
-											<span class={active ? 'text-stone-300' : 'text-stone-400'}>{term.de}</span>
-											<span>→</span>
-											<strong class="font-semibold">
-												{style === 'traditional' ? term.bsTraditional : term.bsModern}
-											</strong>
+											{#if direction === 'bs-to-de'}
+												<span class={active ? 'text-stone-300' : 'text-stone-400'}>
+													{style === 'traditional' ? term.bsTraditional : term.bsModern}
+												</span>
+												<span>→</span>
+												<strong class="font-semibold">{term.de}</strong>
+											{:else}
+												<span class={active ? 'text-stone-300' : 'text-stone-400'}>{term.de}</span>
+												<span>→</span>
+												<strong class="font-semibold">
+													{style === 'traditional' ? term.bsTraditional : term.bsModern}
+												</strong>
+											{/if}
 											{#if varCount > 0}
 												<span
 													class="rounded-full px-1.5 text-[10px] font-bold {active

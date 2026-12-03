@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { checkDialectOutput, formatDialectRetryInstruction } from '../src/lib/shared/dialectCheck.ts';
+import {
+	checkBsToDeOutput,
+	checkDialectOutput,
+	formatBsToDeRetryInstruction,
+	formatDialectRetryInstruction
+} from '../src/lib/shared/dialectCheck.ts';
 import { bestChrF, computeChrF, isExactMatch } from '../src/lib/shared/evalMetrics.ts';
 import { appendEntryToGoldenEval, toGoldenEvalRecord } from '../src/lib/server/evalSync.ts';
 
@@ -346,3 +351,46 @@ test('evalSync: appends and deduplicates verified entries in JSONL file', async 
 		await fs.rm(tmpDir, { recursive: true, force: true });
 	}
 });
+
+test('checkBsToDeOutput: catches untranslated Velo/Helvetisms and glossary terms without false positives on German verb stems', () => {
+	const matchedGlossary = [
+		{ de: 'Fahrrad', bsModern: 'Velo', bsTraditional: 'Veelo' },
+		{ de: 'fahren', bsModern: 'fahre', bsTraditional: 'faare' },
+		{ de: 'Treppe', bsModern: 'Stääge', bsTraditional: 'Stääge' }
+	];
+
+	// Reported bug: "Ich fahr gärn Velo." -> "Ich fahre gerne Velo."
+	const bad = checkBsToDeOutput('Ich fahre gerne Velo.', 'Ich fahr gärn Velo.', matchedGlossary);
+	assert.equal(bad.ok, false);
+	assert.ok(
+		bad.violations.some((v) => v.found === 'Velo' && v.expected === 'Fahrrad'),
+		`Expected Velo -> Fahrrad violation, got: ${JSON.stringify(bad.violations)}`
+	);
+	const retry = formatBsToDeRetryInstruction(bad.violations);
+	assert.match(retry, /Fahrrad/);
+	assert.match(retry, /Velo/);
+
+	// Proper High German output must pass cleanly even though "fahre" is in glossary for "fahren"
+	const good = checkBsToDeOutput('Ich fahre gerne Fahrrad.', 'Ich fahr gärn Velo.', matchedGlossary);
+	assert.equal(good.ok, true, `Unexpected violations: ${JSON.stringify(good.violations)}`);
+
+	// Dynamic glossary term left untranslated ("Stääge" instead of "Treppe")
+	const badGlossary = checkBsToDeOutput(
+		'Pass auf der Stääge auf.',
+		'Pass uf dr Stääge uf.',
+		matchedGlossary
+	);
+	assert.equal(badGlossary.ok, false);
+	assert.ok(badGlossary.violations.some((v) => v.found === 'Stääge' && v.expected === 'Treppe'));
+
+	// Untranslated Billett / Dram / Zmittag
+	const badHelvetisms = checkBsToDeOutput(
+		'Ich habe mein Billett im Dram vor dem Zmittag verloren.',
+		'Ich ha mis Billett im Dram vor em Zmittag verlore.'
+	);
+	assert.equal(badHelvetisms.ok, false);
+	assert.ok(badHelvetisms.violations.some((v) => v.expected === 'Fahrkarte'));
+	assert.ok(badHelvetisms.violations.some((v) => v.expected === 'Strassenbahn'));
+	assert.ok(badHelvetisms.violations.some((v) => v.expected === 'Mittagessen'));
+});
+
