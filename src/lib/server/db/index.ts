@@ -28,7 +28,7 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-const SEED_VERSION = 'v0.3.0-open-seed-1';
+const SEED_VERSION = 'v0.3.1-open-seed-2';
 
 function normalizeSeedType(raw?: string): EntryType {
 	if (raw === 'word' || raw === 'idiom' || raw === 'phrase') return raw;
@@ -496,7 +496,7 @@ function extractSearchTokens(text: string): string[] {
 			unique.push(token);
 		}
 	}
-	return unique.slice(0, 24);
+	return unique.slice(0, 40);
 }
 
 /**
@@ -536,10 +536,10 @@ export async function findRelevantEntries(text: string): Promise<{
 			);
 		}
 
-		// Token-level ILIKE lookup (capped at 12 longest/most informative tokens)
+		// Token-level ILIKE lookup (capped at 20 tokens so longer messages still match contractions like hanis/ases/sott/längt)
 		const rankedTokens = [...tokens]
-			.sort((a, b) => b.length - a.length)
-			.slice(0, 12);
+			.filter((t) => t.length >= 3)
+			.slice(0, 20);
 
 		for (const tok of rankedTokens) {
 			const p = `%${tok}%`;

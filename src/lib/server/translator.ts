@@ -42,18 +42,20 @@ function buildSystemPrompt(
 	examplePhrases: EntryRow[]
 ): string {
 	const glossaryLines = glossaryWords
-		.slice(0, 14)
-		.map(
-			(w) =>
-				`- ${w.de} → Modern: «${w.bsModern}» | Traditionell: «${w.bsTraditional}»${w.notes ? ` (${w.notes.slice(0, 90)})` : ''}`
+		.slice(0, 16)
+		.map((w) =>
+			direction === 'bs-to-de'
+				? `- «${w.bsModern}»${w.bsTraditional !== w.bsModern ? ` / «${w.bsTraditional}»` : ''} → ${w.de}${w.notes ? ` (${w.notes.slice(0, 90)})` : ''}`
+				: `- ${w.de} → Modern: «${w.bsModern}» | Traditionell: «${w.bsTraditional}»${w.notes ? ` (${w.notes.slice(0, 90)})` : ''}`
 		)
 		.join('\n');
 
 	const exampleLines = examplePhrases
 		.slice(0, 6)
-		.map(
-			(e) =>
-				`- DE: "${e.de}" | Modernes Baslerdütsch: "${e.bsModern}" | Traditionelles Baseldytsch: "${e.bsTraditional}"`
+		.map((e) =>
+			direction === 'bs-to-de'
+				? `- BS (Modern): "${e.bsModern}" | BS (Trad.): "${e.bsTraditional}" → DE: "${e.de}"`
+				: `- DE: "${e.de}" | Modernes Baslerdütsch: "${e.bsModern}" | Traditionelles Baseldytsch: "${e.bsTraditional}"`
 		)
 		.join('\n');
 
@@ -71,10 +73,28 @@ function buildSystemPrompt(
 - Klar baslerische Morphologie & Lautung: «nid/nit» (nie Zürcher «nöd»), «goht/stoh» (nie «gaht/stah»), «du hesch» (nie «häsch»), «mir/ihr/si hän» (nie «händ»), «sage/gsait» (statt Zürcher «säge»), «sii/gsii», «öppis/öpper».
 - Keine künstliche Archaik, aber eindeutig Basler Färbung (kein Züritüütsch, kein Berner l-Vokalismus wie «Schueu/Choufe»).`;
 
+	const bsToDeRules = `Übersetze den gegebenen baseldeutschen Text (modernes Baslerdütsch oder traditionelles Baseldytsch) sinngemäss, präzise und grammatisch treu in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).
+
+Wichtige Regeln für BS → DE (unbedingt einhalten!):
+- Person, Numerus und Aktiv/Passiv EXAKT beibehalten! Löse alemannische Verschmelzungen (Enklise/Klisis) korrekt auf:
+  • «hanis» / «han i s» = «habe ich es» (1. Person Aktiv, NIEMALS Passiv «ist es»!)
+  • «hani» / «han i» = «habe ich», «heschs» = «hast du es», «hets» = «hat es», «häns» = «haben sie/wir es»
+  • «bini» = «bin ich», «ischs» = «ist es», «gits» = «gibt es», «chani/kani» = «kann ich», «muessi» = «muss ich»
+  • «ases» / «ass es» / «dasses» = «dass es» («ass» = Konjunktion «dass»)
+  • «woni» = «als ich / wo ich»
+- Modalverben und Bedeutung präzise treffen:
+  • «sott» / «sött» / «sett» = «sollte» (Konjunktiv II von «sollen» — NIEMALS «darf»!)
+  • «dörf» / «derf» = «darf», «muess» = «muss», «cha/ka» = «kann»
+  • «längt» = «reicht / genügt», «ygstellt/igstellt» = «eingestellt», «sprütze» = «spritzen», «fürs erschte» = «fürs Erste / vorerst»
+- Zahlen, Uhrzeiten & Einheiten NIEMALS verfälschen:
+  • Im Schweizer Alltag bedeuten «20h», «um 20h», «am 20i», «am 8i», «am halbi sibni» UHRZEITEN («um 20 Uhr», «um 8 Uhr», «um 6:30 Uhr») — übersetze «20h» bei Zeitplänen/Tageszeiten NIEMALS als «20 Stunden»!
+  • Nur wenn klar eine Dauer gemeint ist (z. B. «2 Stund lang»), übersetze als Stunden.
+- Lass nichts weg und dichte nichts hinzu.`;
+
 	const task =
 		direction === 'de-to-bs'
 			? `Übersetze den gegebenen hochdeutschen Text ins Baseldeutsche.\n${styleRules}`
-			: `Übersetze den gegebenen baseldeutschen Text (modernes Baslerdütsch oder traditionelles Baseldytsch) präzise in natürliches Schweizer Standarddeutsch (ohne ß, immer ss).`;
+			: bsToDeRules;
 
 	return `Du bist die Übersetzungs-Engine von Bebbisch.ch, einer offenen Community-Plattform für Basler Mundart.
 ${task}
@@ -87,7 +107,7 @@ Antworte ausschliesslich als valides JSON-Objekt mit genau diesen Schlüsseln:
 {
   "translation": "Hauptübersetzung",
   "otherStyleTranslation": "Bei DE→BS: die jeweils andere Basler Variante (Modern bzw. Traditionell). Bei BS→DE: leerer String",
-  "grammarNotes": "Kurzer, hilfreicher Hinweis zu Basler Lautung, Wortschatz oder Grammatik (1-2 Sätze auf Deutsch)"
+  "grammarNotes": "1–2 kurze, fachlich korrekte Sätze zu tatsächlich im Eingabetext vorkommenden Basler Wörtern oder Formen (z. B. Verschmelzungen, Lautung, Wortschatz). Erfinde NIEMALS Wörter oder Regeln, die nicht im Text stehen."
 }`;
 }
 
@@ -117,13 +137,18 @@ function ruleBasedFallback(
 			}
 		}
 
-		// Essential Basel function words for BS -> DE fallback
+		// Essential Basel function words & spoken contractions (Klisis) for BS -> DE fallback
 		const baseBsToDe: Array<[string, string]> = [
 			['danggscheen vyylmol', 'vielen Dank'],
 			['merci vilmol', 'vielen Dank'],
+			['mol fürs erschte', 'mal fürs Erste'],
+			['fürs erschte', 'fürs Erste'],
+			['fyrs eerschte', 'fürs Erste'],
 			['danggscheen', 'danke'],
 			['baseldytsch', 'Baseldeutsch'],
 			['baslerdütsch', 'Baseldeutsch'],
+			['bürofänschter', 'Bürofenster'],
+			['fänschter', 'Fenster'],
 			['häärdepfel', 'Kartoffeln'],
 			['härdöpfel', 'Kartoffeln'],
 			['baaräbli', 'Regenschirm'],
@@ -131,9 +156,14 @@ function ruleBasedFallback(
 			['nomidaag', 'Nachmittag'],
 			['noomidaag', 'Nachmittag'],
 			['wuchenänd', 'Wochenende'],
+			['yygstellt', 'eingestellt'],
+			['ygstellt', 'eingestellt'],
+			['igstellt', 'eingestellt'],
+			['sprütze', 'spritzen'],
 			['geschter', 'gestern'],
 			['friener', 'früher'],
 			['früener', 'früher'],
+			['solang', 'solange'],
 			['scheen', 'schön'],
 			['dringge', 'trinken'],
 			['poschte', 'einkaufen'],
@@ -141,6 +171,25 @@ function ruleBasedFallback(
 			['briegge', 'weinen'],
 			['kunnsch', 'kommst'],
 			['chunsch', 'kommst'],
+			['bi euch', 'bei euch'],
+			['byy aich', 'bei euch'],
+			['hanis', 'habe ich es'],
+			['hani', 'habe ich'],
+			['heschs', 'hast du es'],
+			['hets', 'hat es'],
+			['bini', 'bin ich'],
+			['ischs', 'ist es'],
+			['gits', 'gibt es'],
+			['chani', 'kann ich'],
+			['muessi', 'muss ich'],
+			['wotti', 'will ich'],
+			['woni', 'als ich'],
+			['ases', 'dass es'],
+			['dasses', 'dass es'],
+			['sott', 'sollte'],
+			['sött', 'sollte'],
+			['sett', 'sollte'],
+			['längt', 'reicht'],
 			['gsyy', 'gewesen'],
 			['gsii', 'gewesen'],
 			['goot', 'geht'],
@@ -151,6 +200,8 @@ function ruleBasedFallback(
 			['het', 'hat'],
 			['eppis', 'etwas'],
 			['öppis', 'etwas'],
+			['öbbis', 'etwas'],
+			['ebbis', 'etwas'],
 			['epper', 'jemand'],
 			['öpper', 'jemand'],
 			['niemer', 'niemand'],
@@ -514,7 +565,7 @@ export async function translateOnServer(
 		const callApi = async (useJsonFormat: boolean) => {
 			const payload: Record<string, unknown> = {
 				model,
-				temperature: 0.2,
+				temperature: 0.1,
 				messages: [
 					{ role: 'system', content: systemPrompt },
 					{ role: 'user', content: text }
@@ -528,7 +579,7 @@ export async function translateOnServer(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.3.0 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.3.1 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload)
 			});

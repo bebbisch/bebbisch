@@ -1498,5 +1498,50 @@
     "notes": "«nid drus cho» / «nit druus koo» (= etwas nicht verstehen) ist die idiomatischste Form im Alltag.",
     "source_name": "Bebbisch.ch Kuratiert",
     "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0101",
+    "entry_type": "phrase",
+    "de": "Bei euch habe ich es so eingestellt, dass es nicht ans Fenster spritzen sollte.",
+    "bs_modern": "Bi euch hanis so ygstellt, ases nid ans Fänschter sott sprütze.",
+    "bs_traditional": "Byy aich han i s so yygstellt, ass es nit ans Fänschter sett spritze.",
+    "variants": {
+      "bs_modern": ["Bi euch hani s so igstellt, dass es nid ans Fänschter sött sprütze."],
+      "bs_traditional": ["Byy euch hanis so yygstellt, ases nit ans Fänschter sott spritze."]
+    },
+    "grammar_tags": ["klisis", "konjunktiv", "entrundung"],
+    "notes": "Typische Basler Verschmelzungen: «hanis» = habe ich es (Aktiv!), «ases» = dass es, «sott / sett» = sollte.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0102",
+    "entry_type": "phrase",
+    "de": "Die Anlage läuft täglich um 20 Uhr für 30 Minuten, das reicht fürs Erste.",
+    "bs_modern": "D Aalag lauft täglich am 20h für 30 Minute, das längt mol fürs erschte.",
+    "bs_traditional": "D Aalaag lauft dääglig am 20h fyr 30 Minuute, das längt mool fyrs eerschte.",
+    "variants": {
+      "bs_modern": ["D Alag lauft jede Daag am 8i z Obe für e halbi Stund, das längt fürs erschte."],
+      "bs_traditional": ["D Aalaag lauft jeede Daag am achti z Oobe fyr e halbi Stund, das längt fyrs eerschte."]
+    },
+    "grammar_tags": ["zeit", "lexik", "klisis"],
+    "notes": "«20h» / «am 20i» bedeutet die Uhrzeit 20:00 Uhr (nicht 20 Stunden!). «längt» = reicht/genügt.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
+  },
+  {
+    "id": "bs-core-0103",
+    "entry_type": "phrase",
+    "de": "Solange niemand etwas verschiebt, sollte alles gut funktionieren.",
+    "bs_modern": "Solang niemer öbbis verschiebt, sott alles guet funktioniere.",
+    "bs_traditional": "So lang niemer ebbis verschiebt, sett alles guet funggzioniere.",
+    "variants": {
+      "bs_modern": ["Solang niemert öppis verstellt, sött alles klappe."],
+      "bs_traditional": ["So lang niemer eppis verschiebt, sott alles guet goo."]
+    },
+    "grammar_tags": ["modalverb", "entrundung", "pronomen"],
+    "notes": "«niemer» = niemand, «öbbis / ebbis» = etwas, «sott / sett» = sollte.",
+    "source_name": "Bebbisch.ch Kuratiert",
+    "source_license": "CC BY-SA 4.0"
   }
 ]
