@@ -148,11 +148,12 @@
 			<a
 				href="/trainieren"
 				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition {page.url.pathname.startsWith('/trainieren')
-					? 'text-basel-ink'
+					? 'bg-amber-50/90 text-amber-950'
 					: 'text-stone-600 hover:text-basel-ink'}"
 			>
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+					<path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h9a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
+					<path stroke-linecap="round" stroke-linejoin="round" d="M8 17v1a2 2 0 002 2h8a2 2 0 002-2v-7a2 2 0 00-2-2h-1" />
 				</svg>
 				<span>Trainieren</span>
 			</a>

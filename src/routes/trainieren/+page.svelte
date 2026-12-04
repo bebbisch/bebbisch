@@ -85,7 +85,7 @@
 	let todayCount = $state(0);
 
 	// Focus refs
-	let primaryInputEl = $state<HTMLInputElement | null>(null);
+	let primaryInputEl = $state<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
 	function todayStamp(): string {
 		return new Date().toISOString().slice(0, 10);
@@ -503,6 +503,13 @@
 		}
 	}
 
+	function handlePromptTextareaKeydown(e: KeyboardEvent) {
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			void submitPromptCard();
+		}
+	}
+
 	function handleWindowKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') {
 			if (activeTab === 'review') {
@@ -513,6 +520,20 @@
 				}
 			} else if (currentPrompt) {
 				skipCurrentPrompt();
+			}
+			return;
+		}
+
+		// Fast keyboard review flow on the Prüfen tab when not typing in an input
+		if (activeTab === 'review' && currentReview && !reviewEditing && !submitting) {
+			const tag = (e.target as HTMLElement | null)?.tagName;
+			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				void approveCurrentReview();
+			} else if (e.key.toLowerCase() === 'e') {
+				e.preventDefault();
+				openReviewEdit();
 			}
 		}
 	}
@@ -769,20 +790,31 @@
 								>
 									<span>Modernes Baseldütsch</span>
 									{#if styleChoice === 'both'}
-										<span class="font-normal text-stone-400">mind. ein Feld ausfüllen</span>
+										<span class="font-normal text-stone-400">Tab fürs nächste Feld · mind. 1 Feld</span>
 									{/if}
 								</label>
-								<input
-									id="train-modern"
-									bind:this={primaryInputEl}
-									bind:value={inputModern}
-									type="text"
-									autocomplete="off"
-									placeholder={currentPrompt.entryType === 'phrase'
-										? 'So würdest du den Satz im Alltag sagen…'
-										: 'z. B. Schlüsselbund auf Baseldütsch…'}
-									class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
-								/>
+								{#if currentPrompt.entryType === 'phrase'}
+									<textarea
+										id="train-modern"
+										bind:this={primaryInputEl}
+										bind:value={inputModern}
+										onkeydown={handlePromptTextareaKeydown}
+										rows="2"
+										autocomplete="off"
+										placeholder="So würdest du den Satz im Alltag sagen…"
+										class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
+									></textarea>
+								{:else}
+									<input
+										id="train-modern"
+										bind:this={primaryInputEl}
+										bind:value={inputModern}
+										type="text"
+										autocomplete="off"
+										placeholder="z. B. wie sagst du das auf Baseldütsch?"
+										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
+									/>
+								{/if}
 							</div>
 						{/if}
 
@@ -795,16 +827,37 @@
 									<span>Traditionelles Baseldytsch</span>
 									<span class="font-normal text-stone-400">Entrundung · k-Anlaut · Lenisierung</span>
 								</label>
-								{#if styleChoice === 'traditional'}
+								{#if currentPrompt.entryType === 'phrase'}
+									{#if styleChoice === 'traditional'}
+										<textarea
+											id="train-trad"
+											bind:this={primaryInputEl}
+											bind:value={inputTraditional}
+											onkeydown={handlePromptTextareaKeydown}
+											rows="2"
+											autocomplete="off"
+											placeholder="Satz im traditionellen Baseldytsch…"
+											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+										></textarea>
+									{:else}
+										<textarea
+											id="train-trad"
+											bind:value={inputTraditional}
+											onkeydown={handlePromptTextareaKeydown}
+											rows="2"
+											autocomplete="off"
+											placeholder="Optional – falls du auch die traditionelle Form kennst…"
+											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+										></textarea>
+									{/if}
+								{:else if styleChoice === 'traditional'}
 									<input
 										id="train-trad"
 										bind:this={primaryInputEl}
 										bind:value={inputTraditional}
 										type="text"
 										autocomplete="off"
-										placeholder={currentPrompt.entryType === 'phrase'
-											? 'Satz im traditionellen Baseldytsch…'
-											: 'Wort im traditionellen Baseldytsch…'}
+										placeholder="Wort im traditionellen Baseldytsch…"
 										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 									/>
 								{:else}
@@ -1119,26 +1172,31 @@
 						<button
 							type="button"
 							onclick={skipCurrentReview}
-							class="inline-flex min-h-10 items-center rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+							class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 						>
-							Überspringen
+							<span>Überspringen</span>
+							<span class="hidden text-[10px] font-normal text-stone-400 sm:inline">Esc</span>
 						</button>
 
 						<div class="flex items-center gap-2">
 							<button
 								type="button"
 								onclick={openReviewEdit}
-								class="inline-flex min-h-10 items-center rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
+								title="Verbesserung vorschlagen (Taste E)"
+								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
 							>
-								✎ Verbessern
+								<span>✎ Verbessern</span>
+								<span class="hidden text-[10px] font-normal text-stone-400 sm:inline">E</span>
 							</button>
 							<button
 								type="button"
 								onclick={approveCurrentReview}
 								disabled={submitting}
+								title="Als echtes Baseldeutsch bestätigen (Enter)"
 								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-800 disabled:opacity-40 cursor-pointer"
 							>
 								<span>✓ Passt</span>
+								<span class="hidden text-[10px] font-normal text-emerald-200 sm:inline">↵</span>
 							</button>
 						</div>
 					</div>

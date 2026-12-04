@@ -34,25 +34,27 @@
 					<strong>Wörterbuch-Treffer &amp; Offline:</strong> Direkt beantwortet, ohne Daten an Dritte.
 				</li>
 				<li>
-					<strong>Online-KI:</strong> Freie Texte werden verschlüsselt (HTTPS) übersetzt und nicht
-					gespeichert. Bitte gib hier keine streng vertraulichen Daten ein.
+					<strong>Eigenes Server-Modell (Online):</strong> Freie Texte werden verschlüsselt (HTTPS) direkt
+					auf diesem Server durch unser eigenes Open-Source-Sprachmodell (<code>Bebbisch-MT</code>) übersetzt –
+					ohne fremde KI-Anbieter und ohne Speicherung der Eingabetexte.
 				</li>
 				<li>
-					<strong>Lokal-Modus:</strong> Das Sprachmodell läuft 100 % auf deinem Gerät — kein Text
-					verlässt deinen Browser.
+					<strong>Lokal-Modus (Offline im Browser):</strong> Das Sprachmodell läuft 100 % auf deinem Gerät
+					(WebGPU/WASM) — kein Text verlässt deinen Browser.
 				</li>
 				<li>
-					<strong>App-Speicher (PWA):</strong> Letzte Eingaben und das Wörterbuch werden lokal auf
-					deinem Gerät zwischengespeichert, damit die App auch offline funktioniert.
+					<strong>App-Speicher (PWA):</strong> Letzte Eingaben, deine Trainings-Einstellungen und das
+					Wörterbuch werden lokal auf deinem Gerät zwischengespeichert, damit die App auch offline funktioniert.
 				</li>
 			</ul>
 		</div>
 
 		<div class="rounded-2xl border border-hairline bg-white p-5">
-			<h2 class="text-sm font-bold text-basel-ink">3. Community-Beiträge &amp; Varianten</h2>
+			<h2 class="text-sm font-bold text-basel-ink">3. Community-Beiträge, Training &amp; Varianten</h2>
 			<p class="mt-1.5">
-				Eingereichte Wörter, Varianten und Korrekturen werden automatisch auf persönliche Daten
-				(E-Mail, Telefon, IBAN, AHV) geprüft und erst nach kurzer Freigabe öffentlich unter
+				Eingereichte Wörter, Sätze (auch über <a href="/trainieren" class="underline decoration-stone-300 hover:text-basel-ink">/trainieren</a>),
+				Varianten und Korrekturen werden automatisch auf persönliche Daten (E-Mail, Telefon, IBAN, AHV)
+				geprüft und erst nach kurzer Freigabe öffentlich unter
 				<a href="/api/export?format=jsonl" class="underline decoration-stone-300 hover:text-basel-ink">
 					CC BY-SA 4.0
 				</a>

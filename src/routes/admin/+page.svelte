@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
+	import { convertBaselStyle } from '$lib/shared/baselLinguistics';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
@@ -148,6 +149,9 @@
 									<div>
 										<label class="mb-1 block text-xs font-semibold text-stone-700" for="sug-mod-{s.id}">
 											Modernes Baseldütsch
+											{#if s.direction === 'de-to-bs' && s.dialectStyle === 'traditional'}
+												<span class="font-normal text-stone-400">(Auto-Vorschlag)</span>
+											{/if}
 										</label>
 										<input
 											id="sug-mod-{s.id}"
@@ -157,7 +161,7 @@
 											value={s.direction === 'de-to-bs'
 												? s.dialectStyle === 'modern'
 													? s.proposedTranslation
-													: ''
+													: convertBaselStyle(s.proposedTranslation, 'modern')
 												: s.sourceText}
 											placeholder="Moderne Form ergänzen..."
 											class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
@@ -166,6 +170,9 @@
 									<div>
 										<label class="mb-1 block text-xs font-semibold text-stone-700" for="sug-trad-{s.id}">
 											Traditionelles Baseldytsch
+											{#if s.direction === 'de-to-bs' && s.dialectStyle === 'modern'}
+												<span class="font-normal text-stone-400">(Auto-Vorschlag)</span>
+											{/if}
 										</label>
 										<input
 											id="sug-trad-{s.id}"
@@ -175,7 +182,7 @@
 											value={s.direction === 'de-to-bs'
 												? s.dialectStyle === 'traditional'
 													? s.proposedTranslation
-													: ''
+													: convertBaselStyle(s.proposedTranslation, 'traditional')
 												: s.sourceText}
 											placeholder="Traditionelle Form ergänzen..."
 											class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
@@ -252,6 +259,20 @@
 									{#if entry.grammarTags.includes('ki-korrektur')}
 										<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
 											KI-Korrektur → Testsatz
+										</span>
+									{/if}
+									{#if entry.grammarTags.includes('trainieren')}
+										<span class="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-900">
+											/trainieren
+										</span>
+									{/if}
+									{#if entry.grammarTags.includes('modern-native')}
+										<span class="rounded-full bg-stone-100 px-2 py-0.5 font-medium text-stone-600">
+											nur Modern eingegeben
+										</span>
+									{:else if entry.grammarTags.includes('trad-native')}
+										<span class="rounded-full bg-rose-50 px-2 py-0.5 font-medium text-rose-700">
+											nur Traditionell eingegeben
 										</span>
 									{/if}
 								</span>
