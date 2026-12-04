@@ -608,6 +608,50 @@
       "creationDate": "Fri, 04 Dec 2026 06:57:49 GMT",
       "ts": "Fri, 04 Dec 2026 06:57:49 GMT",
       "publishState": "published"
+    },
+    "0.7.0": {
+      "manifest": {
+        "manifestVersion": 2,
+        "id": "ch.bebbisch.app",
+        "title": "Bebbisch.ch",
+        "author": "Bebbisch.ch Contributors",
+        "description": "Offener Community-Übersetzer für modernes Baseldütsch und traditionelles Baseldytsch (DE ↔ BS) mit Bewertungen, Glossar, Open-Data-Export (CC BY-SA 4.0) und optionaler lokaler WebGPU/WASM-KI im Browser.",
+        "tagline": "Open-Source Baseldütsch & Baseldytsch Übersetzer",
+        "version": "0.7.0",
+        "minBoxVersion": "10.0.0",
+        "healthCheckPath": "/api/health",
+        "httpPort": 3000,
+        "memoryLimit": 1610612736,
+        "addons": {
+          "postgresql": {},
+          "localstorage": {},
+          "oidc": {
+            "loginRedirectUri": "/auth/callback",
+            "logoutRedirectUri": "/"
+          }
+        },
+        "website": "https://bebbisch.ch",
+        "packageUrl": "https://github.com/bebbisch/bebbisch",
+        "packagerName": "Bebbisch.ch Community",
+        "packagerUrl": "https://github.com/bebbisch",
+        "iconUrl": "https://raw.githubusercontent.com/bebbisch/bebbisch/main/cloudron/icon.png",
+        "mediaLinks": [
+          "https://raw.githubusercontent.com/bebbisch/bebbisch/main/cloudron/preview.png"
+        ],
+        "tags": [
+          "translation",
+          "basel",
+          "swiss-german",
+          "open-source",
+          "community",
+          "ai"
+        ],
+        "changelog": "* Release v0.7.0",
+        "dockerImage": "ghcr.io/bebbisch/bebbisch:0.7.0"
+      },
+      "creationDate": "Fri, 04 Dec 2026 14:47:38 GMT",
+      "ts": "Fri, 04 Dec 2026 14:47:38 GMT",
+      "publishState": "published"
     }
   }
 }
