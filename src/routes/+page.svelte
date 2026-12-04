@@ -903,6 +903,14 @@
 						</span>
 					</li>
 				</ul>
+				<div class="mt-2.5 border-t border-amber-200/70 pt-2">
+					<a
+						href="/trainieren"
+						class="inline-flex items-center gap-1 font-semibold text-basel-ink underline decoration-amber-400 underline-offset-2 transition hover:text-basel-red"
+					>
+						<span>Direkt Wörter &amp; Sätze auf der Trainings-Seite mittrainieren →</span>
+					</a>
+				</div>
 			</div>
 		{/if}
 	</div>
