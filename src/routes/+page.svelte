@@ -62,6 +62,7 @@
 	let copied = $state(false);
 	let confirming = $state(false);
 	let confirmedKeys = $state<Record<string, boolean>>({});
+	let showBetaInfo = $state(false);
 
 	// Voice input (Web Speech API)
 	let supportsSpeech = $state(false);
@@ -820,28 +821,92 @@
 
 <!-- Translator Section (Immediately Above the Fold) -->
 <section id="uebersetzer" class="mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pb-12 sm:pt-7">
-	<!-- Minimal Header with Calm Beta Notice -->
+	<!-- Minimal Header with Calm «Beta · Bebbisch lernt» Notice -->
 	<div class="mb-3.5 sm:mb-5">
 		<div class="flex items-baseline justify-between gap-3">
 			<div class="flex flex-wrap items-center gap-2">
 				<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">
 					Baseldütsch &amp; Baseldytsch
 				</h1>
-				<span
-					class="inline-flex items-center rounded-full border border-amber-200/90 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800"
+				<button
+					type="button"
+					onclick={() => (showBetaInfo = !showBetaInfo)}
+					aria-expanded={showBetaInfo}
+					aria-controls="beta-learning-details"
+					class="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 cursor-pointer"
 				>
-					Beta
-				</span>
+					<span class="uppercase">Beta</span>
+					<span class="text-amber-400" aria-hidden="true">·</span>
+					<span>Bebbisch lernt</span>
+				</button>
 			</div>
 			<span class="shrink-0 text-xs font-medium text-stone-400 tabular-nums">
 				{counts.total} Einträge
 			</span>
 		</div>
-		<p class="mt-1 text-xs leading-relaxed text-stone-500">
-			Die eigene Basler Übersetzung befindet sich aktiv in Entwicklung – bestätige treffende Ergebnisse mit
-			<strong class="font-medium text-stone-700">«Passt»</strong> oder verbessere sie mit
-			<strong class="font-medium text-stone-700">«Korrigieren»</strong>.
+		<p class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-relaxed text-stone-500">
+			<span>
+				Unser eigenes Basler Sprachmodell lernt aktiv dazu – bestätige Treffer mit
+				<strong class="font-medium text-stone-700">«Passt»</strong> oder verbessere sie mit
+				<strong class="font-medium text-stone-700">«Korrigieren»</strong>.
+			</span>
+			<button
+				type="button"
+				onclick={() => (showBetaInfo = !showBetaInfo)}
+				aria-expanded={showBetaInfo}
+				aria-controls="beta-learning-details"
+				class="inline-flex items-center gap-1 font-semibold text-stone-600 underline decoration-stone-300 underline-offset-2 transition hover:text-basel-ink hover:decoration-stone-500 cursor-pointer"
+			>
+				<span>Wie lernt Bebbisch?</span>
+				<svg
+					class="h-3.5 w-3.5 transition-transform duration-150 {showBetaInfo ? 'rotate-180' : ''}"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					aria-hidden="true"
+				>
+					<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+				</svg>
+			</button>
 		</p>
+
+		{#if showBetaInfo}
+			<div
+				id="beta-learning-details"
+				class="mt-2.5 rounded-2xl border border-amber-200/70 bg-amber-50/45 px-4 py-3 text-xs leading-relaxed text-stone-600"
+			>
+				<ul class="space-y-1.5">
+					<li class="flex items-start gap-2">
+						<span class="mt-0.5 inline-flex shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+							✓ Geprüft
+						</span>
+						<span>
+							<strong class="font-semibold text-basel-ink">Community-Wörterbuch:</strong>
+							Bekannte Wörter und Wendungen kommen sofort und geprüft direkt aus unserer Basler Sammlung.
+						</span>
+					</li>
+					<li class="flex items-start gap-2">
+						<span class="mt-0.5 inline-flex shrink-0 rounded-full bg-stone-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-stone-700">
+							Lokal-KI
+						</span>
+						<span>
+							<strong class="font-semibold text-basel-ink">Eigenes offenes Sprachmodell:</strong>
+							Freie Sätze übersetzt unser eigenes Open-Source-Modell (<code class="font-mono text-[11px]">Bebbisch-MT</code>) direkt auf diesem Server oder offline auf deinem Gerät – ohne fremde KI-Anbieter. Deshalb kann es bei ungewohnten Formulierungen noch Fehler machen.
+						</span>
+					</li>
+					<li class="flex items-start gap-2">
+						<span class="mt-0.5 inline-flex shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+							Mithelfen
+						</span>
+						<span>
+							<strong class="font-semibold text-basel-ink">Jeder Klick verbessert die nächste Version:</strong>
+							Bestätigungen mit <strong class="font-medium text-basel-ink">«Passt»</strong>, neue <strong class="font-medium text-basel-ink">«+ Variante»</strong>-Einträge und <strong class="font-medium text-basel-ink">«Korrigieren»</strong>-Vorschläge erweitern das offene Wörterbuch (CC BY-SA 4.0) und fliessen ins nächste Modell-Training ein.
+						</span>
+					</li>
+				</ul>
+			</div>
+		{/if}
 	</div>
 
 	<!-- Translator Canvas -->
