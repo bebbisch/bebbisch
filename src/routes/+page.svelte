@@ -835,8 +835,6 @@
 					aria-controls="beta-learning-details"
 					class="inline-flex items-center gap-1.5 rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-900 transition hover:border-amber-300 hover:bg-amber-100/80 cursor-pointer"
 				>
-					<span class="uppercase">Beta</span>
-					<span class="text-amber-400" aria-hidden="true">·</span>
 					<span>Bebbisch lernt</span>
 				</button>
 			</div>
