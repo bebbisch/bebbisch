@@ -61,6 +61,14 @@
 				>
 					Wörterbuch
 				</a>
+				<a
+					href="/trainieren"
+					class="hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-medium transition {page.url.pathname.startsWith('/trainieren')
+						? 'bg-amber-50 text-amber-950 font-semibold'
+						: 'text-stone-600 hover:bg-surface-subtle hover:text-basel-ink'}"
+				>
+					<span>Trainieren</span>
+				</a>
 
 				{#if pwa.showInstallAction}
 					<button
@@ -104,6 +112,7 @@
 				<strong class="font-semibold text-basel-ink">Bebbisch.ch</strong> · Open Source (MIT · CC BY-SA 4.0)
 			</div>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+				<a href="/trainieren" class="hover:text-basel-ink transition">Trainieren</a>
 				<a href="/api/export?format=jsonl" class="hover:text-basel-ink transition">Open Data</a>
 				<a href="/datenschutz" class="hover:text-basel-ink transition">Datenschutz</a>
 				<a href="/admin" class="hover:text-basel-ink transition">Moderation</a>
@@ -117,7 +126,7 @@
 		aria-label="Mobile Navigation"
 		class="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-white/95 backdrop-blur-md pb-safe md:hidden"
 	>
-		<div class="mx-auto grid max-w-md grid-cols-3 px-2 pt-1.5">
+		<div class="mx-auto grid max-w-md grid-cols-4 px-2 pt-1.5">
 			<a
 				href="/#uebersetzer"
 				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-stone-600 transition hover:text-basel-ink"
@@ -135,6 +144,18 @@
 					<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v13a1 1 0 01-1 1H6a2 2 0 01-2-2V6zm0 0v12m4-9h8m-8 4h5" />
 				</svg>
 				<span>Wörterbuch</span>
+			</a>
+			<a
+				href="/trainieren"
+				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition {page.url.pathname.startsWith('/trainieren')
+					? 'bg-amber-50/90 text-amber-950'
+					: 'text-stone-600 hover:text-basel-ink'}"
+			>
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M4 7a2 2 0 012-2h9a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z" />
+					<path stroke-linecap="round" stroke-linejoin="round" d="M8 17v1a2 2 0 002 2h8a2 2 0 002-2v-7a2 2 0 00-2-2h-1" />
+				</svg>
+				<span>Trainieren</span>
 			</a>
 			<button
 				type="button"

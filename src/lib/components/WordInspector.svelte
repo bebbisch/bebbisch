@@ -40,7 +40,7 @@
 			type="button"
 			onclick={onClose}
 			aria-label="Wortdetails schliessen"
-			class="inline-flex h-7 w-7 items-center justify-center rounded-full text-stone-400 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+			class="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-400 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 		>
 			×
 		</button>

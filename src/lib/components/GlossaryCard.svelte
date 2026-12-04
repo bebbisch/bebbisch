@@ -93,7 +93,17 @@
 		<!-- Modern -->
 		<div class="rounded-xl bg-paper/90 px-3.5 py-2.5">
 			<div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Modern</div>
-			<div class="mt-0.5 text-[15px] font-semibold text-basel-ink">{entry.bsModern}</div>
+			<button
+				type="button"
+				onclick={() => copyVariant(entry.bsModern)}
+				title="Zum Kopieren antippen"
+				class="mt-0.5 inline-flex max-w-full items-center gap-1.5 text-left text-[15px] font-semibold text-basel-ink transition hover:text-stone-700 cursor-pointer"
+			>
+				<span>{entry.bsModern}</span>
+				{#if copiedChip === entry.bsModern}
+					<span class="text-xs font-medium text-emerald-600">✓</span>
+				{/if}
+			</button>
 			{#if modVariants.length > 0}
 				<div class="mt-2 flex flex-wrap items-center gap-1.5">
 					<span class="text-[11px] text-stone-400">auch:</span>
@@ -119,7 +129,17 @@
 			<div class="text-[11px] font-semibold uppercase tracking-wider text-basel-red/80">
 				Traditionell
 			</div>
-			<div class="mt-0.5 text-[15px] font-semibold text-basel-ink">{entry.bsTraditional}</div>
+			<button
+				type="button"
+				onclick={() => copyVariant(entry.bsTraditional)}
+				title="Zum Kopieren antippen"
+				class="mt-0.5 inline-flex max-w-full items-center gap-1.5 text-left text-[15px] font-semibold text-basel-ink transition hover:text-basel-red cursor-pointer"
+			>
+				<span>{entry.bsTraditional}</span>
+				{#if copiedChip === entry.bsTraditional}
+					<span class="text-xs font-medium text-emerald-600">✓</span>
+				{/if}
+			</button>
 			{#if tradVariants.length > 0}
 				<div class="mt-2 flex flex-wrap items-center gap-1.5">
 					<span class="text-[11px] text-basel-red/60">auch:</span>

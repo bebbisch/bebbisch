@@ -1,0 +1,2888 @@
+[
+  {
+    "id": "tp-word-0001",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Schlüsselbund"
+  },
+  {
+    "id": "tp-word-0002",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Haustür"
+  },
+  {
+    "id": "tp-word-0003",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Türklingel"
+  },
+  {
+    "id": "tp-word-0004",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Briefkasten"
+  },
+  {
+    "id": "tp-word-0005",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Wohnzimmer"
+  },
+  {
+    "id": "tp-word-0006",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Schlafzimmer"
+  },
+  {
+    "id": "tp-word-0007",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Badezimmer"
+  },
+  {
+    "id": "tp-word-0008",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Balkon"
+  },
+  {
+    "id": "tp-word-0009",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Waschküche"
+  },
+  {
+    "id": "tp-word-0010",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Staubsauger"
+  },
+  {
+    "id": "tp-word-0011",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Kehrblech"
+  },
+  {
+    "id": "tp-word-0012",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Putzlappen"
+  },
+  {
+    "id": "tp-word-0013",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Handtuch"
+  },
+  {
+    "id": "tp-word-0014",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Bettwäsche"
+  },
+  {
+    "id": "tp-word-0015",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Kopfkissen"
+  },
+  {
+    "id": "tp-word-0016",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Schublade"
+  },
+  {
+    "id": "tp-word-0017",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Regal"
+  },
+  {
+    "id": "tp-word-0018",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Sessel"
+  },
+  {
+    "id": "tp-word-0019",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Hocker"
+  },
+  {
+    "id": "tp-word-0020",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Teppich"
+  },
+  {
+    "id": "tp-word-0021",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Vorhang"
+  },
+  {
+    "id": "tp-word-0022",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Fensterbank"
+  },
+  {
+    "id": "tp-word-0023",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Steckdose"
+  },
+  {
+    "id": "tp-word-0024",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Lichtschalter"
+  },
+  {
+    "id": "tp-word-0025",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Glühbirne"
+  },
+  {
+    "id": "tp-word-0026",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Taschenlampe"
+  },
+  {
+    "id": "tp-word-0027",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Wecker"
+  },
+  {
+    "id": "tp-word-0028",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Kalender"
+  },
+  {
+    "id": "tp-word-0029",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Spiegel"
+  },
+  {
+    "id": "tp-word-0030",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Zahnbürste"
+  },
+  {
+    "id": "tp-word-0031",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Seife"
+  },
+  {
+    "id": "tp-word-0032",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Shampoo"
+  },
+  {
+    "id": "tp-word-0033",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Kamm"
+  },
+  {
+    "id": "tp-word-0034",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Sonnenbrille"
+  },
+  {
+    "id": "tp-word-0035",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Geldbörse"
+  },
+  {
+    "id": "tp-word-0036",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Rucksack"
+  },
+  {
+    "id": "tp-word-0037",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Handtasche"
+  },
+  {
+    "id": "tp-word-0038",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Koffer"
+  },
+  {
+    "id": "tp-word-0039",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Einkaufstasche"
+  },
+  {
+    "id": "tp-word-0040",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Mülleimer"
+  },
+  {
+    "id": "tp-word-0041",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Abfallsack"
+  },
+  {
+    "id": "tp-word-0042",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Wäschekorb"
+  },
+  {
+    "id": "tp-word-0043",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Bügeleisen"
+  },
+  {
+    "id": "tp-word-0044",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Nähmaschine"
+  },
+  {
+    "id": "tp-word-0045",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Schere"
+  },
+  {
+    "id": "tp-word-0046",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Klebeband"
+  },
+  {
+    "id": "tp-word-0047",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Hammer"
+  },
+  {
+    "id": "tp-word-0048",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Schraubenzieher"
+  },
+  {
+    "id": "tp-word-0049",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Nagel"
+  },
+  {
+    "id": "tp-word-0050",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Leiter"
+  },
+  {
+    "id": "tp-word-0051",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Blumentopf"
+  },
+  {
+    "id": "tp-word-0052",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "Rasenmäher"
+  },
+  {
+    "id": "tp-word-0053",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "putzen"
+  },
+  {
+    "id": "tp-word-0054",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "abtrocknen"
+  },
+  {
+    "id": "tp-word-0055",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "lüften"
+  },
+  {
+    "id": "tp-word-0056",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "abschliessen"
+  },
+  {
+    "id": "tp-word-0057",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "klingeln"
+  },
+  {
+    "id": "tp-word-0058",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "klopfen"
+  },
+  {
+    "id": "tp-word-0059",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "verschlafen"
+  },
+  {
+    "id": "tp-word-0060",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "anziehen"
+  },
+  {
+    "id": "tp-word-0061",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "ausziehen"
+  },
+  {
+    "id": "tp-word-0062",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "erinnern"
+  },
+  {
+    "id": "tp-word-0063",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "versprechen"
+  },
+  {
+    "id": "tp-word-0064",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "verzeihen"
+  },
+  {
+    "id": "tp-word-0065",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "streiten"
+  },
+  {
+    "id": "tp-word-0066",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "versöhnen"
+  },
+  {
+    "id": "tp-word-0067",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "flüstern"
+  },
+  {
+    "id": "tp-word-0068",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "schreien"
+  },
+  {
+    "id": "tp-word-0069",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "kichern"
+  },
+  {
+    "id": "tp-word-0070",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "hinfallen"
+  },
+  {
+    "id": "tp-word-0071",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "wegwerfen"
+  },
+  {
+    "id": "tp-word-0072",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "reparieren"
+  },
+  {
+    "id": "tp-word-0073",
+    "entryType": "word",
+    "category": "alltag",
+    "de": "kaputtgehen"
+  },
+  {
+    "id": "tp-word-0074",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Bäckerei"
+  },
+  {
+    "id": "tp-word-0075",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Metzgerei"
+  },
+  {
+    "id": "tp-word-0076",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Supermarkt"
+  },
+  {
+    "id": "tp-word-0077",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Wochenmarkt"
+  },
+  {
+    "id": "tp-word-0078",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kasse"
+  },
+  {
+    "id": "tp-word-0079",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Quittung"
+  },
+  {
+    "id": "tp-word-0080",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Wechselgeld"
+  },
+  {
+    "id": "tp-word-0081",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Trinkgeld"
+  },
+  {
+    "id": "tp-word-0082",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Speisekarte"
+  },
+  {
+    "id": "tp-word-0083",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Vorspeise"
+  },
+  {
+    "id": "tp-word-0084",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Hauptgang"
+  },
+  {
+    "id": "tp-word-0085",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Nachspeise"
+  },
+  {
+    "id": "tp-word-0086",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Beilage"
+  },
+  {
+    "id": "tp-word-0087",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Bratpfanne"
+  },
+  {
+    "id": "tp-word-0088",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kochtopf"
+  },
+  {
+    "id": "tp-word-0089",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Schneidebrett"
+  },
+  {
+    "id": "tp-word-0090",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Suppenlöffel"
+  },
+  {
+    "id": "tp-word-0091",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Teelöffel"
+  },
+  {
+    "id": "tp-word-0092",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Gabel"
+  },
+  {
+    "id": "tp-word-0093",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Messer"
+  },
+  {
+    "id": "tp-word-0094",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Schüssel"
+  },
+  {
+    "id": "tp-word-0095",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Becher"
+  },
+  {
+    "id": "tp-word-0096",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kanne"
+  },
+  {
+    "id": "tp-word-0097",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Flaschenöffner"
+  },
+  {
+    "id": "tp-word-0098",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Korkenzieher"
+  },
+  {
+    "id": "tp-word-0099",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Serviette"
+  },
+  {
+    "id": "tp-word-0100",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Tischdecke"
+  },
+  {
+    "id": "tp-word-0101",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kühlschrank"
+  },
+  {
+    "id": "tp-word-0102",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Gefrierfach"
+  },
+  {
+    "id": "tp-word-0103",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Backofen"
+  },
+  {
+    "id": "tp-word-0104",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Herd"
+  },
+  {
+    "id": "tp-word-0105",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Mikrowelle"
+  },
+  {
+    "id": "tp-word-0106",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Wasserkocher"
+  },
+  {
+    "id": "tp-word-0107",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kaffeemaschine"
+  },
+  {
+    "id": "tp-word-0108",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Mehl"
+  },
+  {
+    "id": "tp-word-0109",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Salz"
+  },
+  {
+    "id": "tp-word-0110",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Pfeffer"
+  },
+  {
+    "id": "tp-word-0111",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Essig"
+  },
+  {
+    "id": "tp-word-0112",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Olivenöl"
+  },
+  {
+    "id": "tp-word-0113",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Senf"
+  },
+  {
+    "id": "tp-word-0114",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Lauch"
+  },
+  {
+    "id": "tp-word-0115",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Tomate"
+  },
+  {
+    "id": "tp-word-0116",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Gurke"
+  },
+  {
+    "id": "tp-word-0117",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Paprika"
+  },
+  {
+    "id": "tp-word-0118",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Brokkoli"
+  },
+  {
+    "id": "tp-word-0119",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Bohnen"
+  },
+  {
+    "id": "tp-word-0120",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Erbsen"
+  },
+  {
+    "id": "tp-word-0121",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Pilze"
+  },
+  {
+    "id": "tp-word-0122",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Zitrone"
+  },
+  {
+    "id": "tp-word-0123",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Orange"
+  },
+  {
+    "id": "tp-word-0124",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Banane"
+  },
+  {
+    "id": "tp-word-0125",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Nuss"
+  },
+  {
+    "id": "tp-word-0126",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Joghurt"
+  },
+  {
+    "id": "tp-word-0127",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Quark"
+  },
+  {
+    "id": "tp-word-0128",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Ei"
+  },
+  {
+    "id": "tp-word-0129",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Speck"
+  },
+  {
+    "id": "tp-word-0130",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Wurst"
+  },
+  {
+    "id": "tp-word-0131",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Hähnchen"
+  },
+  {
+    "id": "tp-word-0132",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Fisch"
+  },
+  {
+    "id": "tp-word-0133",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Nudeln"
+  },
+  {
+    "id": "tp-word-0134",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Reis"
+  },
+  {
+    "id": "tp-word-0135",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Brezel"
+  },
+  {
+    "id": "tp-word-0136",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Zopf"
+  },
+  {
+    "id": "tp-word-0137",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kuchenstück"
+  },
+  {
+    "id": "tp-word-0138",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Sprudelwasser"
+  },
+  {
+    "id": "tp-word-0139",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Apfelsaft"
+  },
+  {
+    "id": "tp-word-0140",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Kräutertee"
+  },
+  {
+    "id": "tp-word-0141",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Weisswein"
+  },
+  {
+    "id": "tp-word-0142",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Rotwein"
+  },
+  {
+    "id": "tp-word-0143",
+    "entryType": "word",
+    "category": "essen",
+    "de": "Bier"
+  },
+  {
+    "id": "tp-word-0144",
+    "entryType": "word",
+    "category": "essen",
+    "de": "lecker"
+  },
+  {
+    "id": "tp-word-0145",
+    "entryType": "word",
+    "category": "essen",
+    "de": "knusprig"
+  },
+  {
+    "id": "tp-word-0146",
+    "entryType": "word",
+    "category": "essen",
+    "de": "würzig"
+  },
+  {
+    "id": "tp-word-0147",
+    "entryType": "word",
+    "category": "essen",
+    "de": "scharf"
+  },
+  {
+    "id": "tp-word-0148",
+    "entryType": "word",
+    "category": "essen",
+    "de": "sauer"
+  },
+  {
+    "id": "tp-word-0149",
+    "entryType": "word",
+    "category": "essen",
+    "de": "bitter"
+  },
+  {
+    "id": "tp-word-0150",
+    "entryType": "word",
+    "category": "essen",
+    "de": "salzig"
+  },
+  {
+    "id": "tp-word-0151",
+    "entryType": "word",
+    "category": "essen",
+    "de": "frisch"
+  },
+  {
+    "id": "tp-word-0152",
+    "entryType": "word",
+    "category": "essen",
+    "de": "abgelaufen"
+  },
+  {
+    "id": "tp-word-0153",
+    "entryType": "word",
+    "category": "essen",
+    "de": "schimmelig"
+  },
+  {
+    "id": "tp-word-0154",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Fahrplan"
+  },
+  {
+    "id": "tp-word-0155",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Anschluss"
+  },
+  {
+    "id": "tp-word-0156",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Verspätung"
+  },
+  {
+    "id": "tp-word-0157",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Ausfall"
+  },
+  {
+    "id": "tp-word-0158",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Bahnsteig"
+  },
+  {
+    "id": "tp-word-0159",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Kontrolleur"
+  },
+  {
+    "id": "tp-word-0160",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Sitzplatz"
+  },
+  {
+    "id": "tp-word-0161",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Fensterplatz"
+  },
+  {
+    "id": "tp-word-0162",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Fussgängerzone"
+  },
+  {
+    "id": "tp-word-0163",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Zebrastreifen"
+  },
+  {
+    "id": "tp-word-0164",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Ampel"
+  },
+  {
+    "id": "tp-word-0165",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Kreisverkehr"
+  },
+  {
+    "id": "tp-word-0166",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Einbahnstrasse"
+  },
+  {
+    "id": "tp-word-0167",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Baustelle"
+  },
+  {
+    "id": "tp-word-0168",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Umleitung"
+  },
+  {
+    "id": "tp-word-0169",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Stau"
+  },
+  {
+    "id": "tp-word-0170",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Parkplatz"
+  },
+  {
+    "id": "tp-word-0171",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Parkhaus"
+  },
+  {
+    "id": "tp-word-0172",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Tankstelle"
+  },
+  {
+    "id": "tp-word-0173",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Autobahn"
+  },
+  {
+    "id": "tp-word-0174",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Grenze"
+  },
+  {
+    "id": "tp-word-0175",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Zoll"
+  },
+  {
+    "id": "tp-word-0176",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Rheinufer"
+  },
+  {
+    "id": "tp-word-0177",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Promenade"
+  },
+  {
+    "id": "tp-word-0178",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Altstadt"
+  },
+  {
+    "id": "tp-word-0179",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Gasse"
+  },
+  {
+    "id": "tp-word-0180",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Brunnen"
+  },
+  {
+    "id": "tp-word-0181",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Kirchturm"
+  },
+  {
+    "id": "tp-word-0182",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Rathaus"
+  },
+  {
+    "id": "tp-word-0183",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Museum"
+  },
+  {
+    "id": "tp-word-0184",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Freibad"
+  },
+  {
+    "id": "tp-word-0185",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Hallenbad"
+  },
+  {
+    "id": "tp-word-0186",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Spielplatz"
+  },
+  {
+    "id": "tp-word-0187",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Aussicht"
+  },
+  {
+    "id": "tp-word-0188",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Spaziergang"
+  },
+  {
+    "id": "tp-word-0189",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Wanderung"
+  },
+  {
+    "id": "tp-word-0190",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Ausflug"
+  },
+  {
+    "id": "tp-word-0191",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Abkürzung"
+  },
+  {
+    "id": "tp-word-0192",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Sackgasse"
+  },
+  {
+    "id": "tp-word-0193",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Fahrradweg"
+  },
+  {
+    "id": "tp-word-0194",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Fahrradhelm"
+  },
+  {
+    "id": "tp-word-0195",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Klingel"
+  },
+  {
+    "id": "tp-word-0196",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Platten"
+  },
+  {
+    "id": "tp-word-0197",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Bergauf"
+  },
+  {
+    "id": "tp-word-0198",
+    "entryType": "word",
+    "category": "unterwegs",
+    "de": "Bergab"
+  },
+  {
+    "id": "tp-word-0199",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Ehemann"
+  },
+  {
+    "id": "tp-word-0200",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Ehefrau"
+  },
+  {
+    "id": "tp-word-0201",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Partner"
+  },
+  {
+    "id": "tp-word-0202",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Geschwister"
+  },
+  {
+    "id": "tp-word-0203",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Schwager"
+  },
+  {
+    "id": "tp-word-0204",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Schwägerin"
+  },
+  {
+    "id": "tp-word-0205",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Schwiegervater"
+  },
+  {
+    "id": "tp-word-0206",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Schwiegermutter"
+  },
+  {
+    "id": "tp-word-0207",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Enkel"
+  },
+  {
+    "id": "tp-word-0208",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Enkelin"
+  },
+  {
+    "id": "tp-word-0209",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Onkel"
+  },
+  {
+    "id": "tp-word-0210",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Tante"
+  },
+  {
+    "id": "tp-word-0211",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Pate"
+  },
+  {
+    "id": "tp-word-0212",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Patin"
+  },
+  {
+    "id": "tp-word-0213",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Nachbarin"
+  },
+  {
+    "id": "tp-word-0214",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Kollege"
+  },
+  {
+    "id": "tp-word-0215",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Kollegin"
+  },
+  {
+    "id": "tp-word-0216",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Bekannter"
+  },
+  {
+    "id": "tp-word-0217",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Stammgast"
+  },
+  {
+    "id": "tp-word-0218",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Kleinkind"
+  },
+  {
+    "id": "tp-word-0219",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Jugendlicher"
+  },
+  {
+    "id": "tp-word-0220",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Rentner"
+  },
+  {
+    "id": "tp-word-0221",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Geburtstag"
+  },
+  {
+    "id": "tp-word-0222",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Jubiläum"
+  },
+  {
+    "id": "tp-word-0223",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Besuch"
+  },
+  {
+    "id": "tp-word-0224",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Einladung"
+  },
+  {
+    "id": "tp-word-0225",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Geschenk"
+  },
+  {
+    "id": "tp-word-0226",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Überraschung"
+  },
+  {
+    "id": "tp-word-0227",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Geheimnis"
+  },
+  {
+    "id": "tp-word-0228",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Vertrauen"
+  },
+  {
+    "id": "tp-word-0229",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Geduld"
+  },
+  {
+    "id": "tp-word-0230",
+    "entryType": "word",
+    "category": "familie",
+    "de": "Humor"
+  },
+  {
+    "id": "tp-word-0231",
+    "entryType": "word",
+    "category": "familie",
+    "de": "sympathisch"
+  },
+  {
+    "id": "tp-word-0232",
+    "entryType": "word",
+    "category": "familie",
+    "de": "hilfsbereit"
+  },
+  {
+    "id": "tp-word-0233",
+    "entryType": "word",
+    "category": "familie",
+    "de": "zuverlässig"
+  },
+  {
+    "id": "tp-word-0234",
+    "entryType": "word",
+    "category": "familie",
+    "de": "stur"
+  },
+  {
+    "id": "tp-word-0235",
+    "entryType": "word",
+    "category": "familie",
+    "de": "neugierig"
+  },
+  {
+    "id": "tp-word-0236",
+    "entryType": "word",
+    "category": "familie",
+    "de": "schüchtern"
+  },
+  {
+    "id": "tp-word-0237",
+    "entryType": "word",
+    "category": "familie",
+    "de": "frech"
+  },
+  {
+    "id": "tp-word-0238",
+    "entryType": "word",
+    "category": "familie",
+    "de": "vernünftig"
+  },
+  {
+    "id": "tp-word-0239",
+    "entryType": "word",
+    "category": "familie",
+    "de": "unpünktlich"
+  },
+  {
+    "id": "tp-word-0240",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Arbeitsplatz"
+  },
+  {
+    "id": "tp-word-0241",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Besprechung"
+  },
+  {
+    "id": "tp-word-0242",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Feierabend"
+  },
+  {
+    "id": "tp-word-0243",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Überstunden"
+  },
+  {
+    "id": "tp-word-0244",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Urlaub"
+  },
+  {
+    "id": "tp-word-0245",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Krankmeldung"
+  },
+  {
+    "id": "tp-word-0246",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Bewerbung"
+  },
+  {
+    "id": "tp-word-0247",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Vorstellungsgespräch"
+  },
+  {
+    "id": "tp-word-0248",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Gehalt"
+  },
+  {
+    "id": "tp-word-0249",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Lohnzettel"
+  },
+  {
+    "id": "tp-word-0250",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Steuererklärung"
+  },
+  {
+    "id": "tp-word-0251",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Rechnung"
+  },
+  {
+    "id": "tp-word-0252",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Mahnung"
+  },
+  {
+    "id": "tp-word-0253",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Vertrag"
+  },
+  {
+    "id": "tp-word-0254",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Unterschrift"
+  },
+  {
+    "id": "tp-word-0255",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Ausweis"
+  },
+  {
+    "id": "tp-word-0256",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Führerschein"
+  },
+  {
+    "id": "tp-word-0257",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Grundschule"
+  },
+  {
+    "id": "tp-word-0258",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Prüfung"
+  },
+  {
+    "id": "tp-word-0259",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Hausaufgaben"
+  },
+  {
+    "id": "tp-word-0260",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Zeugnis"
+  },
+  {
+    "id": "tp-word-0261",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Ferien"
+  },
+  {
+    "id": "tp-word-0262",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Lehre"
+  },
+  {
+    "id": "tp-word-0263",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Studium"
+  },
+  {
+    "id": "tp-word-0264",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Bibliothek"
+  },
+  {
+    "id": "tp-word-0265",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Bildschirm"
+  },
+  {
+    "id": "tp-word-0266",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Tastatur"
+  },
+  {
+    "id": "tp-word-0267",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Maus"
+  },
+  {
+    "id": "tp-word-0268",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Drucker"
+  },
+  {
+    "id": "tp-word-0269",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Ladekabel"
+  },
+  {
+    "id": "tp-word-0270",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Akku"
+  },
+  {
+    "id": "tp-word-0271",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Stecker"
+  },
+  {
+    "id": "tp-word-0272",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Passwort"
+  },
+  {
+    "id": "tp-word-0273",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Nachricht"
+  },
+  {
+    "id": "tp-word-0274",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Sprachnachricht"
+  },
+  {
+    "id": "tp-word-0275",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Anruf"
+  },
+  {
+    "id": "tp-word-0276",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Mailbox"
+  },
+  {
+    "id": "tp-word-0277",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "Empfang"
+  },
+  {
+    "id": "tp-word-0278",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "herunterladen"
+  },
+  {
+    "id": "tp-word-0279",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "speichern"
+  },
+  {
+    "id": "tp-word-0280",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "löschen"
+  },
+  {
+    "id": "tp-word-0281",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "weiterleiten"
+  },
+  {
+    "id": "tp-word-0282",
+    "entryType": "word",
+    "category": "arbeit",
+    "de": "ausdrucken"
+  },
+  {
+    "id": "tp-word-0283",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Halsschmerzen"
+  },
+  {
+    "id": "tp-word-0284",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Rückenschmerzen"
+  },
+  {
+    "id": "tp-word-0285",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Erkältung"
+  },
+  {
+    "id": "tp-word-0286",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Fieber"
+  },
+  {
+    "id": "tp-word-0287",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Heiserkeit"
+  },
+  {
+    "id": "tp-word-0288",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Muskelkater"
+  },
+  {
+    "id": "tp-word-0289",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Blase"
+  },
+  {
+    "id": "tp-word-0290",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Pflaster"
+  },
+  {
+    "id": "tp-word-0291",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Apotheke"
+  },
+  {
+    "id": "tp-word-0292",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Rezept"
+  },
+  {
+    "id": "tp-word-0293",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Stirn"
+  },
+  {
+    "id": "tp-word-0294",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Schulter"
+  },
+  {
+    "id": "tp-word-0295",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Ellbogen"
+  },
+  {
+    "id": "tp-word-0296",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Handgelenk"
+  },
+  {
+    "id": "tp-word-0297",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Daumen"
+  },
+  {
+    "id": "tp-word-0298",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Knie"
+  },
+  {
+    "id": "tp-word-0299",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Knöchel"
+  },
+  {
+    "id": "tp-word-0300",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "zufrieden"
+  },
+  {
+    "id": "tp-word-0301",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "erleichtert"
+  },
+  {
+    "id": "tp-word-0302",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "aufgeregt"
+  },
+  {
+    "id": "tp-word-0303",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "nervös"
+  },
+  {
+    "id": "tp-word-0304",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "gestresst"
+  },
+  {
+    "id": "tp-word-0305",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "genervt"
+  },
+  {
+    "id": "tp-word-0306",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "enttäuscht"
+  },
+  {
+    "id": "tp-word-0307",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "einsam"
+  },
+  {
+    "id": "tp-word-0308",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "gelangweilt"
+  },
+  {
+    "id": "tp-word-0309",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "überrascht"
+  },
+  {
+    "id": "tp-word-0310",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "stolz"
+  },
+  {
+    "id": "tp-word-0311",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "dankbar"
+  },
+  {
+    "id": "tp-word-0312",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "erschöpft"
+  },
+  {
+    "id": "tp-word-0313",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "hellwach"
+  },
+  {
+    "id": "tp-word-0314",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Sonnenschein"
+  },
+  {
+    "id": "tp-word-0315",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Wolkenbruch"
+  },
+  {
+    "id": "tp-word-0316",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Nieselregen"
+  },
+  {
+    "id": "tp-word-0317",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Gewitter"
+  },
+  {
+    "id": "tp-word-0318",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Donner"
+  },
+  {
+    "id": "tp-word-0319",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Blitz"
+  },
+  {
+    "id": "tp-word-0320",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Hagel"
+  },
+  {
+    "id": "tp-word-0321",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Frost"
+  },
+  {
+    "id": "tp-word-0322",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Glatteis"
+  },
+  {
+    "id": "tp-word-0323",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Schneematsch"
+  },
+  {
+    "id": "tp-word-0324",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Föhn"
+  },
+  {
+    "id": "tp-word-0325",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "Durchzug"
+  },
+  {
+    "id": "tp-word-0326",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "schwül"
+  },
+  {
+    "id": "tp-word-0327",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "eisig"
+  },
+  {
+    "id": "tp-word-0328",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "windig"
+  },
+  {
+    "id": "tp-word-0329",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "sonnig"
+  },
+  {
+    "id": "tp-word-0330",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "bewölkt"
+  },
+  {
+    "id": "tp-word-0331",
+    "entryType": "word",
+    "category": "gefuehle",
+    "de": "klatschnass"
+  },
+  {
+    "id": "tp-phrase-0001",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Hallo, mein Name ist Patrick."
+  },
+  {
+    "id": "tp-phrase-0002",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Hallo, ich bin neu in Basel."
+  },
+  {
+    "id": "tp-phrase-0003",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Wie lange wohnst du schon hier?"
+  },
+  {
+    "id": "tp-phrase-0004",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Kommst du ursprünglich aus Basel?"
+  },
+  {
+    "id": "tp-phrase-0005",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Darf ich mich kurz dazu setzen?"
+  },
+  {
+    "id": "tp-phrase-0006",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Hast du kurz fünf Minuten Zeit?"
+  },
+  {
+    "id": "tp-phrase-0007",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich melde mich später noch bei dir."
+  },
+  {
+    "id": "tp-phrase-0008",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Es tut mir leid, ich habe dein Telefon verpasst."
+  },
+  {
+    "id": "tp-phrase-0009",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich habe dich gerade nicht richtig verstanden."
+  },
+  {
+    "id": "tp-phrase-0010",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Das habe ich komplett vergessen!"
+  },
+  {
+    "id": "tp-phrase-0011",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Zum Glück hast du mich daran erinnert."
+  },
+  {
+    "id": "tp-phrase-0012",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Mach dir deswegen keinen Stress."
+  },
+  {
+    "id": "tp-phrase-0013",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Das schaffen wir schon irgendwie."
+  },
+  {
+    "id": "tp-phrase-0014",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich bin gleich wieder zurück."
+  },
+  {
+    "id": "tp-phrase-0015",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Warte kurz, ich ziehe mir nur noch die Schuhe an."
+  },
+  {
+    "id": "tp-phrase-0016",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Hast du die Haustür abgeschlossen?"
+  },
+  {
+    "id": "tp-phrase-0017",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Kannst du bitte das Fenster kurz zumachen, es zieht."
+  },
+  {
+    "id": "tp-phrase-0018",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich muss noch schnell den Müll rausbringen."
+  },
+  {
+    "id": "tp-phrase-0019",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Heute bleibe ich einfach gemütlich zu Hause."
+  },
+  {
+    "id": "tp-phrase-0020",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Am Wochenende habe ich endlich einmal ausgeschlafen."
+  },
+  {
+    "id": "tp-phrase-0021",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich finde meinen Schlüsselbund schon wieder nicht."
+  },
+  {
+    "id": "tp-phrase-0022",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Wo habe ich nur meine Brille hingelegt?"
+  },
+  {
+    "id": "tp-phrase-0023",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Kannst du mir kurz das Licht anmachen?"
+  },
+  {
+    "id": "tp-phrase-0024",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Es hat gerade an der Tür geklingelt."
+  },
+  {
+    "id": "tp-phrase-0025",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich schaue kurz im Briefkasten nach der Post."
+  },
+  {
+    "id": "tp-phrase-0026",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Wir sollten bald einmal die Wohnung aufräumen."
+  },
+  {
+    "id": "tp-phrase-0027",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich habe heute überhaupt keine Lust auf Hausarbeit."
+  },
+  {
+    "id": "tp-phrase-0028",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Passt es dir morgen Nachmittag gegen drei Uhr?"
+  },
+  {
+    "id": "tp-phrase-0029",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Von mir aus können wir gerne schon früher anfangen."
+  },
+  {
+    "id": "tp-phrase-0030",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Sag mir einfach Bescheid, wenn du unterwegs bist."
+  },
+  {
+    "id": "tp-phrase-0031",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Ich schaue später noch kurz bei euch vorbei."
+  },
+  {
+    "id": "tp-phrase-0032",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Das ist eine richtig gute Idee!"
+  },
+  {
+    "id": "tp-phrase-0033",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Da bin ich mir ehrlich gesagt nicht ganz sicher."
+  },
+  {
+    "id": "tp-phrase-0034",
+    "entryType": "phrase",
+    "category": "alltag",
+    "de": "Das kommt ganz darauf an, wie das Wetter wird."
+  },
+  {
+    "id": "tp-phrase-0035",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Haben Sie noch einen Tisch für zwei Personen frei?"
+  },
+  {
+    "id": "tp-phrase-0036",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Könnten wir bitte die Speisekarte haben?"
+  },
+  {
+    "id": "tp-phrase-0037",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ich nehme gerne ein Glas Leitungswasser zum Kaffee."
+  },
+  {
+    "id": "tp-phrase-0038",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Für mich bitte einmal die Tagessuppe und einen kleinen Salat."
+  },
+  {
+    "id": "tp-phrase-0039",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Schmeckt es dir?"
+  },
+  {
+    "id": "tp-phrase-0040",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Das war richtig lecker, vielen Dank!"
+  },
+  {
+    "id": "tp-phrase-0041",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Können wir bitte getrennt bezahlen?"
+  },
+  {
+    "id": "tp-phrase-0042",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Stimmt so, behalten Sie den Rest!"
+  },
+  {
+    "id": "tp-phrase-0043",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ich gehe noch schnell vor Ladenschluss in den Supermarkt."
+  },
+  {
+    "id": "tp-phrase-0044",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Brauchen wir noch etwas vom Einkaufen?"
+  },
+  {
+    "id": "tp-phrase-0045",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Hast du eine Einkaufstasche dabei?"
+  },
+  {
+    "id": "tp-phrase-0046",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Die Erdbeeren auf dem Markt sehen heute wunderbar aus."
+  },
+  {
+    "id": "tp-phrase-0047",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ich habe schon den ganzen Nachmittag Lust auf etwas Süsses."
+  },
+  {
+    "id": "tp-phrase-0048",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Willst du auch noch ein Stück Zopf zum Frühstück?"
+  },
+  {
+    "id": "tp-phrase-0049",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Der Kaffee ist leider schon wieder kalt geworden."
+  },
+  {
+    "id": "tp-phrase-0050",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ich koche heute Abend eine grosse Pfanne Gemüsesuppe."
+  },
+  {
+    "id": "tp-phrase-0051",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Kannst du bitte schon einmal den Tisch decken?"
+  },
+  {
+    "id": "tp-phrase-0052",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Das Essen ist in zehn Minuten fertig."
+  },
+  {
+    "id": "tp-phrase-0053",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ich bin allergisch auf Nüsse."
+  },
+  {
+    "id": "tp-phrase-0054",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Ist das vegetarisch?"
+  },
+  {
+    "id": "tp-phrase-0055",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Die Milch im Kühlschrank ist leider abgelaufen."
+  },
+  {
+    "id": "tp-phrase-0056",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Wir haben fast kein Brot mehr zu Hause."
+  },
+  {
+    "id": "tp-phrase-0057",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Auf dem Heimweg hole ich uns noch zwei Brötchen beim Bäcker."
+  },
+  {
+    "id": "tp-phrase-0058",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Magst du lieber Tee oder Kaffee?"
+  },
+  {
+    "id": "tp-phrase-0059",
+    "entryType": "phrase",
+    "category": "essen",
+    "de": "Es hat noch genug für alle, bedient euch einfach!"
+  },
+  {
+    "id": "tp-phrase-0060",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Welches Tram fährt von hier direkt zum Bahnhof SBB?"
+  },
+  {
+    "id": "tp-phrase-0061",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Das Achter-Tram ist mir gerade vor der Nase weggefahren."
+  },
+  {
+    "id": "tp-phrase-0062",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Muss ich am Claraplatz oder am Barfüsserplatz umsteigen?"
+  },
+  {
+    "id": "tp-phrase-0063",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Mein Zug hat leider fünfzehn Minuten Verspätung."
+  },
+  {
+    "id": "tp-phrase-0064",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Heute hat es im Tram fast keinen Platz mehr."
+  },
+  {
+    "id": "tp-phrase-0065",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Entschuldigung, steigen Sie an der nächsten Haltestelle aus?"
+  },
+  {
+    "id": "tp-phrase-0066",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Bei diesem schönen Wetter gehe ich lieber zu Fuss über die Mittlere Brücke."
+  },
+  {
+    "id": "tp-phrase-0067",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Wollen wir mit der Fähre über den Rhein fahren?"
+  },
+  {
+    "id": "tp-phrase-0068",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Im Sommer sitzen wir abends oft am Rheinufer im Kleinbasel."
+  },
+  {
+    "id": "tp-phrase-0069",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Ich muss mein Fahrrad noch flicken, das Hinterrad hat einen Platten."
+  },
+  {
+    "id": "tp-phrase-0070",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Auf der Autobahn hat es schon wieder einen riesigen Stau."
+  },
+  {
+    "id": "tp-phrase-0071",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Wegen der Baustelle gibt es hier eine Umleitung."
+  },
+  {
+    "id": "tp-phrase-0072",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Hier findet man abends fast keinen Parkplatz."
+  },
+  {
+    "id": "tp-phrase-0073",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Wie weit ist es von hier zu Fuss bis zum Marktplatz?"
+  },
+  {
+    "id": "tp-phrase-0074",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Es ist gar nicht weit, höchstens zehn Minuten zu Fuss."
+  },
+  {
+    "id": "tp-phrase-0075",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Ich gehe am Sonntag mit Freunden im Jura wandern."
+  },
+  {
+    "id": "tp-phrase-0076",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Vergiss deine Sonnenbrille nicht, es ist richtig hell draussen."
+  },
+  {
+    "id": "tp-phrase-0077",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Wir treffen uns direkt vor dem Haupteingang."
+  },
+  {
+    "id": "tp-phrase-0078",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Ich bin gleich an der Haltestelle, warte kurz auf mich!"
+  },
+  {
+    "id": "tp-phrase-0079",
+    "entryType": "phrase",
+    "category": "unterwegs",
+    "de": "Das letzte Tram fährt kurz nach Mitternacht."
+  },
+  {
+    "id": "tp-phrase-0080",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Wie geht es deiner Familie?"
+  },
+  {
+    "id": "tp-phrase-0081",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Richte deinen Eltern bitte einen lieben Gruss von mir aus!"
+  },
+  {
+    "id": "tp-phrase-0082",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Unsere Nachbarn sind zum Glück extrem hilfsbereit."
+  },
+  {
+    "id": "tp-phrase-0083",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Am Sonntag sind wir bei meiner Grossmutter zum Mittagessen eingeladen."
+  },
+  {
+    "id": "tp-phrase-0084",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Meine Schwester kommt nächste Woche aus dem Urlaub zurück."
+  },
+  {
+    "id": "tp-phrase-0085",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Die Kinder freuen sich schon riesig auf die Sommerferien."
+  },
+  {
+    "id": "tp-phrase-0086",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Herzlichen Glückwunsch, ich wünsche dir alles Gute!"
+  },
+  {
+    "id": "tp-phrase-0087",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Es war wirklich schön, dich wieder einmal zu sehen."
+  },
+  {
+    "id": "tp-phrase-0088",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Wir müssen unbedingt bald wieder einmal zusammen essen gehen."
+  },
+  {
+    "id": "tp-phrase-0089",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Mein Bruder wohnt jetzt auch im Kleinbasel."
+  },
+  {
+    "id": "tp-phrase-0090",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Hast du schon ein Geschenk für den Geburtstag gefunden?"
+  },
+  {
+    "id": "tp-phrase-0091",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Unsere ganze Familie feiert Weihnachten zusammen."
+  },
+  {
+    "id": "tp-phrase-0092",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Ich kenne ihn schon seit der Schulzeit."
+  },
+  {
+    "id": "tp-phrase-0093",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Sie ist einfach eine wahnsinnig sympathische Person."
+  },
+  {
+    "id": "tp-phrase-0094",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Manchmal kann er ganz schön stur sein."
+  },
+  {
+    "id": "tp-phrase-0095",
+    "entryType": "phrase",
+    "category": "familie",
+    "de": "Danke, dass du dir heute Zeit genommen hast!"
+  },
+  {
+    "id": "tp-phrase-0096",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich habe heute den ganzen Vormittag Besprechungen."
+  },
+  {
+    "id": "tp-phrase-0097",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Kannst du mir die Datei kurz per E-Mail schicken?"
+  },
+  {
+    "id": "tp-phrase-0098",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Mein Computer ist gerade abgestürzt und startet neu."
+  },
+  {
+    "id": "tp-phrase-0099",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Das Internet ist heute irgendwie extrem langsam."
+  },
+  {
+    "id": "tp-phrase-0100",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich habe mein Ladekabel im Büro liegen lassen."
+  },
+  {
+    "id": "tp-phrase-0101",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Mein Akku hat nur noch fünf Prozent!"
+  },
+  {
+    "id": "tp-phrase-0102",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Kannst du mir kurz das Passwort für das WLAN geben?"
+  },
+  {
+    "id": "tp-phrase-0103",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich arbeite diese Woche zweimal von zu Hause aus."
+  },
+  {
+    "id": "tp-phrase-0104",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Um fünf Uhr mache ich heute pünktlich Feierabend."
+  },
+  {
+    "id": "tp-phrase-0105",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich muss diese Woche leider ein paar Überstunden machen."
+  },
+  {
+    "id": "tp-phrase-0106",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Nächste Woche habe ich endlich eine Woche Urlaub!"
+  },
+  {
+    "id": "tp-phrase-0107",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Die Prüfung war zum Glück gar nicht so schwierig wie gedacht."
+  },
+  {
+    "id": "tp-phrase-0108",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Hast du deine Hausaufgaben schon fertig gemacht?"
+  },
+  {
+    "id": "tp-phrase-0109",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich habe dir vorhin eine Sprachnachricht geschickt."
+  },
+  {
+    "id": "tp-phrase-0110",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich muss noch schnell diese Rechnung bezahlen."
+  },
+  {
+    "id": "tp-phrase-0111",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Können wir den Termin um eine halbe Stunde verschieben?"
+  },
+  {
+    "id": "tp-phrase-0112",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Ich rufe dich zurück, sobald ich aus der Sitzung bin."
+  },
+  {
+    "id": "tp-phrase-0113",
+    "entryType": "phrase",
+    "category": "arbeit",
+    "de": "Endlich ist Freitag!"
+  },
+  {
+    "id": "tp-phrase-0114",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich glaube, ich bekomme langsam eine Erkältung."
+  },
+  {
+    "id": "tp-phrase-0115",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Heute habe ich leichte Kopfschmerzen."
+  },
+  {
+    "id": "tp-phrase-0116",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich habe letzte Nacht leider nicht besonders gut geschlafen."
+  },
+  {
+    "id": "tp-phrase-0117",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Nach dem Sport habe ich heute richtig Muskelkater."
+  },
+  {
+    "id": "tp-phrase-0118",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich bin heute irgendwie komplett erschöpft."
+  },
+  {
+    "id": "tp-phrase-0119",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Da bin ich jetzt aber wirklich erleichtert!"
+  },
+  {
+    "id": "tp-phrase-0120",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich freue mich schon den ganzen Tag darauf."
+  },
+  {
+    "id": "tp-phrase-0121",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Das hat mich ehrlich gesagt ziemlich genervt."
+  },
+  {
+    "id": "tp-phrase-0122",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Sei nicht traurig, das wird schon wieder gut."
+  },
+  {
+    "id": "tp-phrase-0123",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich bin mega stolz auf dich!"
+  },
+  {
+    "id": "tp-phrase-0124",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Es sieht draussen stark nach einem Gewitter aus."
+  },
+  {
+    "id": "tp-phrase-0125",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Heute Morgen war es noch richtig neblig über dem Rhein."
+  },
+  {
+    "id": "tp-phrase-0126",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Pass auf, der Boden ist heute spiegelglatt!"
+  },
+  {
+    "id": "tp-phrase-0127",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Es ist draussen so schwül, man kann kaum atmen."
+  },
+  {
+    "id": "tp-phrase-0128",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Nach dem Regen riecht die Luft wieder wunderbar frisch."
+  },
+  {
+    "id": "tp-phrase-0129",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Zieh dir eine warme Jacke an, es geht ein eisiger Wind."
+  },
+  {
+    "id": "tp-phrase-0130",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Hoffentlich bleibt es am Wochenende trocken."
+  },
+  {
+    "id": "tp-phrase-0131",
+    "entryType": "phrase",
+    "category": "gefuehle",
+    "de": "Ich bin auf dem Heimweg klatschnass geworden."
+  },
+  {
+    "id": "tp-phrase-0132",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Das gibt es doch gar nicht!"
+  },
+  {
+    "id": "tp-phrase-0133",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Hör auf, mich auf den Arm zu nehmen."
+  },
+  {
+    "id": "tp-phrase-0134",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Das habe ich mir schon fast gedacht."
+  },
+  {
+    "id": "tp-phrase-0135",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Lieber spät als nie!"
+  },
+  {
+    "id": "tp-phrase-0136",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Alles hat einmal ein Ende."
+  },
+  {
+    "id": "tp-phrase-0137",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Da hast du völlig recht."
+  },
+  {
+    "id": "tp-phrase-0138",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Das kann ja wohl nicht wahr sein!"
+  },
+  {
+    "id": "tp-phrase-0139",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Jetzt reicht es mir aber langsam."
+  },
+  {
+    "id": "tp-phrase-0140",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Lass es dir gut gehen!"
+  },
+  {
+    "id": "tp-phrase-0141",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Nimm es nicht so schwer."
+  },
+  {
+    "id": "tp-phrase-0142",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Aufgeschoben ist nicht aufgehoben."
+  },
+  {
+    "id": "tp-phrase-0143",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Man sieht sich immer zweimal im Leben."
+  },
+  {
+    "id": "tp-phrase-0144",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Reden wir nicht lange um den heissen Brei herum."
+  },
+  {
+    "id": "tp-phrase-0145",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Ich drücke dir ganz fest die Daumen!"
+  },
+  {
+    "id": "tp-phrase-0146",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Das war knapp!"
+  },
+  {
+    "id": "tp-phrase-0147",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Kein Wunder bei diesem Wetter."
+  },
+  {
+    "id": "tp-phrase-0148",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Das ist halb so schlimm."
+  },
+  {
+    "id": "tp-phrase-0149",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Hauptsache, wir sind alle gesund."
+  },
+  {
+    "id": "tp-phrase-0150",
+    "entryType": "phrase",
+    "category": "redewendungen",
+    "de": "Abwarten und Tee trinken."
+  }
+]

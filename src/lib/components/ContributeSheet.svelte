@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { checkForSensitiveData } from '$lib/shared/pii';
 	import {
 		getUniqueVariants,
@@ -6,6 +7,8 @@
 		type GlossaryLikeEntry,
 		type TranslationDirection
 	} from '$lib/shared/offlineTranslator';
+
+	const CONSENT_STORAGE_KEY = 'bebbisch:train-consent:v1';
 
 	export type SheetMode = 'correction' | 'variant' | 'entry';
 
@@ -88,6 +91,7 @@
 		}
 		noteText = '';
 
+		let focusTargetId = 'sheet-proposal';
 		if (initialMode === 'entry') {
 			const initialDe = (context.prefillDe ?? context.sourceText ?? '').trim();
 			newDe = initialDe;
@@ -98,8 +102,21 @@
 			variantDraftModern = '';
 			variantDraftTrad = '';
 			entryType = initialDe.includes(' ') ? 'phrase' : 'word';
-			licenseAccepted = false;
+			let savedConsent = false;
+			try {
+				savedConsent = localStorage.getItem(CONSENT_STORAGE_KEY) === '1';
+			} catch {
+				savedConsent = false;
+			}
+			licenseAccepted = savedConsent;
+			focusTargetId = initialDe ? 'entry-mod' : 'entry-de';
 		}
+
+		void tick().then(() => {
+			if (typeof window !== 'undefined' && window.innerWidth >= 640) {
+				document.getElementById(focusTargetId)?.focus();
+			}
+		});
 	});
 
 	const existingVariants = $derived.by(() => {
@@ -200,6 +217,11 @@
 				if (!res.ok) {
 					errorMsg = payload.error ?? 'Speichern fehlgeschlagen.';
 					return;
+				}
+				try {
+					localStorage.setItem(CONSENT_STORAGE_KEY, '1');
+				} catch {
+					// Ignore storage errors
 				}
 				onEntryCreated?.(payload.entry, Boolean(payload.pending));
 				onSaved?.(

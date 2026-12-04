@@ -803,7 +803,7 @@
 			case 'community-exact':
 				return 'Geprüft';
 			case 'server-local-onnx':
-				return 'Bebbisch-MT · Lokal';
+				return 'Bebbisch-MT · Server';
 			case 'server-llm':
 				return 'KI + Wörterbuch';
 			case 'browser-webgpu':
@@ -903,6 +903,14 @@
 						</span>
 					</li>
 				</ul>
+				<div class="mt-2.5 border-t border-amber-200/70 pt-2">
+					<a
+						href="/trainieren"
+						class="inline-flex items-center gap-1 font-semibold text-basel-ink underline decoration-amber-400 underline-offset-2 transition hover:text-basel-red"
+					>
+						<span>Direkt Wörter &amp; Sätze auf der Trainings-Seite mittrainieren →</span>
+					</a>
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -974,6 +982,7 @@
 							engine = 'server';
 							if (inputText.trim()) void runTranslate();
 						}}
+						title="Eigenes Bebbisch-Sprachmodell auf diesem Server – sofort bereit"
 						class="min-h-9 whitespace-nowrap rounded-lg px-2.5 transition cursor-pointer {engine === 'server'
 							? 'bg-basel-ink text-white'
 							: 'text-stone-600 hover:text-basel-ink'}"
@@ -983,7 +992,7 @@
 					<button
 						type="button"
 						onclick={() => (engine = 'browser')}
-						title="100 % lokal auf deinem Gerät ({hasWebGpu ? 'WebGPU' : 'WASM'})"
+						title="100 % offline direkt in deinem Browser ({hasWebGpu ? 'WebGPU' : 'WASM'})"
 						class="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 transition cursor-pointer {engine === 'browser'
 							? 'bg-emerald-700 text-white'
 							: 'text-stone-600 hover:text-basel-ink'}"
@@ -1096,7 +1105,7 @@
 						{#if inputText.length > 0}
 							{inputText.length} / 2000
 						{:else}
-							Tippt automatisch los
+							Übersetzt nach Wortende oder Pause
 						{/if}
 					</span>
 
@@ -1104,6 +1113,7 @@
 						type="button"
 						disabled={translating || !inputText.trim()}
 						onclick={() => void runTranslate()}
+						title="Sofort übersetzen (Ctrl/⌘ + Enter)"
 						class="inline-flex min-h-10 items-center justify-center rounded-xl bg-basel-ink px-4 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-30 cursor-pointer"
 					>
 						{translating ? 'Übersetze…' : 'Übersetzen'}
@@ -1162,7 +1172,7 @@
 					{/if}
 				</div>
 
-				<div class="flex-1">
+				<div class="flex-1" aria-live="polite">
 					{#if errorMessage}
 						<div class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
 							{errorMessage}
@@ -1336,7 +1346,11 @@
 					{:else}
 						<!-- Calm Empty State -->
 						<div class="flex h-full min-h-24 items-center text-sm text-stone-400 sm:min-h-32">
-							Übersetzung erscheint sofort beim Tippen.
+							{#if engine === 'browser' && localState !== 'ready'}
+								Lade oben einmalig das lokale Modell, dann übersetzt Bebbisch 100 % offline.
+							{:else}
+								Übersetzung erscheint nach einem Wort oder kurzer Pause.
+							{/if}
 						</div>
 					{/if}
 				</div>
@@ -1380,7 +1394,7 @@
 							<button
 								type="button"
 								onclick={() => openCorrectionSheet()}
-								class="inline-flex min-h-10 items-center gap-1 rounded-xl px-2.5 text-xs font-medium text-stone-500 transition hover:bg-white hover:text-basel-ink cursor-pointer"
+								class="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-xs font-semibold text-stone-600 transition hover:bg-white hover:text-basel-ink cursor-pointer"
 							>
 								Korrigieren
 							</button>

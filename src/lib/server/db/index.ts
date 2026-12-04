@@ -1,5 +1,5 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { Pool } from 'pg';
 import * as schema from './schema';
 import type { EntryRow, SuggestionRow } from './schema';
@@ -1299,3 +1299,45 @@ export async function deleteSuggestion(id: number): Promise<boolean> {
 		.returning({ id: schema.suggestions.id });
 	return deleted.length > 0;
 }
+
+/**
+ * Returns the set of all normalized High German (`de`) strings already present in `entries`
+ * (including pending submissions), so /trainieren never asks for already-known terms.
+ */
+export async function getKnownDeNormalizedSet(): Promise<Set<string>> {
+	const db = await getDb();
+	const set = new Set<string>();
+	if (!db) {
+		for (const e of memoryEntries) {
+			const norm = normalizeLookupText(e.de);
+			if (norm) set.add(norm);
+		}
+		return set;
+	}
+	const rows = await db.select({ de: schema.entries.de }).from(schema.entries);
+	for (const row of rows) {
+		const norm = normalizeLookupText(row.de);
+		if (norm) set.add(norm);
+	}
+	return set;
+}
+
+/**
+ * Lists unverified community entries (fewest upvotes first) for the /trainieren «Prüfen» tab.
+ */
+export async function listReviewQueueEntries(limit = 60): Promise<EntryRow[]> {
+	const db = await getDb();
+	if (!db) {
+		return [...memoryEntries]
+			.filter((e) => e.status === 'community')
+			.sort((a, b) => a.upvotes - b.upvotes || b.id - a.id)
+			.slice(0, limit);
+	}
+	return db
+		.select()
+		.from(schema.entries)
+		.where(eq(schema.entries.status, 'community'))
+		.orderBy(asc(schema.entries.upvotes), desc(schema.entries.createdAt))
+		.limit(limit);
+}
+
