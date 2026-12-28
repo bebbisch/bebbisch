@@ -1,10 +1,12 @@
 # Bebbisch-MT Training & ONNX-Export (`ml/`)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bebbisch/bebbisch/blob/main/ml/Bebbisch_MT_Colab_Training.ipynb)
+[![ByT5 v3 in Colab öffnen](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bebbisch/bebbisch/blob/main/ml/Bebbisch_MT_v3_ByT5_080.ipynb)
 
-Dieses Verzeichnis enthält die reproduzierbare, **100 % Apache-2.0 / CC BY-SA 4.0-konforme** Trainings- und Benchmark-Pipeline für das eigene, lokale Übersetzungsmodell von **Bebbisch.ch** (`bebbisch-mt-v1`) — ohne Laufzeit-Abhängigkeit von externen LLM-APIs.
+Das [Notebook für den v3-Kandidaten](Bebbisch_MT_v3_ByT5_080.ipynb) verwendet den öffentlichen Code und die Daten von `v0.8.0+build.2`. Eine GPU-Laufzeit wählen und die ersten beiden Codezellen ausführen. Die Laufzeit kann Recheneinheiten verbrauchen. Nach acht Epochen liegt das beste Modell in `ml/artifacts/v3/best`. Die Laufzeit ist temporär. Gewichte und Messdaten vor dem Trennen sichern.
 
-> **1-Klick-Start ohne lokale GPU:** Öffne direkt [`Bebbisch_MT_Colab_Training.ipynb`](Bebbisch_MT_Colab_Training.ipynb) in Google Colab (GPU-Laufzeit `T4` / `L4` / `A100`). Hinweis: Solange PR #1 noch nicht auf `main` gemergt ist, stelle in Zelle 1 `BRANCH = "feat/sovereign-local-mt"` ein (oder nutze den Branch-Link in Colab).
+Für den optionalen ONNX-Export und den Rohvergleich mit v2 in der dritten Codezelle `EXPORT_ONNX = True` setzen. Das Notebook veröffentlicht keine Gewichte. Den Modellwechsel erst nach der unabhängigen Sprachprüfung entscheiden.
+
+Das [frühere Vergleichsnotebook](Bebbisch_MT_Colab_Training.ipynb) untersucht zusätzlich Qwen3. Es verweist in der ersten Zelle noch auf einen historischen Entwicklungsbranch.
 
 ## Architektur-Duell (A/B-Benchmark)
 
