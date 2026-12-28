@@ -1,13 +1,12 @@
+import { version as buildVersion } from '$app/environment';
+import { modelState } from '$lib/server/localOnnxTranslator';
+import { SEED_VERSION } from '$lib/server/db';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import pkg from '../../../../package.json';
 import { isOidcConfigured } from '$lib/server/auth';
 import { pingDatabase } from '$lib/server/db';
-import {
-	getLocalOnnxConfig,
-	isLlmConfigured,
-	resolveFallbackModel
-} from '$lib/server/translator';
+import { getLocalOnnxConfig, isLlmConfigured, resolveFallbackModel } from '$lib/server/translator';
 
 export const GET: RequestHandler = async () => {
 	const dbStatus = await pingDatabase();
@@ -25,6 +24,11 @@ export const GET: RequestHandler = async () => {
 			ok,
 			service: 'bebbisch',
 			version: pkg.version,
+			gitRevision: process.env.GIT_SHA ?? null,
+			buildId: buildVersion,
+			dictionaryVersion: SEED_VERSION,
+			localOnnxRevision: process.env.LOCAL_ONNX_REVISION ?? null,
+			localOnnxState: modelState(),
 			database: dbStatus,
 			localOnnxConfigured: localOnnx.enabled,
 			localOnnxModel: localOnnx.modelId,

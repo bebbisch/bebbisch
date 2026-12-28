@@ -1,10 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { countPublicEntries, listEntries, pingDatabase } from '$lib/server/db';
-import {
-	getLocalOnnxConfig,
-	isLlmConfigured,
-	isLocalOnnxConfigured
-} from '$lib/server/translator';
+import { getLocalOnnxConfig, isLlmConfigured, isLocalOnnxConfigured } from '$lib/server/translator';
 
 export const load: PageServerLoad = async () => {
 	const PAGE_SIZE = 40;
@@ -25,7 +21,7 @@ export const load: PageServerLoad = async () => {
 		undefined;
 	const browserModelArch =
 		process.env.BROWSER_ONNX_ARCH?.trim() ||
-		(browserModelId && localOnnx.modelId === browserModelId ? localOnnx.arch ?? undefined : undefined);
+		(browserModelId && localOnnx.modelId === browserModelId ? (localOnnx.arch ?? undefined) : undefined);
 
 	return {
 		entries,
@@ -33,8 +29,12 @@ export const load: PageServerLoad = async () => {
 		counts,
 		dbStatus,
 		localOnnxConfigured: isLocalOnnxConfigured(),
+		externalApi: isLlmConfigured() && !isLocalOnnxConfigured(),
 		llmConfigured: isLlmConfigured() || isLocalOnnxConfigured(),
 		browserModelId,
+		browserRevision:
+			process.env.BROWSER_ONNX_REVISION ||
+			(localOnnx.modelId === browserModelId ? process.env.LOCAL_ONNX_REVISION : undefined),
 		browserModelArch
 	};
 };

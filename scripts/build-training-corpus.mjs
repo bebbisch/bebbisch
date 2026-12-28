@@ -24,7 +24,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-	assignSplit,
 	buildHoldoutKeySet,
 	isOpenCompatibleLicense,
 	overlapsHoldout,
@@ -37,6 +36,8 @@ import {
 import { normalizeLookupText } from '../src/lib/shared/alemannicPhonetics.ts';
 import { convertBaselStyle } from '../src/lib/shared/baselLinguistics.ts';
 
+import { groupedSplits, assertDisjoint, conflictsFor, released } from './corpus-integrity.mjs';
+import { cleanLabel, cleanVariants, isHeading } from '../src/lib/shared/lexicon.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -61,6 +62,7 @@ if (hasFlag('help') || hasFlag('h')) {
 	console.log(`Bebbisch.ch Trainingsdaten-Pipeline (CC BY-SA 4.0)
 
 Optionen:
+  --approved-export=<Pfad>    Zusätzlicher JSON-Export v2 mit Trainingsfreigaben
   --val-ratio=<0..0.5>        Anteil Validierungs-Split (Standard: 0.08)
   --out-dir=<Pfad>            Zielverzeichnis (Standard: data/training/generated)
   --backtranslate-wiki        Optionale Offline-Back-Translation (BS→DE) für wikipedia-baseldytsch-samples.jsonl
@@ -102,8 +104,9 @@ async function readJsonlFile(absPath) {
 			.map((l) => l.trim())
 			.filter(Boolean)
 			.map((l) => JSON.parse(l));
-	} catch {
-		return [];
+	} catch (err) {
+		if (err.code === 'ENOENT') return [];
+		throw err;
 	}
 }
 
@@ -115,11 +118,7 @@ async function writeJsonlFile(absPath, rows) {
 async function callTeacherJson(systemPrompt, userText) {
 	const apiUrl = (process.env.TEACHER_API_URL || process.env.LLM_API_URL || '').trim();
 	const apiKey = (process.env.TEACHER_API_KEY || process.env.LLM_API_KEY || '').trim();
-	const model = (
-		process.env.TEACHER_MODEL ||
-		process.env.LLM_MODEL ||
-		'swiss-ai/apertus-v1.5-70b'
-	).trim();
+	const model = (process.env.TEACHER_MODEL || process.env.LLM_MODEL || 'swiss-ai/apertus-v1.5-70b').trim();
 
 	if (!apiUrl || !apiKey) {
 		throw new Error(
@@ -155,7 +154,10 @@ async function callTeacherJson(systemPrompt, userText) {
 	}
 	const data = await res.json();
 	const raw = String(data?.choices?.[0]?.message?.content ?? '').trim();
-	const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+	const cleaned = raw
+		.replace(/^```(?:json)?\s*/i, '')
+		.replace(/\s*```$/i, '')
+		.trim();
 	const match = cleaned.match(/\{[\s\S]*\}/);
 	return JSON.parse(match ? match[0] : cleaned);
 }
@@ -194,11 +196,11 @@ async function runWikiBackTranslation(holdout) {
 
 		try {
 			const parsed = await callTeacherJson(bsToDeSystem, bsText);
-			const de = String(parsed.de || '').trim().replace(/ß/g, 'ss');
+			const de = String(parsed.de || '')
+				.trim()
+				.replace(/ß/g, 'ss');
 			const bsModern = String(parsed.bs_modern || convertBaselStyle(bsText, 'modern')).trim();
-			const bsTraditional = String(
-				parsed.bs_traditional || convertBaselStyle(bsModern, 'traditional')
-			).trim();
+			const bsTraditional = String(parsed.bs_traditional || convertBaselStyle(bsModern, 'traditional')).trim();
 
 			const triple = {
 				id: `wiki-bt-${existing.length + accepted + 1}`,
@@ -302,9 +304,7 @@ async function runForwardDistillation(filePath, license, holdout) {
 		try {
 			const fwd = await callTeacherJson(forwardSystem, de);
 			const bsModern = String(fwd.bs_modern || '').trim();
-			const bsTraditional = String(
-				fwd.bs_traditional || convertBaselStyle(bsModern, 'traditional')
-			).trim();
+			const bsTraditional = String(fwd.bs_traditional || convertBaselStyle(bsModern, 'traditional')).trim();
 
 			const triple = {
 				id: `distill-de-${existing.length + accepted + 1}`,
@@ -329,7 +329,9 @@ async function runForwardDistillation(filePath, license, holdout) {
 
 			// Round-trip verification (DE -> BS -> DE must preserve meaning)
 			const back = await callTeacherJson(backSystem, bsTraditional);
-			const rtDe = String(back.de || '').trim().replace(/ß/g, 'ss');
+			const rtDe = String(back.de || '')
+				.trim()
+				.replace(/ß/g, 'ss');
 			const rtEval = verifyRoundTrip(de, rtDe, { minChrF: 65, minSimilarity: 0.55 });
 			if (!rtEval.ok) {
 				rejected += 1;
@@ -375,11 +377,22 @@ async function loadAllSourceTriples() {
 	];
 
 	const triples = [];
+	const snapshot = getStringFlag('approved-export');
+	if (snapshot)
+		jsonSources.unshift({ file: path.resolve(snapshot), approved: true, status: 'verified', weight: 1.5 });
 
 	for (const src of jsonSources) {
-		const rows = await readJsonFile(src.file);
+		const rows = src.approved ? JSON.parse(await fs.readFile(src.file, 'utf8')) : await readJsonFile(src.file);
+		if (!rows.length) throw Error('Leere oder ungültige Quelle ' + src.file);
 		for (const r of rows) {
-			if (!r?.de || !r?.bs_modern || !r?.bs_traditional) continue;
+			if (src.approved && !released(r)) continue;
+			if (src.file.includes('/imported/') && r.bs_modern === r.bs_traditional) continue; // legacy mirrored forms carry no independent profile labels
+			if (
+				!r?.de ||
+				(!r.bs_modern && !r.bs_traditional) ||
+				[r.de, r.bs_modern, r.bs_traditional].filter(Boolean).some(isHeading)
+			)
+				continue;
 			const entryType =
 				r.entry_type === 'word' || r.entry_type === 'idiom' || r.entry_type === 'phrase'
 					? r.entry_type
@@ -389,13 +402,11 @@ async function loadAllSourceTriples() {
 			triples.push({
 				id: String(r.id || `src-${triples.length + 1}`),
 				entryType,
-				de: String(r.de).trim().replace(/ß/g, 'ss'),
-				bsModern: String(r.bs_modern).trim(),
-				bsTraditional: String(r.bs_traditional).trim(),
+				de: cleanLabel(String(r.de)).replace(/ß/g, 'ss'),
+				bsModern: String(r.bs_modern ?? '').trim(),
+				bsTraditional: String(r.bs_traditional ?? '').trim(),
 				variantsModern: Array.isArray(r.variants?.bs_modern) ? r.variants.bs_modern : [],
-				variantsTraditional: Array.isArray(r.variants?.bs_traditional)
-					? r.variants.bs_traditional
-					: [],
+				variantsTraditional: Array.isArray(r.variants?.bs_traditional) ? r.variants.bs_traditional : [],
 				sourceName: String(r.source_name || path.basename(src.file)),
 				sourceLicense: String(r.source_license || 'CC BY-SA 4.0'),
 				status: r.status === 'verified' ? 'verified' : src.status,
@@ -412,28 +423,30 @@ async function loadAllSourceTriples() {
 			for (const r of rows) {
 				if (!r?.de || !r?.bs_traditional) continue;
 				const bsTrad = String(r.bs_traditional).trim();
-				const bsMod = r.bs_modern
-					? String(r.bs_modern).trim()
-					: convertBaselStyle(bsTrad, 'modern');
+				const bsMod = r.bs_modern ? String(r.bs_modern).trim() : convertBaselStyle(bsTrad, 'modern');
 				if (!bsMod) continue;
 				triples.push({
 					id: String(r.id || `syn-${triples.length + 1}`),
 					entryType: r.entry_type === 'word' || r.entry_type === 'idiom' ? r.entry_type : 'phrase',
-					de: String(r.de).trim().replace(/ß/g, 'ss'),
+					de: cleanLabel(String(r.de)).replace(/ß/g, 'ss'),
 					bsModern: bsMod,
 					bsTraditional: bsTrad,
 					variantsModern: Array.isArray(r.variants?.bs_modern) ? r.variants.bs_modern : [],
-					variantsTraditional: Array.isArray(r.variants?.bs_traditional)
-						? r.variants.bs_traditional
-						: [],
+					variantsTraditional: Array.isArray(r.variants?.bs_traditional) ? r.variants.bs_traditional : [],
 					sourceName: String(r.source_name || f),
 					sourceLicense: String(r.source_license || 'CC BY-SA 4.0'),
 					status: 'synthetic',
+					family:
+						r.template_family ??
+						(r.id?.startsWith('everyday-v2-') && !r.grammar_tags?.includes('gold')
+							? r.grammar_tags?.join('/')
+							: undefined),
 					weight: 0.8
 				});
 			}
 		}
-	} catch {
+	} catch (err) {
+		if (err.code !== 'ENOENT') throw err;
 		// Synthetic directory optional
 	}
 
@@ -444,7 +457,13 @@ async function main() {
 	// 1. Load BOTH held-out eval sets to guarantee zero data leakage
 	const deBsGolden = await readJsonlFile(path.join(DATA_DIR, 'eval/de-bs-golden.jsonl'));
 	const bsDeGolden = await readJsonlFile(path.join(DATA_DIR, 'eval/bs-de-golden.jsonl'));
-	const holdout = buildHoldoutKeySet([...deBsGolden, ...bsDeGolden]);
+	const excluded = await Promise.all(
+		['de-bs-regressions', 'blind-v1', 'regressions'].map((f) =>
+			readJsonlFile(path.join(DATA_DIR, 'eval/' + f + '.jsonl'))
+		)
+	);
+	if (!deBsGolden.length || !bsDeGolden.length) throw Error('Referenzdaten fehlen');
+	const holdout = buildHoldoutKeySet([...deBsGolden, ...bsDeGolden, ...excluded.flat()]);
 
 	console.log(
 		`Bebbisch.ch Data-Engine · Held-Out Guard aktiv (${deBsGolden.length} DE→BS + ${bsDeGolden.length} BS→DE Eval-Sätze).`
@@ -469,6 +488,8 @@ async function main() {
 	const rejectionReasons = {};
 
 	for (const triple of rawTriples) {
+		triple.variantsModern = cleanVariants(triple.variantsModern);
+		triple.variantsTraditional = cleanVariants(triple.variantsTraditional);
 		if (overlapsHoldout(triple, holdout)) {
 			holdoutBlocked += 1;
 			continue;
@@ -494,7 +515,15 @@ async function main() {
 		}
 	}
 
-	const cleanTriples = Array.from(dedupByKey.values());
+	const candidates = Array.from(dedupByKey.values());
+	const conflicts = conflictsFor(candidates.flatMap((t) => toByT5Samples(t)));
+	const ambiguous = new Set(conflicts.map((x) => x.input));
+	// Without context, don't train one of several different meanings as the sole correct answer.
+	const cleanTriples = candidates.filter(
+		(t) =>
+			t.entryType === 'phrase' || !toByT5Samples(t).some((r) => ambiguous.has(normalizeLookupText(r.input)))
+	);
+	const splitByRow = groupedSplits(cleanTriples, valRatio);
 
 	// 4. Deterministic train / val split + multi-format export
 	const byt5Train = [];
@@ -511,7 +540,7 @@ async function main() {
 		countsByType[t.entryType] = (countsByType[t.entryType] ?? 0) + 1;
 		countsByStatus[t.status] = (countsByStatus[t.status] ?? 0) + 1;
 
-		const split = assignSplit(t.de, valRatio);
+		const split = splitByRow.get(t);
 		const byt5Rows = toByT5Samples(t);
 		const chatRows = toChatSftSamples(t);
 		const grpoRows = t.entryType === 'phrase' ? toGrpoPrompts(t) : [];
@@ -527,7 +556,13 @@ async function main() {
 		}
 	}
 
+	assertDisjoint(byt5Train, byt5Val, (r) => r.input);
+	assertDisjoint(chatTrain, chatVal, (r) => r.messages[1].content);
+	assertDisjoint(grpoTrain, grpoVal, (r) => r.prompt);
+	if (!byt5Val.length || !grpoVal.length) throw Error('Empty validation set');
 	const stats = {
+		ambiguousHeldBack: candidates.length - cleanTriples.length,
+		conflictingInputs: conflicts.length,
 		generatedAt: new Date().toISOString(),
 		license: 'CC BY-SA 4.0',
 		valRatio,
@@ -558,6 +593,7 @@ async function main() {
 	if (!dryRun) {
 		await fs.mkdir(outDir, { recursive: true });
 		await Promise.all([
+			writeJsonlFile(path.join(outDir, 'ambiguous.jsonl'), conflicts),
 			writeJsonlFile(path.join(outDir, 'byt5-train.jsonl'), byt5Train),
 			writeJsonlFile(path.join(outDir, 'byt5-val.jsonl'), byt5Val),
 			writeJsonlFile(path.join(outDir, 'chat-sft-train.jsonl'), chatTrain),
@@ -570,8 +606,10 @@ async function main() {
 
 	console.log('\nErgebnis der Trainingsdaten-Pipeline:');
 	console.log(`  Eingelesene Tripel:      ${stats.inputTriples}`);
-	console.log(`  Akzeptiert (sauber):     ${stats.acceptedTriples} (${countsByType.phrase} Sätze, ${countsByType.word} Wörter, ${countsByType.idiom} Idiome)`);
-	console.log(`  Held-Out geblockt:       ${stats.holdoutBlocked} (0 % Eval-Leakage)`);
+	console.log(
+		`  Akzeptiert (sauber):     ${stats.acceptedTriples} (${countsByType.phrase} Sätze, ${countsByType.word} Wörter, ${countsByType.idiom} Idiome)`
+	);
+	console.log(`  Held-Out geblockt:       ${stats.holdoutBlocked} (Übereinstimmung mit reservierten Beispielen)`);
 	console.log(`  Qualitäts-Gate verworfen:${stats.rejectedCount}`);
 	console.log(`  ByT5 Seq2Seq Samples:    ${byt5Train.length} train / ${byt5Val.length} val`);
 	console.log(`  Chat SFT Samples:        ${chatTrain.length} train / ${chatVal.length} val`);

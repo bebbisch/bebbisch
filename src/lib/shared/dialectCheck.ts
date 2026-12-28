@@ -1,3 +1,4 @@
+import {profiles} from './profiles.ts';
 export type DialectStyle = 'modern' | 'traditional';
 
 export interface DialectViolation {
@@ -27,7 +28,7 @@ const WORD_RULES: WordRule[] = [
 		id: 'forbid-noed',
 		pattern: /(?<![\p{L}])nöd(?![\p{L}])/giu,
 		scope: 'both',
-		expected: (s) => (s === 'traditional' ? 'nit' : 'nid')
+		expected: (s) => profiles.nicht[s].preferred
 	},
 	{
 		id: 'forbid-gaht',
@@ -128,12 +129,6 @@ const WORD_RULES: WordRule[] = [
 	},
 
 	// --- Traditional Baseldytsch only ---
-	{
-		id: 'trad-nid',
-		pattern: /(?<![\p{L}])nid(?![\p{L}])/giu,
-		scope: 'traditional',
-		expected: () => 'nit'
-	},
 	{
 		id: 'trad-kei',
 		pattern: /(?<![\p{L}])kei(?![\p{L}])/giu,
@@ -494,10 +489,12 @@ function escapeRegexLiteral(str: string): string {
  * Checks a BS -> DE translation output for untranslated Basel dialect words
  * or Swiss Helvetisms (e.g. «Velo» left untranslated instead of «Fahrrad»).
  */
+export const swissAlternatives={Velo:'Fahrrad',Trottoir:'Gehsteig',Glace:'Eis',Billett:'Fahrkarte',Sackmesser:'Taschenmesser'};
+const swiss=(word:string)=>Object.keys(swissAlternatives).some(k=>k.toLowerCase()===word.toLowerCase());
 export function checkBsToDeOutput(
 	output: string,
 	sourceText?: string,
-	glossaryTerms?: BsToDeGlossaryHint[]
+	glossaryTerms?: BsToDeGlossaryHint[],profile:'ch'|'general'='general'
 ): DialectCheckResult {
 	const text = output.trim();
 	if (!text) return { ok: true, violations: [] };
@@ -511,7 +508,7 @@ export function checkBsToDeOutput(
 		rule.pattern.lastIndex = 0;
 		const match = rule.pattern.exec(text);
 		if (match) {
-			const found = match[0];
+			const found = match[0];if(profile==='ch'&&swiss(found))continue;
 			addViolation(violations, seenKeys, {
 				ruleId: rule.id,
 				found,
@@ -534,6 +531,7 @@ export function checkBsToDeOutput(
 				.filter((s): s is string => Boolean(s) && s.length >= 3 && !/\s/.test(s));
 
 			for (const bsWord of candidates) {
+ if(profile==='ch'&&swiss(bsWord))continue;
 				const bsLower = bsWord.toLowerCase();
 				if (bsLower === deLower) continue;
 				if (GERMAN_HOMONYM_SKIP.has(bsLower)) continue;

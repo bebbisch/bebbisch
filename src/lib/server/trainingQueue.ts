@@ -1,22 +1,17 @@
 import rawPrompts from '../../../data/training-prompts.json';
 import { normalizeLookupText } from '$lib/shared/alemannicPhonetics';
-import { getKnownDeNormalizedSet, listReviewQueueEntries } from './db';
+import { deckCoverage, listReviewQueueEntries } from './db';
 import type { EntryRow } from './db/schema';
 
 export type TrainingPromptCategory =
-	| 'alltag'
-	| 'essen'
-	| 'unterwegs'
-	| 'familie'
-	| 'arbeit'
-	| 'gefuehle'
-	| 'redewendungen';
+	'alltag' | 'essen' | 'unterwegs' | 'familie' | 'arbeit' | 'gefuehle' | 'redewendungen';
 
 export interface TrainingPrompt {
 	id: string;
 	entryType: 'word' | 'phrase';
 	category: TrainingPromptCategory;
 	de: string;
+	missing?: 'modern' | 'traditional';
 }
 
 export interface TrainingDeckSnapshot {
@@ -29,6 +24,9 @@ export interface TrainingDeckSnapshot {
 		openWords: number;
 		openPhrases: number;
 		reviewCount: number;
+		pendingCount: number;
+		communityCount: number;
+		missingCount: number;
 	};
 }
 
@@ -48,16 +46,37 @@ function shuffleCopy<T>(items: T[]): T[] {
  * already-stored `entries` (verified, community, and pending), plus unverified
  * community entries ready for 1-click verification.
  */
-export async function loadTrainingDeck(options: {
-	shuffle?: boolean;
-	reviewLimit?: number;
-} = {}): Promise<TrainingDeckSnapshot> {
+export async function loadTrainingDeck(
+	options: {
+		shuffle?: boolean;
+		reviewLimit?: number;
+	} = {}
+): Promise<TrainingDeckSnapshot> {
 	const [knownDe, reviewEntries] = await Promise.all([
-		getKnownDeNormalizedSet(),
+		deckCoverage(),
 		listReviewQueueEntries(options.reviewLimit ?? 60)
 	]);
 
-	const openPrompts = ALL_PROMPTS.filter((p) => !knownDe.has(normalizeLookupText(p.de)));
+	let completedCount = 0,
+		pendingCount = 0,
+		communityCount = 0,
+		missingCount = 0;
+	const openPrompts: TrainingPrompt[] = [];
+	for (const p of ALL_PROMPTS) {
+		const c = knownDe.get(normalizeLookupText(p.de));
+		if (!c) {
+			openPrompts.push(p);
+			continue;
+		}
+		const stage = Math.min(c.modern, c.traditional);
+		if (stage === 3) completedCount++;
+		else if (Math.max(c.modern, c.traditional) === 1 || stage === 1) pendingCount++;
+		else communityCount++;
+		if (!stage) {
+			missingCount++;
+			openPrompts.push({ ...p, missing: c.modern ? 'traditional' : 'modern' });
+		}
+	}
 	const orderedPrompts = options.shuffle ? shuffleCopy(openPrompts) : openPrompts;
 
 	const openWords = openPrompts.filter((p) => p.entryType === 'word').length;
@@ -68,7 +87,10 @@ export async function loadTrainingDeck(options: {
 		reviewEntries,
 		stats: {
 			totalDeckSize: ALL_PROMPTS.length,
-			completedCount: ALL_PROMPTS.length - openPrompts.length,
+			completedCount,
+			pendingCount,
+			communityCount,
+			missingCount,
 			openTotal: openPrompts.length,
 			openWords,
 			openPhrases,

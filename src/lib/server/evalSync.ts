@@ -26,9 +26,9 @@ function normalizeDeKey(text: string): string {
 }
 
 export function resolveGoldenEvalPath(): string {
-	const custom = process.env.EVAL_GOLDEN_PATH?.trim();
+	const custom = process.env.EVAL_REGRESSION_PATH?.trim();
 	if (custom) return path.resolve(custom);
-	return path.resolve(process.cwd(), 'data/eval/de-bs-golden.jsonl');
+	return path.resolve(process.cwd(), 'data/eval/de-bs-regressions.jsonl');
 }
 
 export function toGoldenEvalRecord(entry: EntryRow): GoldenEvalRecord {
@@ -50,7 +50,7 @@ export function toGoldenEvalRecord(entry: EntryRow): GoldenEvalRecord {
 }
 
 /**
- * Upserts a verified entry into the golden DE->BS evaluation JSONL file when writable.
+ * Upserts a verified entry into the regression DE->BS evaluation JSONL file when writable.
  * Fails gracefully on read-only filesystems (e.g. immutable container layers), where
  * maintainers can sync via `/api/export?format=eval-jsonl&status=verified`.
  */
@@ -58,7 +58,7 @@ export async function appendEntryToGoldenEval(
 	entry: EntryRow,
 	targetPath = resolveGoldenEvalPath()
 ): Promise<{ synced: boolean; action: 'added' | 'updated' | 'skipped'; path: string; reason?: string }> {
-	if (!entry.de.trim() || !entry.bsModern.trim() || !entry.bsTraditional.trim()) {
+	if (!entry.de.trim() || (!entry.bsModern.trim() && !entry.bsTraditional.trim())) {
 		return { synced: false, action: 'skipped', path: targetPath, reason: 'Unvollständiger Eintrag' };
 	}
 

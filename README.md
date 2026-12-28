@@ -23,6 +23,10 @@ Open Source — von allen, für alle.
 
 ---
 
+## Qualität und Abnahme
+
+[Änderungen, Messergebnisse und Testanleitung](docs/Umsetzung-und-Abnahme.md) · [Prüfbericht vom 28. Dezember 2026](docs/Bebbisch-Pruefbericht-2026-12-28.html)
+
 ## Schnellstart (Lokal & Cloudron)
 
 ### Lokal entwickeln

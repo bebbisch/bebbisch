@@ -59,6 +59,11 @@
 	// Prompt entry form state
 	let inputModern = $state('');
 	let inputTraditional = $state('');
+	let sameStyle = $state(false);
+	let pendingCount = $state(0),
+		communityCount = $state(0);
+	let modelVersion = $state('');
+	let extraTraditional = $state('');
 	let extraVariant = $state('');
 	let extraNote = $state('');
 	let showExtraFields = $state(false);
@@ -74,7 +79,8 @@
 	// Review tab state
 	let reviewEditing = $state(false);
 	let reviewEditStyle = $state<DialectStyle>('modern');
-	let reviewEditValue = $state('');
+	let drafts = $state({ modern: '', traditional: '' });
+	const reviewEditValue = $derived(drafts[reviewEditStyle]);
 	let reviewEditNote = $state('');
 
 	// Submission & feedback
@@ -102,10 +108,7 @@
 	function bumpTodayCount() {
 		todayCount += 1;
 		try {
-			localStorage.setItem(
-				TODAY_COUNT_KEY,
-				JSON.stringify({ day: todayStamp(), count: todayCount })
-			);
+			localStorage.setItem(TODAY_COUNT_KEY, JSON.stringify({ day: todayStamp(), count: todayCount }));
 		} catch {
 			// Ignore storage errors
 		}
@@ -113,7 +116,7 @@
 
 	function savePreference(key: string, value: string) {
 		try {
-			localStorage.setItem(key, value);
+			(key === CONSENT_KEY || key === AUTHOR_KEY ? sessionStorage : localStorage).setItem(key, value);
 		} catch {
 			// Ignore storage errors
 		}
@@ -121,13 +124,13 @@
 
 	onMount(() => {
 		try {
-			if (localStorage.getItem(CONSENT_KEY) === '1') {
+			localStorage.removeItem(CONSENT_KEY);
+			localStorage.removeItem(AUTHOR_KEY);
+			if (sessionStorage.getItem(CONSENT_KEY) === '1') {
 				consentAccepted = true;
 			}
-			if (data.moderatorName && !authorName) {
-				authorName = data.moderatorName;
-			}
-			const savedAuthor = localStorage.getItem(AUTHOR_KEY);
+
+			const savedAuthor = sessionStorage.getItem(AUTHOR_KEY);
 			if (savedAuthor && !authorName) {
 				authorName = savedAuthor;
 			}
@@ -175,6 +178,10 @@
 	});
 
 	const currentPrompt = $derived<TrainingPrompt | null>(filteredPrompts[0] ?? null);
+	$effect(() => {
+		const required = currentPrompt?.missing;
+		if (required) styleChoice = required;
+	});
 
 	const remainingReviews = $derived(reviewEntries.filter((e) => !skippedReviewIds[e.id]));
 	const currentReview = $derived(remainingReviews[0] ?? null);
@@ -215,6 +222,9 @@
 	});
 
 	function resetCardInputs() {
+		sameStyle = false;
+		modelVersion = '';
+		extraTraditional = '';
 		inputModern = '';
 		inputTraditional = '';
 		extraVariant = '';
@@ -244,6 +254,7 @@
 	}
 
 	function selectStyleChoice(next: StyleChoice) {
+		aiAbort?.abort();
 		styleChoice = next;
 		savePreference(STYLE_KEY, next);
 		void focusPrimaryInput();
@@ -279,13 +290,16 @@
 			if (controller.signal.aborted) return;
 			if (!res.ok) throw new Error(payload.error ?? 'KI-Vorschlag nicht verfügbar.');
 
+			if (currentPrompt?.id !== prompt.id) return;
+			modelVersion = payload.modelVersion ?? payload.modelName ?? '';
+			if (payload.qualityWarnings?.length) errorMsg = payload.qualityWarnings.join(' ');
 			if (styleChoice === 'modern') {
 				inputModern = String(payload.translation ?? '').trim();
 			} else if (styleChoice === 'traditional') {
 				inputTraditional = String(payload.translation ?? '').trim();
 			} else {
 				inputModern = String(payload.translation ?? '').trim();
-				inputTraditional = String(payload.otherStyleTranslation ?? '').trim();
+				inputTraditional = payload.matchedEntryId ? String(payload.otherStyleTranslation ?? '').trim() : '';
 			}
 			await focusPrimaryInput();
 		} catch (err) {
@@ -320,6 +334,10 @@
 		const mod = styleChoice === 'traditional' ? '' : inputModern.trim();
 		const trad = styleChoice === 'modern' ? '' : inputTraditional.trim();
 
+		if (prompt.missing && !sameStyle && !(prompt.missing === 'modern' ? mod : trad)) {
+			errorMsg = 'Bitte die noch fehlende Form ergänzen.';
+			return;
+		}
 		if (!mod && !trad) {
 			errorMsg = 'Bitte gib mindestens eine Basler Übersetzung ein.';
 			return;
@@ -341,9 +359,6 @@
 			return;
 		}
 
-		const styleTag =
-			mod && trad ? 'beide-native' : mod ? 'modern-native' : 'trad-native';
-
 		submitting = true;
 		try {
 			const res = await fetch('/api/entries', {
@@ -353,10 +368,20 @@
 					entryType: prompt.entryType,
 					de: prompt.de,
 					bsModern: mod,
+					sameStyle: sameStyle && (!mod || !trad || mod === trad),
+					modelVersion,
 					bsTraditional: trad,
 					variantsModern: styleChoice === 'traditional' ? [] : variantList,
-					variantsTraditional: styleChoice === 'modern' ? [] : variantList,
-					grammarTags: ['trainieren', prompt.category, styleTag],
+					variantsTraditional:
+						styleChoice === 'modern'
+							? []
+							: styleChoice === 'both'
+								? extraTraditional
+										.split(',')
+										.map((s) => s.trim())
+										.filter(Boolean)
+								: variantList,
+					grammarTags: ['trainieren', prompt.category],
 					notes: extraNote.trim(),
 					authorName: authorName.trim() || 'Community',
 					licenseAccepted: true
@@ -377,7 +402,17 @@
 
 			// Remove answered prompt from deck and advance immediately
 			promptsOverride = prompts.filter((p) => p.id !== prompt.id);
-			completedOverride = completedCount + 1;
+			if (!prompt.missing) {
+				if (payload.pending) pendingCount++;
+				else communityCount++;
+			} else {
+				const res = await fetch('/api/train').catch(() => null);
+				if (res?.ok) {
+					const { stats } = await res.json();
+					pendingCount = stats.pendingCount - data.stats.pendingCount;
+					communityCount = stats.communityCount - data.stats.communityCount;
+				}
+			}
 			bumpTodayCount();
 			resetCardInputs();
 			showToast(
@@ -394,7 +429,7 @@
 	}
 
 	// Review tab handlers
-	async function approveCurrentReview() {
+	async function approveCurrentReview(style: DialectStyle) {
 		const entry = currentReview;
 		if (!entry || submitting) return;
 		submitting = true;
@@ -403,7 +438,11 @@
 			const res = await fetch(`/api/entries/${entry.id}/vote`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ vote: 'up' })
+				body: JSON.stringify({
+					vote: 'up',
+					style,
+					value: style === 'modern' ? entry.bsModern : entry.bsTraditional
+				})
 			});
 			if (!res.ok) {
 				const payload = await res.json().catch(() => ({}));
@@ -412,7 +451,7 @@
 			reviewOverride = reviewEntries.filter((e) => e.id !== entry.id);
 			reviewEditing = false;
 			bumpTodayCount();
-			showToast('Merci! Als authentisch bestätigt. +1');
+			showToast('Merci! Deine Stimme wurde gespeichert. +1');
 		} catch (err) {
 			errorMsg = err instanceof Error ? err.message : 'Bestätigung fehlgeschlagen.';
 		} finally {
@@ -424,7 +463,7 @@
 		if (!currentReview) return;
 		reviewEditing = true;
 		reviewEditStyle = 'modern';
-		reviewEditValue = currentReview.bsModern;
+		drafts = { modern: currentReview.bsModern, traditional: currentReview.bsTraditional };
 		reviewEditNote = '';
 		errorMsg = '';
 	}
@@ -434,12 +473,19 @@
 		const entry = currentReview;
 		if (!entry || submitting) return;
 		const proposed = reviewEditValue.trim();
+		if (
+			!consentAccepted ||
+			proposed === (reviewEditStyle === 'modern' ? entry.bsModern : entry.bsTraditional)
+		) {
+			errorMsg = 'Bitte die Form ändern und die Lizenz bestätigen.';
+			return;
+		}
 		if (!proposed) {
 			errorMsg = 'Bitte einen Verbesserungsvorschlag eingeben.';
 			return;
 		}
 
-		const pii = checkForSensitiveData(entry.de, proposed, reviewEditNote);
+		const pii = checkForSensitiveData(entry.de, proposed, reviewEditNote, authorName);
 		if (!pii.ok) {
 			errorMsg = `Datenschutz: ${pii.reasons.join(' · ')}`;
 			return;
@@ -454,6 +500,7 @@
 				body: JSON.stringify({
 					entryId: entry.id,
 					kind: 'correction',
+					licenseAccepted: consentAccepted,
 					sourceText: entry.de,
 					direction: 'de-to-bs',
 					dialectStyle: reviewEditStyle,
@@ -493,6 +540,8 @@
 			promptsOverride = next.prompts ?? [];
 			reviewOverride = next.reviewEntries ?? [];
 			totalDeckOverride = next.stats?.totalDeckSize ?? totalDeckSize;
+			pendingCount = (next.stats?.pendingCount ?? 0) - data.stats.pendingCount;
+			communityCount = (next.stats?.communityCount ?? 0) - data.stats.communityCount;
 			completedOverride = next.stats?.completedCount ?? completedCount;
 			skippedIds = {};
 			skippedReviewIds = {};
@@ -527,11 +576,8 @@
 		// Fast keyboard review flow on the Prüfen tab when not typing in an input
 		if (activeTab === 'review' && currentReview && !reviewEditing && !submitting) {
 			const tag = (e.target as HTMLElement | null)?.tagName;
-			if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-			if (e.key === 'Enter') {
-				e.preventDefault();
-				void approveCurrentReview();
-			} else if (e.key.toLowerCase() === 'e') {
+			if (tag && ['BUTTON', 'INPUT', 'TEXTAREA', 'A', 'SELECT'].includes(tag)) return;
+			if (e.key.toLowerCase() === 'e') {
 				e.preventDefault();
 				openReviewEdit();
 			}
@@ -558,17 +604,15 @@
 	<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 		<div>
 			<div class="flex flex-wrap items-center gap-2">
-				<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">
-					Bebbisch trainieren
-				</h1>
+				<h1 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">Bebbisch trainieren</h1>
 				<span
-					class="inline-flex items-center rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900"
+					class="inline-flex items-center rounded-full border border-amber-200/90 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900"
 				>
 					Community-Training
 				</span>
 			</div>
-			<p class="mt-1 text-xs leading-relaxed text-stone-500 sm:text-sm">
-				Ergänze fehlende Basler Wörter und Alltagssätze Karte für Karte – jeder Beitrag verbessert Wörterbuch und Sprachmodell.
+			<p class="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
+				Deine Vorschläge werden geprüft und können in eine künftige Modellversion einfliessen.
 			</p>
 		</div>
 
@@ -584,7 +628,7 @@
 				type="button"
 				onclick={reloadDeck}
 				title="Karten neu mischen"
-				class="inline-flex min-h-8 items-center rounded-full border border-hairline bg-white px-2.5 text-xs font-medium text-stone-500 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+				class="inline-flex min-h-8 items-center rounded-full border border-hairline bg-white px-2.5 text-xs font-medium text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 			>
 				Mischen
 			</button>
@@ -594,9 +638,7 @@
 	<!-- Overall Progress Bar -->
 	<div class="mb-5 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-2xs">
 		<div class="flex items-center justify-between gap-2 text-xs">
-			<span class="font-medium text-stone-600">
-				Fortschritt im Lücken-Deck
-			</span>
+			<span class="font-medium text-stone-600"> In beiden Stilen bestätigt </span>
 			<span class="font-semibold text-basel-ink tabular-nums">
 				{completedCount} / {totalDeckSize} ({progressPct} %)
 			</span>
@@ -609,17 +651,19 @@
 		</div>
 	</div>
 
-	<!-- Mode Tabs + Style Switcher -->
+	<p class="mb-4 text-sm text-stone-700">
+		{data.stats.pendingCount + pendingCount} vorgeschlagen · {data.stats.communityCount + communityCount} öffentlich
+		und offen · Prüfen zeigt eine Auswahl von bis zu 60 Karten.
+	</p>
 	<div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
 		<div
-			class="inline-flex flex-wrap rounded-xl border border-hairline bg-white p-0.5 text-xs font-semibold shadow-2xs"
-			role="tablist"
+			class="grid grid-cols-2 sm:flex rounded-xl border border-hairline bg-white p-0.5 text-xs font-semibold shadow-2xs"
+			role="group"
 			aria-label="Trainingsmodus"
 		>
 			<button
 				type="button"
-				role="tab"
-				aria-selected={activeTab === 'word'}
+				aria-pressed={activeTab === 'word'}
 				onclick={() => selectTab('word')}
 				class="min-h-9 rounded-lg px-3 transition cursor-pointer {activeTab === 'word'
 					? 'bg-basel-ink text-white'
@@ -629,8 +673,7 @@
 			</button>
 			<button
 				type="button"
-				role="tab"
-				aria-selected={activeTab === 'phrase'}
+				aria-pressed={activeTab === 'phrase'}
 				onclick={() => selectTab('phrase')}
 				class="min-h-9 rounded-lg px-3 transition cursor-pointer {activeTab === 'phrase'
 					? 'bg-basel-ink text-white'
@@ -640,8 +683,7 @@
 			</button>
 			<button
 				type="button"
-				role="tab"
-				aria-selected={activeTab === 'mixed'}
+				aria-pressed={activeTab === 'mixed'}
 				onclick={() => selectTab('mixed')}
 				class="min-h-9 rounded-lg px-3 transition cursor-pointer {activeTab === 'mixed'
 					? 'bg-basel-ink text-white'
@@ -651,8 +693,7 @@
 			</button>
 			<button
 				type="button"
-				role="tab"
-				aria-selected={activeTab === 'review'}
+				aria-pressed={activeTab === 'review'}
 				onclick={() => selectTab('review')}
 				class="min-h-9 rounded-lg px-3 transition cursor-pointer {activeTab === 'review'
 					? 'bg-emerald-700 text-white'
@@ -670,6 +711,7 @@
 			>
 				<button
 					type="button"
+					aria-pressed={styleChoice === 'modern'}
 					onclick={() => selectStyleChoice('modern')}
 					class="min-h-9 rounded-lg px-2.5 transition cursor-pointer {styleChoice === 'modern'
 						? 'bg-basel-ink text-white'
@@ -679,6 +721,7 @@
 				</button>
 				<button
 					type="button"
+					aria-pressed={styleChoice === 'traditional'}
 					onclick={() => selectStyleChoice('traditional')}
 					class="min-h-9 rounded-lg px-2.5 transition cursor-pointer {styleChoice === 'traditional'
 						? 'bg-basel-red text-white'
@@ -688,6 +731,7 @@
 				</button>
 				<button
 					type="button"
+					aria-pressed={styleChoice === 'both'}
 					onclick={() => selectStyleChoice('both')}
 					class="min-h-9 rounded-lg px-2.5 transition cursor-pointer {styleChoice === 'both'
 						? 'bg-stone-800 text-white'
@@ -705,12 +749,14 @@
 			{#each CATEGORY_ORDER as cat}
 				<button
 					type="button"
+					aria-pressed={category === cat}
 					onclick={() => {
 						category = cat;
 						resetCardInputs();
 						void focusPrimaryInput();
 					}}
-					class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer {category === cat
+					class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer {category ===
+					cat
 						? 'border-basel-ink bg-basel-ink text-white'
 						: 'border-hairline bg-white text-stone-600 hover:bg-surface-subtle hover:text-basel-ink'}"
 				>
@@ -727,39 +773,48 @@
 		{#if currentPrompt}
 			<form
 				onsubmit={submitPromptCard}
-				class="overflow-hidden rounded-3xl border border-hairline bg-white shadow-[0_2px_14px_-4px_rgba(20,20,19,0.07)]"
+				class="rounded-3xl border border-hairline bg-white shadow-[0_2px_14px_-4px_rgba(20,20,19,0.07)]"
 			>
 				<!-- Card Top Bar -->
-				<div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-paper/75 px-5 py-3">
-					<div class="flex items-center gap-2">
+				<div
+					class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-paper/75 px-5 py-3"
+				>
+					<div class="flex flex-wrap items-center gap-2">
 						<span
-							class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold {currentPrompt.entryType === 'phrase'
+							class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {currentPrompt.entryType ===
+							'phrase'
 								? 'bg-sky-50 text-sky-900 border border-sky-200/80'
 								: 'bg-stone-100 text-stone-700 border border-stone-200/80'}"
 						>
 							{currentPrompt.entryType === 'phrase' ? 'Satz' : 'Wort'}
 						</span>
-						<span class="text-xs font-medium text-stone-500">
+						<span class="text-xs font-medium text-stone-600">
 							{CATEGORY_LABELS[currentPrompt.category]}
 						</span>
 					</div>
-					<span class="text-xs font-medium text-stone-400 tabular-nums">
-						Noch {filteredPrompts.length} {filteredPrompts.length === 1 ? 'Karte' : 'Karten'}
+					<span class="text-xs font-medium text-stone-600 tabular-nums">
+						Noch {filteredPrompts.length}
+						{filteredPrompts.length === 1 ? 'Karte' : 'Karten'}
 					</span>
 				</div>
 
 				<!-- Prompt Body -->
 				<div class="p-5 sm:p-7">
-					<span class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+					<span class="block text-xs font-semibold uppercase tracking-wider text-stone-600">
 						Wie sagst du das auf Basler Mundart?
 					</span>
 					<p class="mt-2 text-2xl font-bold leading-snug tracking-tight text-basel-ink sm:text-3xl">
 						{currentPrompt.de}
+						{#if currentPrompt.missing}<span class="block text-sm font-medium">
+								Noch gesucht · {currentPrompt.missing === 'modern' ? 'Modern' : 'Traditionell'}
+							</span>{/if}
 					</p>
 
 					<!-- Optional AI Pre-fill Bar (only for phrases, never biases single words) -->
 					{#if currentPrompt.entryType === 'phrase' && data.hasAiSuggest}
-						<div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-paper/70 px-3.5 py-2">
+						<div
+							class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline bg-paper/70 px-3.5 py-2"
+						>
 							<button
 								type="button"
 								onclick={() => fetchAiSuggestion(currentPrompt)}
@@ -768,7 +823,7 @@
 							>
 								<span>{loadingAi ? 'Bebbisch-MT denkt nach…' : 'KI-Vorschlag zum Korrigieren laden'}</span>
 							</button>
-							<label class="inline-flex items-center gap-1.5 text-[11px] text-stone-500 cursor-pointer select-none">
+							<label class="inline-flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none">
 								<input
 									type="checkbox"
 									checked={autoAiForPhrases}
@@ -790,7 +845,7 @@
 								>
 									<span>Modernes Baseldütsch</span>
 									{#if styleChoice === 'both'}
-										<span class="font-normal text-stone-400">Tab fürs nächste Feld · mind. 1 Feld</span>
+										<span class="font-normal text-stone-600">Tab fürs nächste Feld · mind. 1 Feld</span>
 									{/if}
 								</label>
 								{#if currentPrompt.entryType === 'phrase'}
@@ -802,7 +857,7 @@
 										rows="2"
 										autocomplete="off"
 										placeholder="So würdest du den Satz im Alltag sagen…"
-										class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
+										class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
 									></textarea>
 								{:else}
 									<input
@@ -812,7 +867,7 @@
 										type="text"
 										autocomplete="off"
 										placeholder="z. B. wie sagst du das auf Baseldütsch?"
-										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
+										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
 									/>
 								{/if}
 							</div>
@@ -825,7 +880,7 @@
 									class="mb-1.5 flex items-center justify-between text-xs font-semibold text-basel-red"
 								>
 									<span>Traditionelles Baseldytsch</span>
-									<span class="font-normal text-stone-400">Entrundung · k-Anlaut · Lenisierung</span>
+									<span class="font-normal text-stone-600">Entrundung · k-Anlaut · Lenisierung</span>
 								</label>
 								{#if currentPrompt.entryType === 'phrase'}
 									{#if styleChoice === 'traditional'}
@@ -837,7 +892,7 @@
 											rows="2"
 											autocomplete="off"
 											placeholder="Satz im traditionellen Baseldytsch…"
-											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 										></textarea>
 									{:else}
 										<textarea
@@ -847,7 +902,7 @@
 											rows="2"
 											autocomplete="off"
 											placeholder="Optional – falls du auch die traditionelle Form kennst…"
-											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 										></textarea>
 									{/if}
 								{:else if styleChoice === 'traditional'}
@@ -858,7 +913,7 @@
 										type="text"
 										autocomplete="off"
 										placeholder="Wort im traditionellen Baseldytsch…"
-										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 									/>
 								{:else}
 									<input
@@ -867,7 +922,7 @@
 										type="text"
 										autocomplete="off"
 										placeholder="Optional – falls du auch die traditionelle Form kennst…"
-										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-400 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
+										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 									/>
 								{/if}
 							</div>
@@ -876,7 +931,9 @@
 
 					<!-- Gentle Non-Blocking Dialect Tip -->
 					{#if dialectHints.length > 0}
-						<div class="mt-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900">
+						<div
+							class="mt-3 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900"
+						>
 							<strong class="font-semibold">Kurzer Hinweis:</strong>
 							{dialectHints.join(' · ')}
 						</div>
@@ -884,35 +941,55 @@
 
 					<!-- Error Message -->
 					{#if errorMsg}
-						<div class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
+						<div
+							class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+						>
 							{errorMsg}
 						</div>
 					{/if}
 
-					<!-- Optional Variant / Note Toggle -->
+					{#if inputModern.trim() === inputTraditional.trim() || !inputModern.trim() || !inputTraditional.trim()}
+						<label class="mt-3 block text-sm">
+							<input type="checkbox" bind:checked={sameStyle} /> In beiden Stilen gleich
+						</label>{/if}
+
 					<div class="mt-3.5">
 						<button
 							type="button"
 							onclick={() => (showExtraFields = !showExtraFields)}
-							class="text-xs font-medium text-stone-500 transition hover:text-basel-ink cursor-pointer"
+							class="text-xs font-medium text-stone-600 transition hover:text-basel-ink cursor-pointer"
 						>
-							{showExtraFields ? '− Zusatzfelder ausblenden' : '+ Weitere Schreibvariante oder Hinweis (optional)'}
+							{showExtraFields
+								? '− Zusatzfelder ausblenden'
+								: '+ Weitere Schreibvariante oder Hinweis (optional)'}
 						</button>
 
 						{#if showExtraFields}
+							{#if styleChoice === 'both'}<label class="block text-sm">
+									Traditionelle Varianten <input class="rounded-xl border p-2" bind:value={extraTraditional} />
+								</label>{/if}
 							<div class="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-								<input
-									type="text"
-									bind:value={extraVariant}
-									placeholder="Weitere Varianten (kommagetrennt)"
-									class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-400 focus:border-basel-ink focus:bg-white focus:outline-none"
-								/>
-								<input
-									type="text"
-									bind:value={extraNote}
-									placeholder="Kurze Notiz (z. B. Kontext, Aussprache)"
-									class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-400 focus:border-basel-ink focus:bg-white focus:outline-none"
-								/>
+								<label class="text-xs">
+									{styleChoice === 'traditional' ? 'Traditionelle' : 'Moderne'} Varianten (optional)
+									<input
+										type="text"
+										aria-label="Weitere Varianten"
+										bind:value={extraVariant}
+										placeholder={styleChoice === 'traditional'
+											? 'Traditionelle Varianten'
+											: 'Moderne Varianten'}
+										class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
+									/>
+								</label><label class="text-xs">
+									Hinweis (optional)
+									<input
+										type="text"
+										aria-label="Kurze Notiz"
+										bind:value={extraNote}
+										placeholder="Kurze Notiz (z. B. Kontext, Aussprache)"
+										class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
+									/>
+								</label>
 							</div>
 						{/if}
 					</div>
@@ -925,19 +1002,24 @@
 									<input
 										type="checkbox"
 										bind:checked={consentAccepted}
+										onchange={(e) => savePreference(CONSENT_KEY, e.currentTarget.checked ? '1' : '0')}
 										class="mt-0.5 h-4 w-4 rounded border-stone-300 accent-basel-ink"
 									/>
 									<span>
-										Ich gebe meine Beiträge unter <strong class="font-semibold text-basel-ink">CC BY-SA 4.0</strong> (Open Data) für Bebbisch.ch frei <span class="text-stone-400">(gilt für alle weiteren Karten dieser Session)</span>.
+										Ich gebe meine Beiträge unter <strong class="font-semibold text-basel-ink">
+											CC BY-SA 4.0
+										</strong>
+										(Open Data) für Bebbisch.ch frei
+										<span class="text-stone-600">(gilt für alle weiteren Karten dieser Session)</span>.
 									</span>
 								</label>
-								<div class="flex items-center gap-2">
+								<div class="flex flex-wrap items-center gap-2">
 									<input
 										type="text"
 										bind:value={authorName}
 										maxlength="40"
 										placeholder="Dein Spitzname (optional, sonst «Community»)"
-										class="w-full max-w-xs rounded-xl border border-hairline bg-paper/50 px-3 py-1.5 text-xs text-basel-ink placeholder:text-stone-400 focus:border-basel-ink focus:bg-white focus:outline-none"
+										class="w-full max-w-xs rounded-xl border border-hairline bg-paper/50 px-3 py-1.5 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
 									/>
 									{#if editingProfile}
 										<button
@@ -954,12 +1036,16 @@
 								</div>
 							</div>
 						{:else}
-							<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400">
+							<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
 								<span>
 									✓ CC BY-SA 4.0 aktiv · Beitrag als
 									<strong class="font-medium text-stone-600">{authorName.trim() || 'Community'}</strong>
 									{#if data.isModerator}
-										<span class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">Direkt live</span>
+										<span
+											class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700"
+										>
+											Direkt live
+										</span>
 									{/if}
 								</span>
 								<button
@@ -975,19 +1061,21 @@
 				</div>
 
 				<!-- Card Action Footer -->
-				<div class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper/65 px-5 py-3.5">
+				<div
+					class="sticky bottom-16 z-10 md:bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper px-3 py-3.5"
+				>
 					<button
 						type="button"
 						onclick={skipCurrentPrompt}
 						class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 					>
 						<span>Überspringen</span>
-						<span class="hidden text-[10px] font-normal text-stone-400 sm:inline">Esc</span>
+						<span class="hidden text-xs font-normal text-stone-600 sm:inline">Esc</span>
 					</button>
 
 					<button
 						type="submit"
-						disabled={submitting || (!inputModern.trim() && !inputTraditional.trim())}
+						disabled={submitting || !consentAccepted || (!inputModern.trim() && !inputTraditional.trim())}
 						class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-basel-ink px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-stone-800 active:scale-[0.99] disabled:opacity-40 cursor-pointer"
 					>
 						<span>{submitting ? 'Speichert…' : 'Speichern & Weiter'}</span>
@@ -998,10 +1086,8 @@
 		{:else}
 			<!-- Empty State for Current Filter -->
 			<div class="rounded-3xl border border-hairline bg-white p-8 text-center shadow-2xs">
-				<p class="text-base font-bold text-basel-ink">
-					Alle Karten in dieser Auswahl durch! 🎉
-				</p>
-				<p class="mt-1 text-xs text-stone-500">
+				<p class="text-base font-bold text-basel-ink">Alle Karten in dieser Auswahl durch! 🎉</p>
+				<p class="mt-1 text-xs text-stone-600">
 					Wechsle das Thema, probiere den «Prüfen»-Tab oder hole übersprungene Karten zurück.
 				</p>
 				<div class="mt-4 flex flex-wrap justify-center gap-2">
@@ -1038,23 +1124,23 @@
 		<!-- MODE 4: COMMUNITY REVIEW («PRÜFEN») 1-CLICK VERIFICATION           -->
 		<!-- ================================================================== -->
 		{#if currentReview}
-			<div class="overflow-hidden rounded-3xl border border-hairline bg-white shadow-[0_2px_14px_-4px_rgba(20,20,19,0.07)]">
+			<div class="rounded-3xl border border-hairline bg-white shadow-[0_2px_14px_-4px_rgba(20,20,19,0.07)]">
 				<div class="flex items-center justify-between gap-2 border-b border-hairline bg-paper/75 px-5 py-3">
 					<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
 						<span>Prüfen</span>
 						<span class="text-stone-300">·</span>
-						<span class="font-medium text-stone-500">
+						<span class="font-medium text-stone-600">
 							{currentReview.entryType === 'phrase' ? 'Satz' : 'Wort'}
 						</span>
 					</span>
-					<span class="text-xs font-medium text-stone-400 tabular-nums">
+					<span class="text-xs font-medium text-stone-600 tabular-nums">
 						Noch {remainingReviews.length} · +{currentReview.upvotes} Stimmen
 					</span>
 				</div>
 
 				<div class="space-y-4 p-5 sm:p-7">
 					<div>
-						<span class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+						<span class="block text-xs font-semibold uppercase tracking-wider text-stone-600">
 							Hochdeutsch
 						</span>
 						<p class="mt-1 text-xl font-bold text-basel-ink sm:text-2xl">
@@ -1064,28 +1150,28 @@
 
 					<div class="grid gap-3 sm:grid-cols-2">
 						<div class="rounded-2xl border border-hairline bg-paper/70 p-3.5">
-							<span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+							<span class="block text-xs font-semibold uppercase tracking-wider text-stone-600">
 								Modern · Baseldütsch
 							</span>
 							<p class="mt-1 text-base font-semibold text-basel-ink">
-								{currentReview.bsModern}
+								{currentReview.bsModern || 'Fehlt noch'}
 							</p>
 							{#if currentReview.variantsModern && currentReview.variantsModern.length > 0}
-								<p class="mt-1 text-[11px] text-stone-500">
+								<p class="mt-1 text-xs text-stone-600">
 									Auch: {currentReview.variantsModern.join(', ')}
 								</p>
 							{/if}
 						</div>
 
 						<div class="rounded-2xl border border-hairline bg-paper/70 p-3.5">
-							<span class="block text-[10px] font-semibold uppercase tracking-wider text-basel-red">
+							<span class="block text-xs font-semibold uppercase tracking-wider text-basel-red">
 								Traditionell · Baseldytsch
 							</span>
 							<p class="mt-1 text-base font-semibold text-basel-ink">
-								{currentReview.bsTraditional}
+								{currentReview.bsTraditional || 'Fehlt noch'}
 							</p>
 							{#if currentReview.variantsTraditional && currentReview.variantsTraditional.length > 0}
-								<p class="mt-1 text-[11px] text-stone-500">
+								<p class="mt-1 text-xs text-stone-600">
 									Auch: {currentReview.variantsTraditional.join(', ')}
 								</p>
 							{/if}
@@ -1093,27 +1179,32 @@
 					</div>
 
 					{#if currentReview.notes}
-						<p class="text-xs leading-relaxed text-stone-500">
+						<p class="text-xs leading-relaxed text-stone-600">
 							{currentReview.notes}
 						</p>
 					{/if}
 
 					{#if errorMsg}
-						<div class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
+						<div
+							class="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800"
+						>
 							{errorMsg}
 						</div>
 					{/if}
 
 					{#if reviewEditing}
-						<form onsubmit={submitReviewCorrection} class="space-y-3 rounded-2xl border border-hairline bg-paper p-4">
-							<div class="flex items-center justify-between gap-2">
+						<form
+							onsubmit={submitReviewCorrection}
+							class="space-y-3 rounded-2xl border border-hairline bg-paper p-4"
+						>
+							<div class="flex flex-wrap items-center justify-between gap-2">
 								<span class="text-xs font-semibold text-basel-ink">Verbesserung vorschlagen</span>
-								<div class="inline-flex rounded-lg bg-white p-0.5 text-[11px] font-semibold border border-hairline">
+								<div class="inline-flex rounded-lg bg-white p-0.5 text-xs font-semibold border border-hairline">
 									<button
 										type="button"
+										aria-pressed={reviewEditStyle === 'modern'}
 										onclick={() => {
 											reviewEditStyle = 'modern';
-											reviewEditValue = currentReview.bsModern;
 										}}
 										class="rounded-md px-2.5 py-1 cursor-pointer {reviewEditStyle === 'modern'
 											? 'bg-basel-ink text-white'
@@ -1123,9 +1214,9 @@
 									</button>
 									<button
 										type="button"
+										aria-pressed={reviewEditStyle === 'traditional'}
 										onclick={() => {
 											reviewEditStyle = 'traditional';
-											reviewEditValue = currentReview.bsTraditional;
 										}}
 										class="rounded-md px-2.5 py-1 cursor-pointer {reviewEditStyle === 'traditional'
 											? 'bg-basel-red text-white'
@@ -1138,16 +1229,25 @@
 							<input
 								type="text"
 								required
-								bind:value={reviewEditValue}
+								aria-label="Neue Übersetzung"
+								bind:value={drafts[reviewEditStyle]}
 								class="w-full rounded-xl border border-hairline bg-white px-3.5 py-2.5 text-sm font-medium text-basel-ink focus:border-basel-ink focus:outline-none"
 							/>
 							<input
 								type="text"
+								aria-label="Begründung"
 								bind:value={reviewEditNote}
 								placeholder="Kurze Begründung (optional)"
-								class="w-full rounded-xl border border-hairline bg-white px-3.5 py-2 text-xs text-basel-ink placeholder:text-stone-400 focus:border-basel-ink focus:outline-none"
+								class="w-full rounded-xl border border-hairline bg-white px-3.5 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:outline-none"
 							/>
-							<div class="flex justify-end gap-2">
+							<label class="block text-sm">
+								<input
+									type="checkbox"
+									bind:checked={consentAccepted}
+									onchange={(e) => savePreference(CONSENT_KEY, e.currentTarget.checked ? '1' : '0')}
+								/> Öffentlich unter CC BY-SA 4.0 freigeben (diese Sitzung)
+							</label>
+							<div class="flex flex-wrap justify-end gap-2">
 								<button
 									type="button"
 									onclick={() => (reviewEditing = false)}
@@ -1157,7 +1257,11 @@
 								</button>
 								<button
 									type="submit"
-									disabled={submitting}
+									disabled={submitting ||
+										!consentAccepted ||
+										!reviewEditValue.trim() ||
+										reviewEditValue.trim() ===
+											(reviewEditStyle === 'modern' ? currentReview.bsModern : currentReview.bsTraditional)}
 									class="rounded-xl bg-basel-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-40 cursor-pointer"
 								>
 									{submitting ? 'Sendet…' : 'Vorschlag senden'}
@@ -1168,17 +1272,19 @@
 				</div>
 
 				{#if !reviewEditing}
-					<div class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper/65 px-5 py-3.5">
+					<div
+						class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper px-3 py-3.5"
+					>
 						<button
 							type="button"
 							onclick={skipCurrentReview}
 							class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 						>
 							<span>Überspringen</span>
-							<span class="hidden text-[10px] font-normal text-stone-400 sm:inline">Esc</span>
+							<span class="hidden text-xs font-normal text-stone-600 sm:inline">Esc</span>
 						</button>
 
-						<div class="flex items-center gap-2">
+						<div class="flex flex-wrap items-center gap-2">
 							<button
 								type="button"
 								onclick={openReviewEdit}
@@ -1186,28 +1292,32 @@
 								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
 							>
 								<span>✎ Verbessern</span>
-								<span class="hidden text-[10px] font-normal text-stone-400 sm:inline">E</span>
+								<span class="hidden text-xs font-normal text-stone-600 sm:inline">E</span>
 							</button>
-							<button
-								type="button"
-								onclick={approveCurrentReview}
-								disabled={submitting}
-								title="Als echtes Baseldeutsch bestätigen (Enter)"
-								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-800 disabled:opacity-40 cursor-pointer"
-							>
-								<span>✓ Passt</span>
-								<span class="hidden text-[10px] font-normal text-emerald-200 sm:inline">↵</span>
-							</button>
+							{#if currentReview.bsModern}<button
+									class="action"
+									type="button"
+									disabled={submitting}
+									onclick={() => approveCurrentReview('modern')}
+								>
+									Modern zustimmen
+								</button>{/if}
+							{#if currentReview.bsTraditional}<button
+									class="action"
+									type="button"
+									disabled={submitting}
+									onclick={() => approveCurrentReview('traditional')}
+								>
+									Traditionell zustimmen
+								</button>{/if}
 						</div>
 					</div>
 				{/if}
 			</div>
 		{:else}
 			<div class="rounded-3xl border border-hairline bg-white p-8 text-center shadow-2xs">
-				<p class="text-base font-bold text-basel-ink">
-					Alle Prüfkarten in dieser Runde angeschaut!
-				</p>
-				<p class="mt-1 text-xs text-stone-500">
+				<p class="text-base font-bold text-basel-ink">Alle Prüfkarten in dieser Runde angeschaut!</p>
+				<p class="mt-1 text-xs text-stone-600">
 					Merci für deine Hilfe – du kannst direkt bei «Wörter» oder «Sätze» weitermachen.
 				</p>
 				<div class="mt-4 flex justify-center gap-2">
@@ -1231,7 +1341,7 @@
 	{/if}
 
 	<!-- Bottom CTA for custom words not in deck -->
-	<div class="mt-6 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-stone-500">
+	<div class="mt-6 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-stone-600">
 		<span>Fehlt dir ein eigenes Basler Wort oder ein Spruch?</span>
 		<a
 			href="/?contribute=1"

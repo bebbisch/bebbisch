@@ -39,3 +39,4 @@ venv/
 data/training/generated/
 ml/artifacts/
 .cache/
+.impeccable/

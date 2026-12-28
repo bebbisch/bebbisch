@@ -132,10 +132,10 @@ export function buildHoldoutKeySet(
  * Returns true if any text in a candidate triple overlaps the held-out evaluation set.
  */
 export function overlapsHoldout(
-	triple: Pick<ParallelTriple, 'de' | 'bsModern' | 'bsTraditional' | 'entryType'>,
+	triple: Pick<ParallelTriple,'de'|'bsModern'|'bsTraditional'|'entryType'|'variantsModern'|'variantsTraditional'>,
 	holdout: { exactKeys: Set<string>; phoneticKeys: Set<string> }
 ): boolean {
-	const texts = [triple.de, triple.bsModern, triple.bsTraditional];
+	const texts = [triple.de, triple.bsModern, triple.bsTraditional,...(triple.variantsModern??[]),...(triple.variantsTraditional??[])];
 	for (const raw of texts) {
 		const norm = normalizeLookupText(raw);
 		if (!norm) continue;
@@ -167,7 +167,7 @@ export function validateTrainingTriple(triple: ParallelTriple): ValidationResult
 	const mod = triple.bsModern?.trim() ?? '';
 	const trad = triple.bsTraditional?.trim() ?? '';
 
-	if (!de || !mod || !trad) {
+	if (!de || (!mod && !trad)) {
 		return { ok: false, score: 0, reasons: ['Leeres Feld (de/bsModern/bsTraditional)'], tags: [] };
 	}
 
@@ -181,7 +181,7 @@ export function validateTrainingTriple(triple: ParallelTriple): ValidationResult
 		score -= 60;
 	}
 
-	const pii = checkForSensitiveData(de, mod, trad);
+	const pii = checkForSensitiveData(de,mod,trad,...(triple.variantsModern??[]),...(triple.variantsTraditional??[]));
 	if (!pii.ok) {
 		reasons.push(...pii.reasons);
 		score -= 100;
@@ -191,7 +191,7 @@ export function validateTrainingTriple(triple: ParallelTriple): ValidationResult
 	if (triple.entryType === 'phrase' && de.length >= 15) {
 		const modRatio = mod.length / de.length;
 		const tradRatio = trad.length / de.length;
-		if (modRatio < 0.45 || modRatio > 1.9 || tradRatio < 0.45 || tradRatio > 1.9) {
+		if ((mod&&(modRatio < 0.45 || modRatio > 1.9))||(trad&&(tradRatio<0.45||tradRatio>1.9))) {
 			reasons.push(`Unplausibles Längenverhältnis (mod=${modRatio.toFixed(2)}, trad=${tradRatio.toFixed(2)})`);
 			score -= 50;
 		}
@@ -211,7 +211,7 @@ export function validateTrainingTriple(triple: ParallelTriple): ValidationResult
 	}
 
 	// High German reference must not contain untranslated Basel/Swiss dialect words
-	const deCheck = checkBsToDeOutput(de, mod);
+	const deCheck = checkBsToDeOutput(de, mod,undefined,'ch');
 	if (!deCheck.ok) {
 		reasons.push(...deCheck.violations.map((v) => `DE: ${v.hint}`));
 		score -= 30 * deCheck.violations.length;
@@ -348,7 +348,7 @@ export function toByT5Samples(
 			license: triple.sourceLicense
 		});
 
-		if (includeStyleTransfer) {
+		if (includeStyleTransfer && triple.bsModern && triple.bsTraditional) {
 			out.push(
 				{
 					id: `${triple.id}:mod2trad`,
@@ -404,7 +404,7 @@ export function toByT5Samples(
 		}
 	}
 
-	return out;
+	return out.filter(r=>r.target && r.input.split(' ').slice(1).join(' ').trim());
 }
 
 /**
@@ -469,7 +469,7 @@ export function toChatSftSamples(triple: ParallelTriple): ChatSftSample[] {
 		});
 	}
 
-	return out;
+	return out.filter(r=>r.messages[2].content && r.messages[1].content.split(' ').slice(1).join(' ').trim());
 }
 
 /**
@@ -521,5 +521,5 @@ export function toGrpoPrompts(triple: ParallelTriple): GrpoPromptSample[] {
 		});
 	}
 
-	return out;
+	return out.filter(r=>r.sourceText&&r.references.length);
 }

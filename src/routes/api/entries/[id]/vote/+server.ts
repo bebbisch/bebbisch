@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { voteEntry } from '$lib/server/db';
 
-export const POST: RequestHandler = async ({ params, request }) => {
+export const POST: RequestHandler = async ({ params, request, cookies, url }) => {
 	const id = Number(params.id);
 	if (!Number.isInteger(id) || id <= 0) {
 		return json({ error: 'Ungültige ID.' }, { status: 400 });
@@ -20,7 +20,20 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		return json({ error: 'vote muss "up" oder "down" sein.' }, { status: 400 });
 	}
 
-	const entry = await voteEntry(id, vote);
+	const { style, value } = body;
+	if ((style !== 'modern' && style !== 'traditional') || typeof value !== 'string' || !value.trim())
+		return json({ error: 'Bitte konkrete Form angeben.' }, { status: 400 });
+	const voter = cookies.get('bebbisch-voter') || crypto.randomUUID();
+	cookies.set('bebbisch-voter', voter, {
+		path: '/',
+		sameSite: 'lax',
+		httpOnly: true,
+		secure: url.protocol === 'https:',
+		maxAge: 31536000
+	});
+	const entry = await voteEntry(id, vote, style, value, voter);
+	if (entry === 'duplicate')
+		return json({ error: 'Für diese Form hast du bereits abgestimmt.', duplicate: true }, { status: 409 });
 	if (!entry) {
 		return json({ error: 'Eintrag nicht gefunden.' }, { status: 404 });
 	}

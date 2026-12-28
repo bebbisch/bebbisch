@@ -1,10 +1,7 @@
+import { modelState } from '$lib/server/localOnnxTranslator';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import {
-	translateOnServer,
-	type DialectStyle,
-	type TranslationDirection
-} from '$lib/server/translator';
+import { translateOnServer, type DialectStyle, type TranslationDirection } from '$lib/server/translator';
 
 export const POST: RequestHandler = async ({ request }) => {
 	let body: Record<string, unknown>;
@@ -15,8 +12,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const text = typeof body.text === 'string' ? body.text.trim() : '';
-	const direction: TranslationDirection =
-		body.direction === 'bs-to-de' ? 'bs-to-de' : 'de-to-bs';
+	const direction: TranslationDirection = body.direction === 'bs-to-de' ? 'bs-to-de' : 'de-to-bs';
 	const style: DialectStyle = body.style === 'traditional' ? 'traditional' : 'modern';
 
 	if (!text) {
@@ -26,6 +22,25 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ error: 'Text ist zu lang (max. 2000 Zeichen).' }, { status: 400 });
 	}
 
-	const result = await translateOnServer(text, direction, style);
-	return json(result);
+	const start = Date.now(),
+		warm = modelState().ready;
+	const result = await translateOnServer(text, direction, style, request.signal);
+	const duration = Date.now() - start,
+		wait = result.waitMs ?? 0;
+	if (process.env.TRANSLATION_METRICS === 'true')
+		console.info(
+			JSON.stringify({
+				event: 'translate',
+				source: result.source,
+				model: result.modelName ?? null,
+				warm,
+				length: text.length < 40 ? 'short' : text.length < 200 ? 'medium' : 'long',
+				fallback: result.source === 'glossary-fallback',
+				duration,
+				wait
+			})
+		);
+	return json(result, {
+		headers: { 'Cache-Control': 'no-store', 'Server-Timing': 'total;dur=' + duration + ', queue;dur=' + wait }
+	});
 };

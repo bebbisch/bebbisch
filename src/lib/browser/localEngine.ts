@@ -1,8 +1,11 @@
+import type { ModelOutput } from '$lib/shared/segments';
+type BrowserOutput = ModelOutput & { device: 'webgpu' | 'wasm'; modelId: string };
 export type LocalEngineState = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface LocalEngineCallbacks {
 	modelId?: string;
 	arch?: string;
+	revision?: string;
 	onStatus?: (info: {
 		state: LocalEngineState;
 		device?: 'webgpu' | 'wasm';
@@ -17,7 +20,7 @@ export class LocalBrowserTranslator {
 	private pending = new Map<
 		string,
 		{
-			resolve: (res: { translation: string; device: 'webgpu' | 'wasm'; modelId: string }) => void;
+			resolve: (res: BrowserOutput) => void;
 			reject: (err: Error) => void;
 		}
 	>();
@@ -33,6 +36,10 @@ export class LocalBrowserTranslator {
 				type: 'module'
 			});
 
+			this.worker.addEventListener('error', () => {
+				this.destroy();
+				this.callbacks.onStatus?.({ state: 'error', message: 'Modell nicht verfügbar. Bitte erneut laden.' });
+			});
 			this.worker.addEventListener('message', (event: MessageEvent) => {
 				const msg = event.data;
 				if (msg.type === 'status') {
@@ -45,9 +52,7 @@ export class LocalBrowserTranslator {
 					});
 				} else if (msg.type === 'progress') {
 					const pct =
-						typeof msg.progress?.progress === 'number'
-							? Math.round(msg.progress.progress)
-							: undefined;
+						typeof msg.progress?.progress === 'number' ? Math.round(msg.progress.progress) : undefined;
 					const file = typeof msg.progress?.file === 'string' ? msg.progress.file : '';
 					this.callbacks.onStatus?.({
 						state: 'loading',
@@ -61,6 +66,8 @@ export class LocalBrowserTranslator {
 						this.pending.delete(msg.id);
 						req.resolve({
 							translation: msg.translation,
+							warnings: msg.warnings,
+							retried: msg.retried,
 							device: msg.device,
 							modelId: msg.modelId
 						});
@@ -88,6 +95,7 @@ export class LocalBrowserTranslator {
 		w.postMessage({
 			type: 'preload',
 			modelId: this.callbacks.modelId,
+			revision: this.callbacks.revision,
 			arch: this.callbacks.arch
 		});
 	}
@@ -98,8 +106,9 @@ export class LocalBrowserTranslator {
 		style: 'modern' | 'traditional';
 		glossary?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
 		examples?: Array<{ de: string; bsModern: string; bsTraditional: string }>;
-	}): Promise<{ translation: string; device: 'webgpu' | 'wasm'; modelId: string }> {
+	}): Promise<BrowserOutput> {
 		const w = this.ensureWorker();
+		this.cancel();
 		const id = crypto.randomUUID();
 		return new Promise((resolve, reject) => {
 			this.pending.set(id, { resolve, reject });
@@ -107,13 +116,22 @@ export class LocalBrowserTranslator {
 				type: 'translate',
 				id,
 				modelId: this.callbacks.modelId,
+				revision: this.callbacks.revision,
 				arch: this.callbacks.arch,
 				...params
 			});
 		});
 	}
 
+	cancel(): void {
+		if (!this.pending.size) return;
+		this.worker?.postMessage({ type: 'cancel' });
+		for (const request of this.pending.values()) request.reject(new DOMException('Abgebrochen', 'AbortError'));
+		this.pending.clear();
+	}
+
 	destroy(): void {
+		this.cancel();
 		this.worker?.terminate();
 		this.worker = null;
 		this.pending.clear();

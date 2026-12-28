@@ -6,3 +6,8 @@ build
 .env.*
 !.env.example
 .DS_Store
+.cache
+.impeccable
+data/training/generated
+ml/artifacts
+**/__pycache__

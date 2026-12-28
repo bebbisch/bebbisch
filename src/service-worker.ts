@@ -30,7 +30,9 @@ sw.addEventListener('activate', (event) => {
 			const keys = await caches.keys();
 			await Promise.all(
 				keys
-					.filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+					.filter(
+						(key) => /^bebbisch-(static|runtime)-/.test(key) && key !== STATIC_CACHE && key !== RUNTIME_CACHE
+					)
 					.map((key) => caches.delete(key))
 			);
 			await sw.clients.claim();
@@ -58,57 +60,25 @@ sw.addEventListener('fetch', (event) => {
 
 	// 1. Pre-cached static & build assets: Cache-First
 	if (PRECACHE_SET.has(url.pathname)) {
-		event.respondWith(
-			caches.match(request).then((cached) => cached ?? fetch(request))
-		);
+		event.respondWith(caches.match(request).then((cached) => cached ?? fetch(request)));
 		return;
 	}
 
-	// 2. Public glossary API: Stale-While-Revalidate for fast offline dictionary
-	if (url.pathname === '/api/entries') {
-		event.respondWith(
-			(async () => {
-				const cache = await caches.open(RUNTIME_CACHE);
-				const cached = await cache.match(request);
-				const networkPromise = fetch(request)
-					.then((response) => {
-						if (response.ok) {
-							void cache.put(request, response.clone());
-						}
-						return response;
-					})
-					.catch(() => null);
-
-				if (cached) {
-					event.waitUntil(networkPromise);
-					return cached;
-				}
-
-				const networkRes = await networkPromise;
-				if (networkRes) return networkRes;
-
-				return new Response(
-					JSON.stringify({ entries: [], offline: true }),
-					{ headers: { 'Content-Type': 'application/json' }, status: 200 }
-				);
-			})()
-		);
-		return;
-	}
-
-	// 3. Page navigations & SvelteKit data requests: Network-First with Cache Fallback
-	if (request.mode === 'navigate' || url.pathname.endsWith('__data.json')) {
+	// Only public app shells and lazily requested runtime assets belong in this cache.
+	const asset = url.pathname.startsWith('/_app/immutable/');
+	const page = request.mode === 'navigate' && ['/', '/datenschutz'].includes(url.pathname) && !url.search;
+	if (asset || page) {
 		event.respondWith(
 			(async () => {
 				const cache = await caches.open(RUNTIME_CACHE);
 				try {
 					const response = await fetch(request);
 					if (response.ok) {
-						void cache.put(request, response.clone());
+						await cache.put(request, response.clone()).catch(() => {});
 					}
 					return response;
 				} catch {
-					const cached = (await cache.match(request)) ?? (await cache.match('/'));
+					const cached = (await cache.match(request)) ?? (page ? await cache.match('/') : undefined);
 					if (cached) return cached;
 					return new Response('Offline – bitte Verbindung prüfen.', {
 						status: 503,

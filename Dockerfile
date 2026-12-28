@@ -14,6 +14,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+ARG GIT_SHA
+ARG BUILD_ID
+ENV GIT_SHA=$GIT_SHA BUILD_ID=$BUILD_ID
 RUN npm run build
 
 # Prune dev dependencies for a smaller runtime image

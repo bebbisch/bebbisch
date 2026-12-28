@@ -1,6 +1,8 @@
 name: CI & Cloudron Community App Release
 
 on:
+  schedule:
+    - cron: '23 3 * * *'
   push:
     branches: [main]
     tags:
@@ -12,7 +14,7 @@ on:
       version:
         description: 'Release version (e.g. 0.1.0)'
         required: true
-        default: '0.1.0'
+        default: '0.8.0'
 
 permissions:
   contents: write
@@ -20,6 +22,18 @@ permissions:
 
 jobs:
   verify:
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      GIT_SHA: ${{ github.sha }}
+      BUILD_ID: ${{ github.run_id }}-${{ github.run_attempt }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -34,14 +48,43 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Unit tests and corpus integrity
+        run: |
+          npm test
+          python3 -m unittest discover -s tests
+          npm run data:build-corpus
+          python3 ml/train_byt5.py --dry-run
+          python3 ml/train_qwen3_grpo.py --dry-run
+
       - name: Typecheck & Svelte check
         run: npm run check
 
       - name: Production build
         run: npm run build
 
+      - name: PostgreSQL smoke tests and rules baseline
+        env:
+          DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/postgres
+          EXPECT_DATABASE: postgresql
+        run: |
+          DISPOSABLE_DATABASE=true node scripts/check-moderation.mjs
+          bash scripts/check-built-app.sh rules
+
+      - name: Pinned ONNX reference tests
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        env:
+          LOCAL_ONNX_MODEL: patattzel/bebbisch-mt-v2-onnx
+          LOCAL_ONNX_REVISION: 75789b7a90c309a095f94ac2a399b4829a33bb8f
+          LOCAL_ONNX_ARCH: byt5
+        run: bash scripts/check-built-app.sh onnx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: references
+          path: .cache/eval-*.json
+
       - name: Verify CloudronVersions.json with official Cloudron CLI
-        run: npx --yes cloudron versions verify
+        run: npx --yes cloudron@9.0.4 versions verify
 
   release-cloudron:
     needs: verify
@@ -51,16 +94,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Determine release version
         id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ github.event.inputs.version }}"
+            VERSION="$INPUT_VERSION"
           else
             VERSION="${GITHUB_REF_NAME#v}"
           fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION" = "$(node -p 'require("./package.json").version')"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}" >> "$GITHUB_OUTPUT"
 
@@ -79,6 +126,9 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_ID=${{ github.run_id }}-${{ github.run_attempt }}
           push: true
           tags: |
             ${{ steps.meta.outputs.image }}
@@ -86,12 +136,18 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Check out current catalog after building the verified commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
       - name: Update CloudronVersions.json & CloudronManifest.json
         run: |
           node scripts/update-cloudron-versions.mjs \
             "${{ steps.meta.outputs.version }}" \
             "${{ steps.meta.outputs.image }}" \
-            "* Release v${{ steps.meta.outputs.version }}"
+            "* Verlässlichere Übersetzung langer Sätze, vollständiges Offline-Wörterbuch und getrennte Prüfung der Sprachformen."
+          npx --yes cloudron@9.0.4 versions verify
 
       - name: Commit updated Cloudron catalog to main
         run: |

@@ -61,7 +61,7 @@ def apply_sample_weighting(rows: list[dict[str, Any]], seed: int = 42) -> list[d
     for r in rows:
         w = float(r.get("weight", 1.0))
         if w <= 1.0:
-            copies = 1
+            copies = int(rng.random() < max(0, w))
         else:
             copies = int(math.floor(w))
             frac = w - math.floor(w)
@@ -128,6 +128,9 @@ def main() -> None:
     raw_train = load_jsonl(args.train_file)
     val_rows = load_jsonl(args.val_file)
     train_rows = apply_sample_weighting(raw_train, seed=args.seed)
+    from collections import Counter
+    counts = Counter(row.get("source", "unknown") for row in train_rows)
+    print("Effektive Mischung:", {k: (n, round(n / len(train_rows), 4)) for k, n in counts.items()})
 
     task_counts: dict[str, int] = {}
     for r in train_rows:

@@ -1,6 +1,8 @@
+import { forms, sourceForms } from '$lib/shared/lexicon';
+import { normalizeLookupText } from '$lib/shared/alemannicPhonetics';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createSuggestion, listPendingSuggestions } from '$lib/server/db';
+import { createSuggestion, listPendingSuggestions, publicEntry } from '$lib/server/db';
 import { checkForSensitiveData } from '$lib/shared/pii';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -26,24 +28,19 @@ export const POST: RequestHandler = async ({ request }) => {
 	const direction = body.direction === 'bs-to-de' ? 'bs-to-de' : 'de-to-bs';
 	const dialectStyle = body.dialectStyle === 'traditional' ? 'traditional' : 'modern';
 	const rawKind = body.kind === 'variant' ? 'variant' : 'correction';
-	const rawNotes = typeof body.notes === 'string' ? body.notes.trim() : '';
-	const notes =
-		rawKind === 'variant'
-			? rawNotes
-				? `[Variante] ${rawNotes}`
-				: '[Variante]'
-			: rawNotes;
+	const rawNotes = typeof body.notes === 'string' ? body.notes.trim().replace(/^\[Variante\]/i, '') : '';
+	const notes = rawKind === 'variant' ? (rawNotes ? `[Variante] ${rawNotes}` : '[Variante]') : rawNotes;
 	const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : 'Anonym';
 	const entryId = typeof body.entryId === 'number' ? body.entryId : null;
 
+	if (body.licenseAccepted !== true) return json({ error: 'Bitte CC BY-SA 4.0 bestätigen.' }, { status: 400 });
+	if (rawKind === 'variant' && !entryId)
+		return json({ error: 'Für Varianten braucht es einen Eintrag.' }, { status: 400 });
 	if (!sourceText || !proposedTranslation) {
-		return json(
-			{ error: 'Bitte Ausgangstext und Vorschlag eingeben.' },
-			{ status: 400 }
-		);
+		return json({ error: 'Bitte Ausgangstext und Vorschlag eingeben.' }, { status: 400 });
 	}
 
-	const pii = checkForSensitiveData(sourceText, proposedTranslation, notes);
+	const pii = checkForSensitiveData(sourceText, proposedTranslation, notes, authorName);
 	if (!pii.ok) {
 		return json(
 			{
@@ -53,6 +50,19 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
+	if (entryId !== null) {
+		if (!Number.isSafeInteger(entryId) || entryId <= 0)
+			return json({ error: 'Ungültige Zuordnung.' }, { status: 400 });
+		const entry = await publicEntry(entryId);
+		if (
+			!entry ||
+			!sourceForms(entry, direction).some((v) => normalizeLookupText(v) === normalizeLookupText(sourceText))
+		)
+			return json({ error: 'Dieser Eintrag hat sich geändert. Bitte neu laden.' }, { status: 409 });
+		const existing = direction === 'de-to-bs' ? forms(entry, dialectStyle) : [entry.de];
+		if (existing.includes(proposedTranslation))
+			return json({ error: 'Diese Form ist schon vorhanden.' }, { status: 400 });
+	}
 	const suggestion = await createSuggestion({
 		entryId,
 		sourceText,

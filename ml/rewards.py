@@ -75,7 +75,6 @@ WORD_RULES: list[_WordRule] = [
     _WordRule("forbid-stoend", _word_re(r"stönd"), "both", lambda s: "steen" if s == "traditional" else "stöhn"),
     _WordRule("forbid-tueend", _word_re(r"tüend"), "both", lambda s: "dien" if s == "traditional" else "tüen"),
     # --- Traditional Baseldytsch only ---
-    _WordRule("trad-nid", _word_re(r"nid"), "traditional", lambda _: "nit"),
     _WordRule("trad-kei", _word_re(r"kei"), "traditional", lambda _: "kai"),
     _WordRule("trad-keis", _word_re(r"keis"), "traditional", lambda _: "kais"),
     _WordRule("trad-keini", _word_re(r"kein[ei]"), "traditional", lambda _: "kaini"),
@@ -275,7 +274,7 @@ def check_dialect_output(output: str, style: str, source_text: str = "") -> Dial
     return DialectCheckResult(ok=len(violations) == 0, violations=violations)
 
 
-def check_bs_to_de_output(output: str) -> DialectCheckResult:
+def check_bs_to_de_output(output: str, swiss: bool = False) -> DialectCheckResult:
     """Checks a BS -> DE output for untranslated Basel dialect words or Helvetisms."""
     text = output.strip()
     if not text:
@@ -288,6 +287,8 @@ def check_bs_to_de_output(output: str) -> DialectCheckResult:
         m = pattern.search(text)
         if m:
             found = m.group(0)
+            if swiss and found.lower() in {"velo", "trottoir", "billett", "sackmesser", "glace"}:
+                continue
             key = f"{rule_id}:{found.lower()}"
             if key not in seen_keys:
                 seen_keys.add(key)
@@ -401,7 +402,7 @@ def compute_translation_reward(
     check = (
         check_dialect_output(hyp, style, source_text)
         if direction == "de-to-bs"
-        else check_bs_to_de_output(hyp)
+        else check_bs_to_de_output(hyp, swiss=True)
     )
     if check.ok:
         purity_reward = 0.30

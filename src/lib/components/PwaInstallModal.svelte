@@ -26,7 +26,7 @@
 					type="button"
 					onclick={() => (pwa.showIosGuide = false)}
 					aria-label="Schliessen"
-					class="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-400 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+					class="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 				>
 					×
 				</button>

@@ -198,10 +198,10 @@ test('baselLinguistics: analyzeBaselLinguistics only reports observed features w
 });
 
 test('offlineTranslator & rankEntriesForQuery: phonetic spelling variants match exact and glossary entries', () => {
-	// Single-word spelling variant «Herdöpfel» resolves to verified «Härdöpfel / Häärdepfel» -> «Kartoffeln»
+	// Single-word spelling variant «Herdöpfel» suggests «Härdöpfel / Häärdepfel» -> «Kartoffeln»
 	const exactRes = translateOffline('Herdöpfel', 'bs-to-de', 'modern', SAMPLE_POOL);
-	assert.equal(exactRes.source, 'offline-exact');
-	assert.equal(exactRes.translation, 'Kartoffeln');
+	assert.equal(exactRes.source, 'offline-glossary');
+ assert.equal(exactRes.suggestion,'Härdöpfel');
 
 	// Sentence with traditional spelling «Angge» and «Kuchi» still retrieves glossary and related phrase
 	const ranked = rankEntriesForQuery('Wo isch dr Angge in dr Kuchi?', SAMPLE_POOL);
@@ -213,6 +213,7 @@ test('offlineTranslator & rankEntriesForQuery: phonetic spelling variants match 
 	// DE -> BS offline translation produces clean Traditional otherStyleTranslation and factual note
 	const deToBs = translateOffline('Wir gehen heute einkaufen.', 'de-to-bs', 'modern', SAMPLE_POOL);
 	assert.equal(deToBs.translation, 'Mir gön hüt poschte.');
-	assert.equal(deToBs.otherStyleTranslation, 'Myr geen hyt poschte.');
+	assert.equal(deToBs.otherStyleTranslation,undefined);
+ assert.equal(translateOffline('Wir gehen heute einkaufen.','de-to-bs','traditional',SAMPLE_POOL).translation,'Myr geen hyt poschte.');
 	assert.match(deToBs.grammarNotes, /Modernes Baseldütsch/);
 });

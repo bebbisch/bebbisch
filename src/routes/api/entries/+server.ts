@@ -39,9 +39,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : 'Community';
 	const rawEntryType = typeof body.entryType === 'string' ? body.entryType : undefined;
 	const entryType: EntryType | undefined =
-		rawEntryType === 'phrase' || rawEntryType === 'word' || rawEntryType === 'idiom'
-			? rawEntryType
-			: undefined;
+		rawEntryType === 'phrase' || rawEntryType === 'word' || rawEntryType === 'idiom' ? rawEntryType : undefined;
 	const licenseAccepted = body.licenseAccepted === true;
 	const grammarTags = Array.isArray(body.grammarTags)
 		? body.grammarTags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
@@ -60,20 +58,38 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		: [];
 
 	if (!licenseAccepted) {
-		return json(
-			{ error: 'Bitte bestätige die CC BY-SA 4.0 Freigabe.' },
-			{ status: 400 }
-		);
+		return json({ error: 'Bitte bestätige die CC BY-SA 4.0 Freigabe.' }, { status: 400 });
 	}
 	if (!de || (!rawModern && !rawTraditional)) {
-		return json(
-			{ error: 'Bitte Hochdeutsch und mindestens eine Basler Form angeben.' },
-			{ status: 400 }
-		);
+		return json({ error: 'Bitte Hochdeutsch und mindestens eine Basler Form angeben.' }, { status: 400 });
 	}
 
-	const bsModern = rawModern || rawTraditional;
-	const bsTraditional = rawTraditional || rawModern;
+	const same = body.sameStyle === true;
+	if (
+		(rawModern === rawTraditional && !same) ||
+		(same && rawModern && rawTraditional && rawModern !== rawTraditional)
+	)
+		return json({ error: 'Gleiche Formen bitte ausdrücklich bestätigen.' }, { status: 400 });
+	const bsModern = rawModern || (same ? rawTraditional : '');
+	const bsTraditional = rawTraditional || (same ? rawModern : '');
+	if ((!bsModern && variantsModern.length) || (!bsTraditional && variantsTraditional.length))
+		return json({ error: 'Für Varianten braucht es eine Hauptform.' }, { status: 400 });
+	const sense = typeof body.sense === 'string' ? body.sense.trim() : '';
+	const modelVersion = typeof body.modelVersion === 'string' ? body.modelVersion.trim().slice(0, 160) : '';
+	if (
+		[
+			de,
+			bsModern,
+			bsTraditional,
+			notes,
+			authorName,
+			sense,
+			...grammarTags,
+			...variantsModern,
+			...variantsTraditional
+		].some((v) => v.length > 2000)
+	)
+		return json({ error: 'Maximal 2000 Zeichen pro Feld.' }, { status: 400 });
 
 	const pii = checkForSensitiveData(
 		de,
@@ -81,7 +97,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		bsTraditional,
 		notes,
 		...variantsModern,
-		...variantsTraditional
+		...variantsTraditional,
+		...grammarTags,
+		authorName,
+		sense,
+		modelVersion
 	);
 	if (!pii.ok) {
 		return json(
@@ -99,7 +119,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		variantsModern,
 		variantsTraditional,
 		entryType,
-		grammarTags,
+		sense,
+		modelVersion,
+		grammarTags: [
+			...grammarTags.filter((t) => !/(?:native|verified|approved|editorial)/i.test(t.trim())).slice(0, 12),
+			modelVersion
+				? 'model-assisted'
+				: bsModern && bsTraditional
+					? 'beide-native'
+					: bsModern
+						? 'modern-native'
+						: 'trad-native'
+		],
 		notes,
 		authorName,
 		status: locals.user?.isModerator ? 'community' : undefined

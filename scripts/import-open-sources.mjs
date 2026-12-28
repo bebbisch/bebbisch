@@ -23,6 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
 const IMPORTED_DIR = path.join(DATA_DIR, 'imported');
+import { cleanLabel, cleanVariants, isHeading } from '../src/lib/shared/lexicon.ts';
 const OPEN_SOURCES_OUT = path.join(IMPORTED_DIR, 'open-sources.json');
 const WIKI_CORPUS_OUT = path.join(IMPORTED_DIR, 'wikipedia-baseldytsch-samples.jsonl');
 
@@ -234,9 +235,7 @@ async function importFromSds(existingKeys, limit) {
 		'Haus und Hof: Wörter und Sachen',
 		'Wald- und Landwirtschaft'
 	];
-	candidates.sort(
-		(a, b) => subcatOrder.indexOf(a.tocCatsShort[1]) - subcatOrder.indexOf(b.tocCatsShort[1])
-	);
+	candidates.sort((a, b) => subcatOrder.indexOf(a.tocCatsShort[1]) - subcatOrder.indexOf(b.tocCatsShort[1]));
 
 	const results = [];
 	const seenDe = new Set(existingKeys);
@@ -450,7 +449,9 @@ async function importFromBaselPlaceNames(existingKeys) {
 				const dialectRawCell = hasImageCol ? cells[2] : cells[1];
 				if (!deRawCell || !dialectRawCell) continue;
 
-				const deName = cleanWikiCell(deRawCell).replace(/\s*\([^)]*\)\s*/g, '').trim();
+				const deName = cleanWikiCell(deRawCell)
+					.replace(/\s*\([^)]*\)\s*/g, '')
+					.trim();
 				const rawDialect = cleanWikiCell(dialectRawCell);
 				if (!deName || !rawDialect) continue;
 				if (/\d/.test(deName) || /\d/.test(rawDialect)) continue;
@@ -606,10 +607,7 @@ async function enrichWithIdiotikon(entries, maxLookups = 150) {
 						`https://digital.idiotikon.ch/api/lemmata?query=${encodeURIComponent(queryWord)}&limit=3`
 					);
 					const hit = (data?.results || []).find(
-						(r) =>
-							r.vol &&
-							r.col &&
-							normalizeKey(r.lemmaSimple || r.lemmaText) === normalizeKey(queryWord)
+						(r) => r.vol && r.col && normalizeKey(r.lemmaSimple || r.lemmaText) === normalizeKey(queryWord)
 					);
 					if (hit) {
 						const refText = `Schweizerisches Idiotikon Bd. ${hit.vol}, Sp. ${hit.col} (${hit.url})`;
@@ -677,7 +675,10 @@ async function exportBaseldytschWikiCorpus(limit) {
 				// Strip section headings (== Titel ==) and protect German/Alemannic ordinals (e.g. «14. Joorhundert», «3. Mai»)
 				const cleanedExtract = page.extract
 					.replace(/==+[^=]+==+/g, '\n')
-					.replace(/\b(\d{1,4})\.\s+(?=(?:Joorhundert|Johrhundert|Joor|Johr|Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember|Platz|Rang|Klasse|Wältchrieg|Wältkrieg|Krieg|Sitzig)\b)/gi, '$1\u0007 ')
+					.replace(
+						/\b(\d{1,4})\.\s+(?=(?:Joorhundert|Johrhundert|Joor|Johr|Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember|Platz|Rang|Klasse|Wältchrieg|Wältkrieg|Krieg|Sitzig)\b)/gi,
+						'$1\u0007 '
+					)
 					.replace(/\s+/g, ' ');
 
 				const sentences = cleanedExtract
@@ -689,7 +690,11 @@ async function exportBaseldytschWikiCorpus(limit) {
 						const openParens = (s.match(/\(/g) || []).length;
 						const closeParens = (s.match(/\)/g) || []).length;
 						if (openParens !== closeParens) return false;
-						if (/^(?:Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember)\b/i.test(s)) {
+						if (
+							/^(?:Januar|Februar|März|April|Mai|Juni|Juli|August|Septämber|September|Oktober|Novämber|November|Dezämber|Dezember)\b/i.test(
+								s
+							)
+						) {
 							return false;
 						}
 						return true;
@@ -721,7 +726,9 @@ async function exportBaseldytschWikiCorpus(limit) {
 	await fs.mkdir(IMPORTED_DIR, { recursive: true });
 	const jsonl = rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
 	await fs.writeFile(WIKI_CORPUS_OUT, jsonl, 'utf8');
-	console.log(`[als.wiki-corpus] ${rows.length} Baseldytsch-Sätze aus ${selected.length} Artikeln in ${path.relative(ROOT, WIKI_CORPUS_OUT)} gespeichert.`);
+	console.log(
+		`[als.wiki-corpus] ${rows.length} Baseldytsch-Sätze aus ${selected.length} Artikeln in ${path.relative(ROOT, WIKI_CORPUS_OUT)} gespeichert.`
+	);
 }
 
 async function main() {
@@ -759,7 +766,25 @@ async function main() {
 	}
 
 	if (runSds || runWikiVocab || runPlaceNames || runWiktionary) {
-		await fs.writeFile(OPEN_SOURCES_OUT, JSON.stringify(collected, null, 2) + '\n', 'utf8');
+		await fs.writeFile(
+			OPEN_SOURCES_OUT,
+			JSON.stringify(
+				collected
+					.filter((e) => ![e.de, e.bs_modern, e.bs_traditional].some(isHeading))
+					.map((e) => ({
+						...e,
+						de: cleanLabel(e.de),
+						variants: {
+							bs_modern: cleanVariants(e.variants?.bs_modern),
+							bs_traditional: cleanVariants(e.variants?.bs_traditional)
+						},
+						style_origin: 'unclassified'
+					})),
+				null,
+				2
+			) + '\n',
+			'utf8'
+		);
 		console.log(
 			`\nFertig! ${collected.length} frei lizenzierte Einträge (CC BY-SA 4.0) geschrieben nach ${path.relative(ROOT, OPEN_SOURCES_OUT)}.`
 		);

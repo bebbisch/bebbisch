@@ -1,7 +1,12 @@
-import { pgTable, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, primaryKey, boolean, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
 
+import type { Reviews } from '../../shared/lexicon';
 export const entries = pgTable('entries', {
 	id: serial('id').primaryKey(),
+	reviews: jsonb('reviews').$type<Reviews>().notNull().default({}),
+	trainingApproved: boolean('training_approved').notNull().default(false),
+	modelVersion: text('model_version').notNull().default(''),
+	sense: text('sense').notNull().default(''),
 	slug: text('slug').notNull().unique(),
 	// 'phrase' (Satz) | 'word' (Wort/Begriff) | 'idiom' (Redewendung)
 	entryType: text('entry_type').notNull().default('phrase'),
@@ -43,3 +48,16 @@ export const suggestions = pgTable('suggestions', {
 export type EntryRow = typeof entries.$inferSelect;
 export type NewEntryRow = typeof entries.$inferInsert;
 export type SuggestionRow = typeof suggestions.$inferSelect;
+
+export const formVotes = pgTable(
+	'form_votes',
+	{
+		entryId: integer('entry_id')
+			.notNull()
+			.references(() => entries.id, { onDelete: 'cascade' }),
+		voter: text('voter').notNull(),
+		form: text('form').notNull(),
+		vote: integer('vote').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.entryId, t.form, t.voter] })]
+);

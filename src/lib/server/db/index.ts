@@ -1,3 +1,15 @@
+import { createHash } from 'node:crypto';
+import { rankEntriesForQuery } from '../../shared/offlineTranslator.ts';
+import {
+	cleanLabel,
+	cleanVariants,
+	isHeading,
+	forms,
+	formKey,
+	reviewForms,
+	searchOrder,
+	type Reviews
+} from '../../shared/lexicon.ts';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { Pool } from 'pg';
@@ -10,13 +22,7 @@ import expandedVerbs from '../../../../data/expanded-verbs.json';
 import expandedVocabulary from '../../../../data/expanded-vocabulary.json';
 import expandedPhrases from '../../../../data/expanded-phrases.json';
 import openSourcesData from '../../../../data/imported/open-sources.json';
-import {
-	alemannicSimilarity,
-	expandAlemannicTokens,
-	normalizeAlemannicPhonetic,
-	normalizeAlemannicToken,
-	normalizeLookupText
-} from '../../shared/alemannicPhonetics.ts';
+import { expandAlemannicTokens, normalizeLookupText } from '../../shared/alemannicPhonetics.ts';
 
 export type EntryType = 'phrase' | 'word' | 'idiom';
 
@@ -38,21 +44,23 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-const SEED_VERSION = 'v0.5.2-bs-to-de-hochdeutsch-2';
-const REFRESHED_CURATED_SLUGS = new Set([
-	'bs-core-0065',
-	'bs-word-0063',
-	'bs-word-0064',
-	'bs-word-0087',
-	'bs-word-0093',
-	'bs-exp-0005',
-	'bs-exp-0007',
-	'bs-exp-0015'
-]);
-
+export const SEED_VERSION = 'v0.8.0-forms-3';
 function normalizeSeedType(raw?: string): EntryType {
 	if (raw === 'word' || raw === 'idiom' || raw === 'phrase') return raw;
 	return 'phrase';
+}
+
+function withPluralNotes(notes: string, modern: string[] = [], traditional: string[] = []) {
+	const parts = [notes];
+	for (const [label, variants] of [['Modern', modern], ['Traditionell', traditional]] as const) {
+		for (const variant of variants) {
+			if (/^Plural\s*:/iu.test(variant)) {
+				const note = label + ' · ' + variant;
+				if (!notes.includes(note)) parts.push(note);
+			}
+		}
+	}
+	return parts.filter(Boolean).join('\n');
 }
 
 function buildAllSeedEntries(): Array<{
@@ -77,56 +85,48 @@ function buildAllSeedEntries(): Array<{
 		defaultAuthor: string;
 		defaultSource: string;
 		defaultStatus: 'community' | 'verified';
-		baseUpvotes: number;
 	}> = [
 		{
 			items: starterPhrases as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Starter',
 			defaultSource: 'Bebbisch.ch Kuratiert',
-			defaultStatus: 'verified',
-			baseUpvotes: 6
+			defaultStatus: 'verified'
 		},
 		{
 			items: corePhrases as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Kuratiert',
 			defaultSource: 'Bebbisch.ch Kuratiert',
-			defaultStatus: 'verified',
-			baseUpvotes: 4
+			defaultStatus: 'verified'
 		},
 		{
 			items: coreGlossary as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Kuratiert',
 			defaultSource: 'Bebbisch.ch Kuratiert',
-			defaultStatus: 'verified',
-			baseUpvotes: 4
+			defaultStatus: 'verified'
 		},
 		{
 			items: expandedVerbs as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Erweiterung',
 			defaultSource: 'Bebbisch.ch Erweiterung',
-			defaultStatus: 'community',
-			baseUpvotes: 2
+			defaultStatus: 'community'
 		},
 		{
 			items: expandedVocabulary as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Erweiterung',
 			defaultSource: 'Bebbisch.ch Erweiterung',
-			defaultStatus: 'community',
-			baseUpvotes: 2
+			defaultStatus: 'community'
 		},
 		{
 			items: expandedPhrases as RawSeedEntry[],
 			defaultAuthor: 'Bebbisch.ch Erweiterung',
 			defaultSource: 'Bebbisch.ch Erweiterung',
-			defaultStatus: 'community',
-			baseUpvotes: 2
+			defaultStatus: 'community'
 		},
 		{
 			items: openSourcesData as RawSeedEntry[],
 			defaultAuthor: 'Offene Quellen (CC BY-SA 4.0)',
 			defaultSource: 'Offene Quellen',
-			defaultStatus: 'community',
-			baseUpvotes: 1
+			defaultStatus: 'community'
 		}
 	];
 
@@ -135,30 +135,32 @@ function buildAllSeedEntries(): Array<{
 
 	for (const group of groups) {
 		for (const item of group.items) {
-			if (!item?.id || seenSlugs.has(item.id)) continue;
+			if (!item?.id || seenSlugs.has(item.id) || [item.de, item.bs_modern, item.bs_traditional].some(isHeading))
+				continue;
 			seenSlugs.add(item.id);
 
 			const status: 'community' | 'verified' =
-				item.status === 'community' || item.status === 'verified'
-					? item.status
-					: group.defaultStatus;
+				item.status === 'community' || item.status === 'verified' ? item.status : group.defaultStatus;
 
 			result.push({
 				slug: item.id,
 				entryType: normalizeSeedType(item.entry_type),
-				de: item.de.trim(),
+				de: cleanLabel(item.de),
 				bsModern: item.bs_modern.trim(),
 				bsTraditional: item.bs_traditional.trim(),
-				variantsModern: item.variants?.bs_modern ?? [],
-				variantsTraditional: item.variants?.bs_traditional ?? [],
-				grammarTags: item.grammar_tags ?? [],
-				notes: item.notes?.trim() ?? '',
+				variantsModern: cleanVariants(item.variants?.bs_modern),
+				variantsTraditional: cleanVariants(item.variants?.bs_traditional),
+				grammarTags:
+					group.defaultSource === 'Offene Quellen'
+						? [...(item.grammar_tags ?? []), 'unclassified']
+						: (item.grammar_tags ?? []),
+				notes: withPluralNotes(item.notes?.trim() ?? '', item.variants?.bs_modern, item.variants?.bs_traditional),
 				sourceName: item.source_name?.trim() || group.defaultSource,
 				sourceUrl: item.source_url?.trim() || '',
 				sourceLicense: item.source_license?.trim() || 'CC BY-SA 4.0',
 				status,
 				authorName: item.source_name?.trim() || group.defaultAuthor,
-				upvotes: group.baseUpvotes
+				upvotes: 0
 			});
 		}
 	}
@@ -201,6 +203,10 @@ let pgTrgmAvailable = false;
 const memoryEntries: EntryRow[] = ALL_SEEDS.map((seed, idx) => ({
 	id: idx + 1,
 	slug: seed.slug,
+	reviews: reviewForms(seed, seed.status === 'verified' ? 'editorial' : 'open'),
+	trainingApproved: false,
+	modelVersion: '',
+	sense: '',
 	entryType: seed.entryType,
 	de: seed.de,
 	bsModern: seed.bsModern,
@@ -258,38 +264,19 @@ export async function getDb(): Promise<NodePgDatabase<typeof schema> | null> {
 }
 
 export async function pingDatabase(): Promise<'postgresql' | 'memory' | 'error'> {
-	const url = resolveDatabaseUrl();
-	if (!url) return 'memory';
+	// Cloudron must not switch traffic to a build with an unfinished or failed migration.
 	try {
-		if (!pool) {
-			pool = new Pool({
-				connectionString: url,
-				max: 10,
-				connectionTimeoutMillis: 4000,
-				idleTimeoutMillis: 30000
-			});
-			dbInstance = drizzle(pool, { schema });
-		}
-		// Trigger background schema/seed initialization without blocking /api/health
-		if (!initPromise && pool && dbInstance) {
-			const activePool = pool;
-			const activeDb = dbInstance;
-			initPromise = ensureSchemaAndSeed(activePool, activeDb).catch((err) => {
-				console.error('[bebbisch] Background DB init failed:', err);
-				initPromise = null;
-			});
-		}
-		await pool.query('SELECT 1');
+		const db = await getDb();
+		if (!db) return 'memory';
+		await db.execute(sql`SELECT 1`);
 		return 'postgresql';
-	} catch {
+	} catch (error) {
+		console.error('[bebbisch] Database readiness check failed:', error instanceof Error ? error.message : 'unknown');
 		return 'error';
 	}
 }
 
-async function ensureSchemaAndSeed(
-	pgPool: Pool,
-	db: NodePgDatabase<typeof schema>
-): Promise<void> {
+async function ensureSchemaAndSeed(pgPool: Pool, db: NodePgDatabase<typeof schema>): Promise<void> {
 	await pgPool.query(`
 		CREATE TABLE IF NOT EXISTS entries (
 			id SERIAL PRIMARY KEY,
@@ -342,8 +329,27 @@ async function ensureSchemaAndSeed(
 		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS flags INTEGER NOT NULL DEFAULT 0;
 		ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
 
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS reviews JSONB NOT NULL DEFAULT '{}';
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS training_approved BOOLEAN NOT NULL DEFAULT false;
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS model_version TEXT NOT NULL DEFAULT '';
+		ALTER TABLE entries ADD COLUMN IF NOT EXISTS sense TEXT NOT NULL DEFAULT '';
+		CREATE TABLE IF NOT EXISTS form_votes (
+			entry_id INTEGER REFERENCES entries(id) ON DELETE CASCADE,
+			voter TEXT NOT NULL, form TEXT NOT NULL, vote INTEGER NOT NULL,
+			PRIMARY KEY (entry_id,form,voter)
+		);
 		-- Helpful lookup indexes for scalable glossary & translation search
-		CREATE INDEX IF NOT EXISTS entries_status_type_idx ON entries (status, entry_type);
+		CREATE OR REPLACE FUNCTION bebbisch_lookup_v1(t text) RETURNS text
+ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $fn$
+ SELECT trim(regexp_replace(replace(lower(t),'ß','ss'),'[][[:space:].,!?;:"''„“‚‘()«»–—]+',' ','g'))
+ $fn$;
+ CREATE OR REPLACE FUNCTION bebbisch_forms_v1(m text,t text,mv jsonb,tv jsonb)
+ RETURNS text[] LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path FROM CURRENT AS $fn$
+ SELECT ARRAY(SELECT bebbisch_lookup_v1(v) FROM jsonb_array_elements_text(jsonb_build_array(m,t)||mv||tv) v WHERE v <> '')
+ $fn$;
+ CREATE INDEX IF NOT EXISTS entries_de_norm_v1 ON entries (bebbisch_lookup_v1(de));
+ CREATE INDEX IF NOT EXISTS entries_bs_norm_v1 ON entries USING GIN (bebbisch_forms_v1(bs_modern,bs_traditional,variants_modern,variants_traditional));
+ CREATE INDEX IF NOT EXISTS entries_status_type_idx ON entries (status, entry_type);
 		CREATE INDEX IF NOT EXISTS entries_lower_de_idx ON entries (LOWER(de));
 		CREATE INDEX IF NOT EXISTS entries_lower_bs_modern_idx ON entries (LOWER(bs_modern));
 		CREATE INDEX IF NOT EXISTS entries_lower_bs_trad_idx ON entries (LOWER(bs_traditional));
@@ -389,6 +395,7 @@ async function ensureSchemaAndSeed(
 			for (let i = 0; i < ALL_SEEDS.length; i += BATCH_SIZE) {
 				const batch = ALL_SEEDS.slice(i, i + BATCH_SIZE).map((s) => ({
 					slug: s.slug,
+					reviews: reviewForms(s, s.status === 'verified' ? 'editorial' : 'open'),
 					entryType: s.entryType,
 					de: s.de,
 					bsModern: s.bsModern,
@@ -415,24 +422,69 @@ async function ensureSchemaAndSeed(
 				insertedCount += inserted.length;
 			}
 
-			for (const s of ALL_SEEDS) {
-				if (!REFRESHED_CURATED_SLUGS.has(s.slug)) continue;
-				await txDb
-					.update(schema.entries)
-					.set({
-						de: s.de,
-						bsModern: s.bsModern,
-						bsTraditional: s.bsTraditional,
-						variantsModern: s.variantsModern,
-						variantsTraditional: s.variantsTraditional,
-						notes: s.notes
-					})
-					.where(
-						and(
-							eq(schema.entries.slug, s.slug),
-							inArray(schema.entries.sourceName, ['Bebbisch.ch Kuratiert', 'Bebbisch.ch Erweiterung'])
-						)
-					);
+			// Migrate only legacy rows. A new seed version must never overwrite editorial work.
+			const legacy = await txDb
+				.select()
+				.from(schema.entries)
+				.where(sql`reviews = '{}'::jsonb`);
+			const imported = new Set(openSourcesData.map((r) => r.id));
+			for (const row of await txDb
+				.select()
+				.from(schema.entries)
+				.where(inArray(schema.entries.slug, [...imported]))) {
+				const variantsModern = cleanVariants(row.variantsModern),
+					variantsTraditional = cleanVariants(row.variantsTraditional);
+				const heading = [row.de, row.bsModern, row.bsTraditional].some(isHeading);
+				if (
+					!row.grammarTags.includes('unclassified') ||
+					heading ||
+					variantsModern.length !== row.variantsModern.length ||
+					variantsTraditional.length !== row.variantsTraditional.length
+				) {
+					await txDb
+						.update(schema.entries)
+						.set({
+							grammarTags: [...new Set([...row.grammarTags, 'unclassified'])],
+							variantsModern,
+							variantsTraditional,
+							...(heading ? { status: 'pending', trainingApproved: false } : {})
+						})
+						.where(eq(schema.entries.id, row.id));
+				}
+			}
+			for (const row of legacy) {
+				const patch: Partial<EntryRow> = {};
+				if (row.bsModern === row.bsTraditional) {
+					const modern = row.grammarTags.includes('modern-native'),
+						trad = row.grammarTags.includes('trad-native');
+					if (modern && !trad) patch.bsTraditional = '';
+					if (trad && !modern) patch.bsModern = '';
+				}
+				if (imported.has(row.slug)) {
+					patch.de = cleanLabel(row.de);
+					if ([row.de, row.bsModern, row.bsTraditional].some(isHeading)) patch.status = 'pending';
+					patch.variantsModern = cleanVariants(row.variantsModern);
+					patch.variantsTraditional = cleanVariants(row.variantsTraditional);
+				}
+				const seed = ALL_SEEDS.find((s) => s.slug === row.slug && s.de === row.de);
+				if (seed) {
+					patch.variantsModern = cleanVariants(row.variantsModern);
+					patch.variantsTraditional = cleanVariants(row.variantsTraditional);
+					patch.notes = withPluralNotes(row.notes, row.variantsModern, row.variantsTraditional);
+				}
+				// Historic votes applied to whole entries. Preserve editorial trust only for
+				// forms whose text, direction and source still match the curated dictionary.
+				const reviews = reviewForms({ ...row, ...patch }, 'open');
+				if (row.status === 'verified' && seed?.status === 'verified') {
+					const curated = reviewForms(seed, 'editorial');
+					for (const key of Object.keys(reviews)) {
+						if (curated[key] === 'editorial') reviews[key] = 'editorial';
+					}
+				}
+				if (row.status === 'verified' && !patch.status && !Object.values(reviews).includes('editorial'))
+					patch.status = 'community';
+				patch.reviews = reviews;
+				await txDb.update(schema.entries).set(patch).where(eq(schema.entries.id, row.id));
 			}
 
 			await client.query(
@@ -549,7 +601,12 @@ export async function listEntries(
 			);
 		}
 		return [...pub]
-			.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
+			.sort(
+				(a, b) =>
+					searchOrder(a, trimmed ?? '') - searchOrder(b, trimmed ?? '') ||
+					b.upvotes - b.downvotes - (a.upvotes - a.downvotes) ||
+					a.id - b.id
+			)
 			.slice(safeOffset, safeOffset + limit);
 	}
 
@@ -576,8 +633,18 @@ export async function listEntries(
 		.from(schema.entries)
 		.where(and(...conditions))
 		.orderBy(
+			...(trimmed
+				? [
+						sql`CASE
+				WHEN lower(de) = lower(${trimmed}) OR lower(bs_modern)=lower(${trimmed}) OR lower(bs_traditional)=lower(${trimmed}) THEN 0
+				WHEN EXISTS (SELECT FROM jsonb_array_elements_text(variants_modern || variants_traditional) v WHERE lower(v)=lower(${trimmed})) THEN 1
+				WHEN de ILIKE ${trimmed + '%'} OR bs_modern ILIKE ${trimmed + '%'} OR bs_traditional ILIKE ${trimmed + '%'} THEN 2
+				WHEN de ILIKE ${'%' + trimmed + '%'} THEN 3 ELSE 4 END`
+					]
+				: []),
 			desc(sql`${schema.entries.upvotes} - ${schema.entries.downvotes}`),
-			desc(schema.entries.createdAt)
+			desc(schema.entries.createdAt),
+			asc(schema.entries.id)
 		)
 		.offset(safeOffset)
 		.limit(limit);
@@ -725,11 +792,15 @@ function extractSearchTokens(text: string): string[] {
  * Combines exact lookup, PostgreSQL pg_trgm trigram recall (when enabled),
  * Alemannic phonetic keys, and fuzzy trigram scoring.
  * Returns:
- *   - exact: exact normalized match (or high-confidence single-word phonetic variant match)
+ *   - exact: literal source-side match
  *   - glossaryWords: matched word/idiom entries relevant to tokens in the input text
  *   - relatedPhrases: best matching parallel sentence pairs for few-shot RAG prompting
  */
-export async function findRelevantEntries(text: string): Promise<{
+export async function findRelevantEntries(
+	text: string,
+	direction: 'de-to-bs' | 'bs-to-de',
+	style: 'modern' | 'traditional'
+): Promise<{
 	exact: EntryRow | null;
 	glossaryWords: EntryRow[];
 	relatedPhrases: EntryRow[];
@@ -737,14 +808,7 @@ export async function findRelevantEntries(text: string): Promise<{
 	const db = await getDb();
 	const publicStatuses = ['community', 'verified'];
 	const norm = normalizeLookupText(text);
-	const phonQuery = normalizeAlemannicPhonetic(norm);
-	const isSingleWordQuery = !norm.includes(' ') && norm.length >= 2;
 	const tokens = extractSearchTokens(text);
-	const contentTokens = tokens.filter((t) => t.length >= 3);
-	const contentPhonSet = new Set(
-		contentTokens.map(normalizeAlemannicToken).filter((p) => p.length >= 3)
-	);
-
 	let candidatePool: EntryRow[];
 
 	if (!db) {
@@ -752,6 +816,26 @@ export async function findRelevantEntries(text: string): Promise<{
 	} else {
 		// Query DB for exact match + token matches + optional pg_trgm fuzzy recall
 		const statusFilter = inArray(schema.entries.status, publicStatuses);
+		// Try source-side equality before the expensive fuzzy lookup.
+		const e = schema.entries;
+		const exactRows = norm
+			? await db
+					.select()
+					.from(e)
+					.where(
+						and(
+							statusFilter,
+							direction === 'de-to-bs'
+								? sql`bebbisch_lookup_v1(de) = ${norm}`
+								: sql`bebbisch_forms_v1(bs_modern,bs_traditional,variants_modern,variants_traditional) @> ARRAY[${norm}]::text[]`
+						)
+					)
+					.orderBy(asc(e.id))
+			: [];
+		if (exactRows.length) {
+			const { exact } = rankEntriesForQuery(text, exactRows, { direction, style });
+			if (exact && exact.entryType !== 'phrase') return { exact, glossaryWords: [], relatedPhrases: [] };
+		}
 		const tokenConditions = [];
 
 		// Direct exact / substring check on normalized input (including variant arrays)
@@ -767,9 +851,7 @@ export async function findRelevantEntries(text: string): Promise<{
 		}
 
 		// Token-level ILIKE lookup (capped at 24 tokens so longer messages still match contractions & expanded lemmas)
-		const rankedTokens = [...tokens]
-			.filter((t) => t.length >= 3)
-			.slice(0, 24);
+		const rankedTokens = [...tokens].filter((t) => t.length >= 3).slice(0, 24);
 
 		for (const tok of rankedTokens) {
 			const p = `%${tok}%`;
@@ -829,157 +911,20 @@ export async function findRelevantEntries(text: string): Promise<{
 		]);
 
 		const byId = new Map<number, EntryRow>();
-		for (const row of [...matchedRows, ...trgmRows, ...topFallbackPhrases]) {
+		for (const row of [...exactRows, ...matchedRows, ...trgmRows, ...topFallbackPhrases]) {
 			byId.set(row.id, row);
 		}
 		candidatePool = Array.from(byId.values());
 	}
 
-	let exact: EntryRow | null = null;
-	let exactQuality = -1;
-	const tokenSet = new Set(tokens);
-	const contentTokenSet = new Set(contentTokens);
-
-	const scoredWords: Array<{ entry: EntryRow; score: number }> = [];
-	const scoredPhrases: Array<{ entry: EntryRow; score: number }> = [];
-
-	for (const entry of candidatePool) {
-		const candidates = [
-			entry.de,
-			entry.bsModern,
-			entry.bsTraditional,
-			...entry.variantsModern,
-			...entry.variantsTraditional
-		];
-
-		const qualityBoost = (entry.status === 'verified' ? 2 : 0) + Math.min(entry.upvotes, 10) * 0.1;
-
-		for (const c of candidates) {
-			const cn = normalizeLookupText(c);
-			if (!cn) continue;
-			if (cn === norm) {
-				const score = 100 + qualityBoost;
-				if (score > exactQuality) {
-					exact = entry;
-					exactQuality = score;
-				}
-				break;
-			}
-			// High-confidence phonetic exact match for single-word dialect spelling variants (e.g. Herdöpfel -> Härdöpfel)
-			if (
-				isSingleWordQuery &&
-				!cn.includes(' ') &&
-				norm.length >= 4 &&
-				cn.length >= 4 &&
-				phonQuery.length >= 4 &&
-				normalizeAlemannicPhonetic(cn) === phonQuery
-			) {
-				const score = 80 + qualityBoost;
-				if (score > exactQuality) {
-					exact = entry;
-					exactQuality = score;
-				}
-			}
-		}
-
-		if (entry.entryType === 'word' || entry.entryType === 'idiom') {
-			let score = 0;
-			for (const c of candidates) {
-				const cn = normalizeLookupText(c);
-				if (!cn) continue;
-				if (tokenSet.has(cn)) {
-					score = Math.max(score, 10 + qualityBoost);
-				} else if (cn.includes(' ') && cn.length >= 5 && norm.includes(cn)) {
-					score = Math.max(score, 8.5 + qualityBoost);
-				} else if (!cn.includes(' ') && cn.length >= 4) {
-					// Alemannic phonetic variant match (Chuchi <-> Kuchi, Härdöpfel <-> Herdöpfel, öppis <-> öbbis)
-					const cp = normalizeAlemannicToken(cn);
-					if (cp.length >= 4 && contentPhonSet.has(cp)) {
-						score = Math.max(score, 7.5 + qualityBoost);
-					}
-					// Clean German/Alemannic inflection matching (plural -n/-e/-s, verb stem for -en/-e)
-					const verbStem = cn.endsWith('en') ? cn.slice(0, -2) : cn.endsWith('e') ? cn.slice(0, -1) : null;
-					for (const tok of contentTokenSet) {
-						const isPluralOrCase =
-							tok === `${cn}n` || tok === `${cn}e` || tok === `${cn}en` || tok === `${cn}s` || tok === `${cn}er`;
-						const isVerbInflection =
-							verbStem !== null &&
-							verbStem.length >= 3 &&
-							(tok === verbStem ||
-								tok === `${verbStem}e` ||
-								tok === `${verbStem}t` ||
-								tok === `${verbStem}sch` ||
-								tok === `${verbStem}st` ||
-								tok === `${verbStem}en`);
-						const isReversePlural =
-							cn === `${tok}n` || cn === `${tok}e` || cn === `${tok}en` || cn === `${tok}s`;
-						if (isPluralOrCase || isVerbInflection || isReversePlural) {
-							score = Math.max(score, 6 + qualityBoost);
-							break;
-						}
-						if (tok.length >= 5 && cn.length >= 5) {
-							const sim = alemannicSimilarity(tok, cn);
-							if (sim >= 0.72) {
-								score = Math.max(score, 5.5 * sim + qualityBoost);
-							}
-						}
-					}
-				}
-			}
-			if (score > 0) {
-				scoredWords.push({ entry, score });
-			}
-		} else {
-			const entryTokens = new Set(
-				candidates
-					.map(normalizeLookupText)
-					.join(' ')
-					.split(' ')
-					.filter((t) => t.length >= 3)
-			);
-			const entryPhonTokens = new Set(
-				Array.from(entryTokens)
-					.map(normalizeAlemannicToken)
-					.filter((p) => p.length >= 3)
-			);
-
-			let overlap = 0;
-			for (const t of contentTokenSet) {
-				if (entryTokens.has(t)) {
-					overlap += 1;
-				} else {
-					const tp = normalizeAlemannicToken(t);
-					if (tp.length >= 4 && entryPhonTokens.has(tp)) {
-						overlap += 0.75;
-					}
-				}
-			}
-			let phraseSim = 0;
-			if (norm.length >= 6) {
-				for (const c of candidates) {
-					phraseSim = Math.max(phraseSim, alemannicSimilarity(norm, c));
-				}
-			}
-			if (overlap > 0 || phraseSim >= 0.35) {
-				scoredPhrases.push({ entry, score: overlap * 4 + phraseSim * 8 + qualityBoost });
-			}
-		}
-	}
-
-	scoredWords.sort((a, b) => b.score - a.score);
-	scoredPhrases.sort((a, b) => b.score - a.score);
-
-	const glossaryWords = scoredWords.slice(0, 16).map((s) => s.entry);
-	let relatedPhrases = scoredPhrases.slice(0, 6).map((s) => s.entry);
-
-	if (relatedPhrases.length === 0) {
-		relatedPhrases = candidatePool
-			.filter((e) => e.entryType === 'phrase')
-			.sort((a, b) => b.upvotes - b.downvotes - (a.upvotes - a.downvotes))
-			.slice(0, 5);
-	}
-
-	return { exact, glossaryWords, relatedPhrases };
+	const { exact, matchedGlossary, relatedPhrases } = rankEntriesForQuery(text, candidatePool, {
+		direction,
+		style,
+		tokens,
+		maxGlossary: 16,
+		maxPhrases: 6
+	});
+	return { exact, glossaryWords: matchedGlossary, relatedPhrases };
 }
 
 export async function listPendingEntries(limit = 100): Promise<EntryRow[]> {
@@ -995,7 +940,11 @@ export async function listPendingEntries(limit = 100): Promise<EntryRow[]> {
 		.limit(limit);
 }
 
+let nextId = memoryEntries.length;
 export async function createEntry(input: {
+	modelVersion?: string;
+	trainingApproved?: boolean;
+	sense?: string;
 	de: string;
 	bsModern: string;
 	bsTraditional: string;
@@ -1011,8 +960,7 @@ export async function createEntry(input: {
 	status?: 'pending' | 'community' | 'verified';
 }): Promise<EntryRow> {
 	const slug = `bs-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-	const initialStatus =
-		input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
+	const initialStatus = input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
 	const entryType: EntryType = input.entryType ?? (input.de.trim().includes(' ') ? 'phrase' : 'word');
 	const variantsModern = (input.variantsModern ?? []).map((v) => v.trim()).filter(Boolean);
 	const variantsTraditional = (input.variantsTraditional ?? []).map((v) => v.trim()).filter(Boolean);
@@ -1020,7 +968,7 @@ export async function createEntry(input: {
 
 	if (!db) {
 		const row: EntryRow = {
-			id: memoryEntries.length + 1,
+			id: ++nextId,
 			slug,
 			entryType,
 			de: input.de.trim(),
@@ -1033,10 +981,17 @@ export async function createEntry(input: {
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
 			sourceUrl: input.sourceUrl?.trim() || '',
 			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
-			upvotes: 1,
+			upvotes: 0,
 			downvotes: 0,
 			flags: 0,
 			status: initialStatus,
+			reviews: reviewForms(
+				{ ...input, variantsModern, variantsTraditional },
+				initialStatus === 'verified' ? 'editorial' : 'open'
+			),
+			trainingApproved: initialStatus === 'verified' && input.trainingApproved === true,
+			modelVersion: input.modelVersion ?? '',
+			sense: input.sense ?? '',
 			authorName: input.authorName?.trim() || 'Community',
 			createdAt: new Date()
 		};
@@ -1059,10 +1014,17 @@ export async function createEntry(input: {
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
 			sourceUrl: input.sourceUrl?.trim() || '',
 			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
-			upvotes: 1,
+			upvotes: 0,
 			downvotes: 0,
 			flags: 0,
 			status: initialStatus,
+			reviews: reviewForms(
+				{ ...input, variantsModern, variantsTraditional },
+				initialStatus === 'verified' ? 'editorial' : 'open'
+			),
+			trainingApproved: initialStatus === 'verified' && input.trainingApproved === true,
+			modelVersion: input.modelVersion ?? '',
+			sense: input.sense ?? '',
 			authorName: input.authorName?.trim() || 'Community'
 		})
 		.returning();
@@ -1070,37 +1032,69 @@ export async function createEntry(input: {
 	return inserted;
 }
 
-export async function voteEntry(id: number, vote: 'up' | 'down'): Promise<EntryRow | null> {
+const memoryVotes = new Map<string, Map<string, number>>();
+export async function voteEntry(
+	id: number,
+	vote: 'up' | 'down',
+	style: 'modern' | 'traditional',
+	value: string,
+	voter: string
+): Promise<EntryRow | null | 'duplicate'> {
 	const db = await getDb();
-
+	const valid = (row?: EntryRow) =>
+		row && ['community', 'verified'].includes(row.status) && value && forms(row, style).includes(value);
+	const key = formKey(style, value);
+	const amount = vote === 'up' ? 1 : -1;
+	const digest = (row: EntryRow) =>
+		createHash('sha256')
+			.update(JSON.stringify([row.de, key]))
+			.digest('hex');
+	const patch = (row: EntryRow, score: number) => {
+		const reviews: Reviews = { ...row.reviews };
+		if (reviews[key] !== 'editorial') reviews[key] = score >= VERIFIED_UPVOTE_THRESHOLD ? 'community' : 'open';
+		return {
+			reviews,
+			upvotes: row.upvotes + Number(amount > 0),
+			downvotes: row.downvotes + Number(amount < 0)
+		};
+	};
 	if (!db) {
-		const found = memoryEntries.find((e) => e.id === id);
-		if (!found) return null;
-		if (vote === 'up') {
-			found.upvotes += 1;
-			if (found.status === 'community' && found.upvotes - found.downvotes >= VERIFIED_UPVOTE_THRESHOLD) {
-				found.status = 'verified';
-			}
-		} else {
-			found.downvotes += 1;
-		}
-		return found;
+		const row = memoryEntries.find((e) => e.id === id);
+		if (!row || !valid(row)) return null;
+		const bucket = id + ':' + digest(row);
+		const votes = memoryVotes.get(bucket) ?? new Map<string, number>();
+		if (votes.has(voter)) return 'duplicate';
+		votes.set(voter, amount);
+		memoryVotes.set(bucket, votes);
+		return Object.assign(
+			row,
+			patch(
+				row,
+				[...votes.values()].reduce((a, b) => a + b, 0)
+			)
+		);
 	}
-
-	const [updated] = await db
-		.update(schema.entries)
-		.set(
-			vote === 'up'
-				? {
-						upvotes: sql`${schema.entries.upvotes} + 1`,
-						status: sql`CASE WHEN ${schema.entries.status} = 'community' AND (${schema.entries.upvotes} + 1 - ${schema.entries.downvotes}) >= ${VERIFIED_UPVOTE_THRESHOLD} THEN 'verified' ELSE ${schema.entries.status} END`
-					}
-				: { downvotes: sql`${schema.entries.downvotes} + 1` }
-		)
-		.where(eq(schema.entries.id, id))
-		.returning();
-
-	return updated ?? null;
+	return db.transaction(async (tx) => {
+		const [row] = await tx.select().from(schema.entries).where(eq(schema.entries.id, id)).for('update');
+		if (!valid(row)) return null;
+		const form = digest(row);
+		const added = await tx
+			.insert(schema.formVotes)
+			.values({ entryId: id, voter, form, vote: amount })
+			.onConflictDoNothing()
+			.returning();
+		if (!added.length) return 'duplicate';
+		const [sum] = await tx
+			.select({ score: sql<number>`sum(vote)` })
+			.from(schema.formVotes)
+			.where(and(eq(schema.formVotes.entryId, id), eq(schema.formVotes.form, form)));
+		const [updated] = await tx
+			.update(schema.entries)
+			.set(patch(row, Number(sum.score)))
+			.where(eq(schema.entries.id, id))
+			.returning();
+		return updated;
+	});
 }
 
 /**
@@ -1134,43 +1128,50 @@ export async function flagEntry(id: number): Promise<EntryRow | null> {
 export async function updateEntryModeration(
 	id: number,
 	patch: {
-		de?: string;
-		bsModern?: string;
-		bsTraditional?: string;
-		notes?: string;
-		status?: 'pending' | 'community' | 'verified';
+		de: string;
+		bsModern: string;
+		bsTraditional: string;
+		notes: string;
+		status: 'verified' | 'community';
 		clearFlags?: boolean;
+		reviewedStyles?: string[];
+		trainingApproved?: boolean;
+		sense?: string;
 	}
 ): Promise<EntryRow | null> {
 	const db = await getDb();
-
+	const { clearFlags, reviewedStyles, ...fields } = patch;
+	const changes = (row: EntryRow) => {
+		const reviews = reviewForms({ ...row, ...fields }, 'open');
+		for (const k of Object.keys(reviews)) {
+			if (patch.status === 'verified' && (!reviewedStyles || reviewedStyles.includes(k.split(':')[0])))
+				reviews[k] = 'editorial';
+			else if (row.de === patch.de && row.reviews[k] === 'community') reviews[k] = 'community';
+		}
+		const verified =
+			Object.values(reviews).length > 0 && Object.values(reviews).every((v) => v === 'editorial');
+		return {
+			...fields,
+			status: verified ? 'verified' : 'community',
+			flags: clearFlags ? 0 : row.flags,
+			trainingApproved: verified && !!patch.trainingApproved,
+			reviews
+		};
+	};
 	if (!db) {
-		const found = memoryEntries.find((e) => e.id === id);
-		if (!found) return null;
-		if (patch.de !== undefined) found.de = patch.de.trim();
-		if (patch.bsModern !== undefined) found.bsModern = patch.bsModern.trim();
-		if (patch.bsTraditional !== undefined) found.bsTraditional = patch.bsTraditional.trim();
-		if (patch.notes !== undefined) found.notes = patch.notes.trim();
-		if (patch.status !== undefined) found.status = patch.status;
-		if (patch.clearFlags) found.flags = 0;
-		return found;
+		const row = memoryEntries.find((e) => e.id === id);
+		return row ? Object.assign(row, changes(row)) : null;
 	}
-
-	const updates: Record<string, unknown> = {};
-	if (patch.de !== undefined) updates.de = patch.de.trim();
-	if (patch.bsModern !== undefined) updates.bsModern = patch.bsModern.trim();
-	if (patch.bsTraditional !== undefined) updates.bsTraditional = patch.bsTraditional.trim();
-	if (patch.notes !== undefined) updates.notes = patch.notes.trim();
-	if (patch.status !== undefined) updates.status = patch.status;
-	if (patch.clearFlags) updates.flags = 0;
-
-	const [updated] = await db
-		.update(schema.entries)
-		.set(updates)
-		.where(eq(schema.entries.id, id))
-		.returning();
-
-	return updated ?? null;
+	return db.transaction(async (tx) => {
+		const [row] = await tx.select().from(schema.entries).where(eq(schema.entries.id, id)).for('update');
+		if (!row) return null;
+		const [updated] = await tx
+			.update(schema.entries)
+			.set(changes(row))
+			.where(eq(schema.entries.id, id))
+			.returning();
+		return updated;
+	});
 }
 
 export async function deleteEntry(id: number): Promise<boolean> {
@@ -1188,6 +1189,16 @@ export async function deleteEntry(id: number): Promise<boolean> {
 	return deleted.length > 0;
 }
 
+export async function publicEntry(id: number) {
+	const db = await getDb();
+	if (!db) return memoryEntries.find((e) => e.id === id && ['verified', 'community'].includes(e.status));
+	const [row] = await db
+		.select()
+		.from(schema.entries)
+		.where(and(eq(schema.entries.id, id), inArray(schema.entries.status, ['verified', 'community'])));
+	return row;
+}
+let nextSuggestionId = 0;
 export async function createSuggestion(input: {
 	entryId?: number | null;
 	sourceText: string;
@@ -1201,7 +1212,7 @@ export async function createSuggestion(input: {
 
 	if (!db) {
 		const row: SuggestionRow = {
-			id: memorySuggestions.length + 1,
+			id: ++nextSuggestionId,
 			entryId: input.entryId ?? null,
 			sourceText: input.sourceText.trim(),
 			direction: input.direction,
@@ -1209,7 +1220,7 @@ export async function createSuggestion(input: {
 			proposedTranslation: input.proposedTranslation.trim(),
 			notes: input.notes?.trim() ?? '',
 			authorName: input.authorName?.trim() || 'Anonym',
-			upvotes: 1,
+			upvotes: 0,
 			flags: 0,
 			status: 'pending',
 			createdAt: new Date()
@@ -1228,7 +1239,7 @@ export async function createSuggestion(input: {
 			proposedTranslation: input.proposedTranslation.trim(),
 			notes: input.notes?.trim() ?? '',
 			authorName: input.authorName?.trim() || 'Anonym',
-			upvotes: 1,
+			upvotes: 0,
 			flags: 0,
 			status: 'pending'
 		})
@@ -1249,40 +1260,95 @@ export async function listPendingSuggestions(limit = 100): Promise<SuggestionRow
 }
 
 export async function approveSuggestionToEntry(
-	suggestionId: number,
+	id: number,
 	override: {
 		de: string;
 		bsModern: string;
 		bsTraditional: string;
 		notes?: string;
 		targetStatus?: 'community' | 'verified';
+		trainingApproved?: boolean;
+		sense?: string;
 	}
 ): Promise<EntryRow | null> {
 	const db = await getDb();
-
-	const created = await createEntry({
-		de: override.de,
-		bsModern: override.bsModern,
-		bsTraditional: override.bsTraditional,
-		notes: override.notes,
-		status: override.targetStatus ?? 'community',
-		authorName: 'Community-Vorschlag',
-		sourceName: 'Bebbisch.ch Community',
-		sourceLicense: 'CC BY-SA 4.0'
-	});
-
-	if (!db) {
-		const found = memorySuggestions.find((s) => s.id === suggestionId);
-		if (found) found.status = 'approved';
-		return created;
+	const { targetStatus = 'community', trainingApproved = false, ...fields } = override;
+	function changes(s: SuggestionRow, entry?: EntryRow) {
+		const variant = s.notes.startsWith('[Variante]');
+		if (variant && (!entry || entry.de !== fields.de)) return null;
+		const next = {
+			de: fields.de,
+			bsModern: (variant ? entry?.bsModern : '') || fields.bsModern || entry?.bsModern || '',
+			bsTraditional:
+				(variant ? entry?.bsTraditional : '') || fields.bsTraditional || entry?.bsTraditional || '',
+			variantsModern: [...(entry?.variantsModern ?? [])],
+			variantsTraditional: [...(entry?.variantsTraditional ?? [])]
+		};
+		if (variant)
+			for (const style of ['modern', 'traditional'] as const) {
+				const v = style === 'modern' ? fields.bsModern : fields.bsTraditional;
+				if (v && !forms(next, style).includes(v))
+					(style === 'modern' ? next.variantsModern : next.variantsTraditional).push(v);
+			}
+		const reviews = reviewForms(next, 'open');
+		if (entry?.de === fields.de) for (const k of Object.keys(reviews)) reviews[k] = entry.reviews[k] ?? 'open';
+		for (const [style, value] of [
+			['modern', fields.bsModern],
+			['traditional', fields.bsTraditional]
+		] as const) {
+			if (value && reviews[formKey(style, value)] !== 'editorial')
+				reviews[formKey(style, value)] = targetStatus === 'verified' ? 'editorial' : 'open';
+		}
+		const allReviewed = Object.values(reviews).every((r) => r === 'editorial');
+		return {
+			...next,
+			reviews,
+			notes: fields.notes?.replace(/^\[Variante\]\s*/, '') || entry?.notes || '',
+			sense: fields.sense || entry?.sense || '',
+			status: allReviewed ? ('verified' as const) : ('community' as const),
+			trainingApproved: trainingApproved && allReviewed
+		};
 	}
-
-	await db
-		.update(schema.suggestions)
-		.set({ status: 'approved', entryId: created.id })
-		.where(eq(schema.suggestions.id, suggestionId));
-
-	return created;
+	if (!db) {
+		const s = memorySuggestions.find((x) => x.id === id && x.status === 'pending');
+		if (!s) return null;
+		const entry = memoryEntries.find((x) => x.id === s.entryId);
+		const patch = changes(s, entry);
+		if (!patch) return null;
+		s.status = 'approved';
+		const row = entry ? Object.assign(entry, patch) : await createEntry({ ...patch, authorName: s.authorName });
+		s.entryId = row.id;
+		return row;
+	}
+	return db.transaction(async (tx) => {
+		const [s] = await tx
+			.select()
+			.from(schema.suggestions)
+			.where(and(eq(schema.suggestions.id, id), eq(schema.suggestions.status, 'pending')))
+			.for('update');
+		if (!s) return null;
+		const [entry] = s.entryId
+			? await tx.select().from(schema.entries).where(eq(schema.entries.id, s.entryId)).for('update')
+			: [];
+		const patch = changes(s, entry);
+		if (!patch) return null;
+		const [row] = entry
+			? await tx.update(schema.entries).set(patch).where(eq(schema.entries.id, entry.id)).returning()
+			: await tx
+					.insert(schema.entries)
+					.values({
+						...patch,
+						authorName: s.authorName,
+						slug: 'suggestion-' + s.id,
+						entryType: fields.de.includes(' ') ? 'phrase' : 'word'
+					})
+					.returning();
+		await tx
+			.update(schema.suggestions)
+			.set({ status: 'approved', entryId: row.id })
+			.where(eq(schema.suggestions.id, s.id));
+		return row;
+	});
 }
 
 export async function deleteSuggestion(id: number): Promise<boolean> {
@@ -1300,26 +1366,34 @@ export async function deleteSuggestion(id: number): Promise<boolean> {
 	return deleted.length > 0;
 }
 
-/**
- * Returns the set of all normalized High German (`de`) strings already present in `entries`
- * (including pending submissions), so /trainieren never asks for already-known terms.
- */
-export async function getKnownDeNormalizedSet(): Promise<Set<string>> {
+// Only aggregate counts for the public training deck. Never return pending text.
+export async function deckCoverage() {
 	const db = await getDb();
-	const set = new Set<string>();
-	if (!db) {
-		for (const e of memoryEntries) {
-			const norm = normalizeLookupText(e.de);
-			if (norm) set.add(norm);
-		}
-		return set;
-	}
-	const rows = await db.select({ de: schema.entries.de }).from(schema.entries);
+	const e = schema.entries;
+	const rows = db
+		? await db
+				.select({
+					de: e.de,
+					status: e.status,
+					bsModern: e.bsModern,
+					bsTraditional: e.bsTraditional,
+					reviews: e.reviews
+				})
+				.from(e)
+		: memoryEntries;
+	const coverage = new Map<string, { modern: number; traditional: number }>();
 	for (const row of rows) {
-		const norm = normalizeLookupText(row.de);
-		if (norm) set.add(norm);
+		const key = normalizeLookupText(row.de);
+		const item = coverage.get(key) ?? { modern: 0, traditional: 0 };
+		for (const style of ['modern', 'traditional'] as const) {
+			const v = style === 'modern' ? row.bsModern : row.bsTraditional;
+			if (!v) continue;
+			const review = row.reviews[formKey(style, v)];
+			item[style] = Math.max(item[style], row.status === 'pending' ? 1 : !review || review === 'open' ? 2 : 3);
+		}
+		coverage.set(key, item);
 	}
-	return set;
+	return coverage;
 }
 
 /**
@@ -1329,15 +1403,19 @@ export async function listReviewQueueEntries(limit = 60): Promise<EntryRow[]> {
 	const db = await getDb();
 	if (!db) {
 		return [...memoryEntries]
-			.filter((e) => e.status === 'community')
+			.filter((e) => e.status === 'community' && Object.values(e.reviews).includes('open'))
 			.sort((a, b) => a.upvotes - b.upvotes || b.id - a.id)
 			.slice(0, limit);
 	}
 	return db
 		.select()
 		.from(schema.entries)
-		.where(eq(schema.entries.status, 'community'))
+		.where(
+			and(
+				eq(schema.entries.status, 'community'),
+				sql`EXISTS (SELECT FROM jsonb_each_text(reviews) WHERE value = 'open')`
+			)
+		)
 		.orderBy(asc(schema.entries.upvotes), desc(schema.entries.createdAt))
 		.limit(limit);
 }
-

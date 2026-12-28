@@ -22,7 +22,8 @@
 
 <div class="flex min-h-dvh flex-col bg-paper text-basel-ink">
 	<!-- Compact, overflow-proof Sticky Header -->
-	<header class="sticky top-0 z-30 border-b border-hairline/80 bg-paper/90 backdrop-blur-md">
+	<a href="#inhalt" class="sr-only focus:not-sr-only focus:p-3">Zum Inhalt springen</a>
+ <header class="sticky top-0 z-30 border-b border-hairline/80 bg-paper/90 backdrop-blur-md">
 		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
 			<!-- Brand -->
 			<a href="/" class="flex min-w-0 items-center gap-2.5 group">
@@ -33,7 +34,7 @@
 					<span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-basel-red ring-2 ring-paper"></span>
 				</span>
 				<span class="truncate text-base font-bold tracking-tight text-basel-ink">
-					Bebbisch<span class="font-normal text-stone-400">.ch</span>
+					Bebbisch<span class="font-normal text-stone-600">.ch</span>
 				</span>
 			</a>
 
@@ -41,7 +42,7 @@
 			<nav class="flex shrink-0 items-center gap-1 sm:gap-1.5" aria-label="Hauptnavigation">
 				{#if !pwa.isOnline}
 					<span
-						class="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 px-2.5 py-1 text-[11px] font-semibold text-amber-900"
+						class="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-900"
 						title="Offline-Modus aktiv"
 					>
 						<span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
@@ -101,22 +102,22 @@
 		</div>
 	</header>
 
-	<main class="flex-1">
+	<main id="inhalt" class="flex-1">
 		{@render children()}
 	</main>
 
 	<!-- Minimal Footer (with bottom spacing for mobile tab bar) -->
 	<footer class="border-t border-hairline bg-white pb-20 md:pb-0">
-		<div class="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-5 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+		<div class="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-5 text-xs text-stone-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 			<div>
 				<strong class="font-semibold text-basel-ink">Bebbisch.ch</strong> · Open Source (MIT · CC BY-SA 4.0)
 			</div>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
 				<a href="/trainieren" class="hover:text-basel-ink transition">Trainieren</a>
-				<a href="/api/export?format=jsonl" class="hover:text-basel-ink transition">Open Data</a>
+				<a data-sveltekit-reload href="/api/export?format=jsonl" class="hover:text-basel-ink transition">Open Data</a>
 				<a href="/datenschutz" class="hover:text-basel-ink transition">Datenschutz</a>
 				<a href="/admin" class="hover:text-basel-ink transition">Moderation</a>
-				<a href="/api/health" class="hover:text-basel-ink transition">Status</a>
+				<a data-sveltekit-reload href="/api/health" class="hover:text-basel-ink transition">Status</a>
 			</div>
 		</div>
 	</footer>
@@ -129,7 +130,7 @@
 		<div class="mx-auto grid max-w-md grid-cols-4 px-2 pt-1.5">
 			<a
 				href="/#uebersetzer"
-				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-stone-600 transition hover:text-basel-ink"
+				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold text-stone-600 transition hover:text-basel-ink"
 			>
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M4 7h11M9 4v3m-3 7c1.2 1.8 3 3.2 5 4m-1-7c-.8 2.6-2.5 5-5 6.8M13 19l4-10 4 10m-1.2-3h-5.6" />
@@ -138,7 +139,7 @@
 			</a>
 			<a
 				href="/#woerterbuch"
-				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-stone-600 transition hover:text-basel-ink"
+				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold text-stone-600 transition hover:text-basel-ink"
 			>
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v13a1 1 0 01-1 1H6a2 2 0 01-2-2V6zm0 0v12m4-9h8m-8 4h5" />
@@ -147,7 +148,7 @@
 			</a>
 			<a
 				href="/trainieren"
-				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition {page.url.pathname.startsWith('/trainieren')
+				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition {page.url.pathname.startsWith('/trainieren')
 					? 'bg-amber-50/90 text-amber-950'
 					: 'text-stone-600 hover:text-basel-ink'}"
 			>
@@ -160,7 +161,7 @@
 			<button
 				type="button"
 				onclick={openContributeFromNav}
-				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold text-basel-red transition hover:bg-basel-red-soft/60 cursor-pointer"
+				class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold text-basel-red transition hover:bg-basel-red-soft/60 cursor-pointer"
 			>
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />

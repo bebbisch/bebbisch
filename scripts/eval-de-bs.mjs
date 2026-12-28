@@ -49,7 +49,9 @@ Optionen:
   --style=<Stil>        modern | traditional | both (Standard: both, gilt für DE→BS)
   --out=<Pfad>          Vollständigen JSON-Bericht in Datei schreiben
   --compare=<Pfad>      Aktuellen Lauf mit früherem JSON-Bericht vergleichen
-  --sync-from=<URL>     Verifizierte Einträge von <URL>/api/export?format=eval-jsonl&status=verified in die Testsatz-Datei übernehmen
+  --sync-from=<URL>     Verifizierte Einträge von <URL>/api/export?format=eval-jsonl&status=verified in die getrennte Regressionsdatei übernehmen
+  --raw                 Lokales ByT5 direkt ohne Wörterbuch und Verarbeitung auswerten
+  --expect-model=<ID>   Modell und Anzahl mit --expect-count und --expect-revision prüfen
   --fail-on-forbidden   Mit Exit-Code 1 abbrechen, wenn verbotene Formen gefunden werden
 `);
 	process.exit(0);
@@ -105,7 +107,7 @@ async function syncFromRemote(remoteBaseUrl, targetFile) {
 
 	let added = 0;
 	for (const rec of incoming) {
-		if (!rec?.de || !rec?.bs_modern || !rec?.bs_traditional) continue;
+		if (!rec?.de || (!rec?.bs_modern && !rec?.bs_traditional)) continue;
 		const key = normalizeForExactMatch(rec.de);
 		if (existingByKey.has(key)) continue;
 		existing.push(rec);
@@ -117,7 +119,9 @@ async function syncFromRemote(remoteBaseUrl, targetFile) {
 		const out = existing.map((r) => JSON.stringify(r)).join('\n') + '\n';
 		await fs.writeFile(targetFile, out, 'utf8');
 	}
-	console.log(`Sync abgeschlossen: ${added} neue Sätze hinzugefügt (gesamt ${existing.length} in ${path.relative(ROOT, targetFile)}).`);
+	console.log(
+		`Sync abgeschlossen: ${added} neue Sätze hinzugefügt (gesamt ${existing.length} in ${path.relative(ROOT, targetFile)}).`
+	);
 }
 
 function summarize(results) {
@@ -180,10 +184,31 @@ function formatDelta(current, previous, suffix = '', lowerIsBetter = false) {
 
 async function main() {
 	if (syncFrom) {
-		await syncFromRemote(syncFrom, goldenPath);
+		await syncFromRemote(syncFrom, path.join(ROOT, 'data/eval/de-bs-regressions.jsonl'));
 		return;
 	}
 
+	const raw = hasFlag('raw');
+	const health = raw ? null : await (await fetch(baseUrl + '/api/health')).json();
+	const expected = getStringFlag('expect-model');
+	const revision = getStringFlag('expect-revision');
+	if (revision && (raw ? process.env.LOCAL_ONNX_REVISION : health.localOnnxRevision) !== revision)
+		throw Error('Unerwartete Modellrevision');
+	const predict = async (input) => {
+		if (raw) {
+			const { rawByT5 } = await import('../src/lib/server/localOnnxTranslator.ts');
+			const out = await rawByT5(input);
+			return { ...out, source: 'raw-onnx', qualityWarnings: out.warnings };
+		}
+		const res = await fetch(baseUrl + '/api/translate', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(input),
+			signal: AbortSignal.timeout(90000)
+		});
+		if (!res.ok) throw Error('HTTP ' + res.status);
+		return res.json();
+	};
 	const runDeToBs = directionArg === 'de-to-bs' || directionArg === 'both';
 	const runBsToDe = directionArg === 'bs-to-de' || directionArg === 'both';
 
@@ -199,38 +224,34 @@ async function main() {
 
 	if (runDeToBs) {
 		const dataset = await loadJsonl(goldenPath);
-		console.log(`Bebbisch.ch Eval (DE→BS) · ${dataset.length} Testsätze × ${styles.join(' + ')} → ${baseUrl}/api/translate`);
+		console.log(
+			`Bebbisch.ch Eval (DE→BS) · ${dataset.length} Testsätze × ${styles.join(' + ')} → ${baseUrl}/api/translate`
+		);
 		for (const s of styles) buckets.push(`de→bs:${s}`);
 
 		for (const item of dataset) {
 			for (const style of styles) {
 				const primaryRef = style === 'traditional' ? item.bs_traditional : item.bs_modern;
+				if (!primaryRef) continue;
 				const variantRefs =
-					style === 'traditional'
-						? (item.variants?.bs_traditional ?? [])
-						: (item.variants?.bs_modern ?? []);
+					style === 'traditional' ? (item.variants?.bs_traditional ?? []) : (item.variants?.bs_modern ?? []);
 				const references = [primaryRef, ...variantRefs].filter(Boolean);
 
 				let payload;
 				try {
-					const res = await fetch(`${baseUrl}/api/translate`, {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							text: item.de,
-							direction: 'de-to-bs',
-							style
-						}),
-						signal: AbortSignal.timeout(45000)
+					payload = await predict({
+						text: item.de,
+						direction: 'de-to-bs',
+						style
 					});
-					if (!res.ok) {
-						const errText = await res.text().catch(() => '');
-						throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
-					}
-					payload = await res.json();
 				} catch (err) {
-					console.error(`\nFehler beim Aufruf von ${baseUrl}/api/translate für ${item.id} (${style}):`, err.message);
-					console.error('Hinweis: Läuft die App lokal? Starte sie z. B. mit `npm run dev` oder gib `--url=https://...` an.');
+					console.error(
+						`\nFehler beim Aufruf von ${baseUrl}/api/translate für ${item.id} (${style}):`,
+						err.message
+					);
+					console.error(
+						'Hinweis: Läuft die App lokal? Starte sie z. B. mit `npm run dev` oder gib `--url=https://...` an.'
+					);
 					process.exit(2);
 				}
 
@@ -250,6 +271,10 @@ async function main() {
 					expected: primaryRef,
 					actual,
 					source: payload.source ?? 'unknown',
+					model: payload.modelName,
+					checks: payload.checks,
+					warnings: payload.qualityWarnings,
+					corrected: payload.corrected,
 					qualityStatus: payload.qualityStatus ?? 'unknown',
 					retried: Boolean(payload.retried),
 					exactMatch: exact,
@@ -276,29 +301,24 @@ async function main() {
 
 			let payload;
 			try {
-				const res = await fetch(`${baseUrl}/api/translate`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						text: item.bs,
-						direction: 'bs-to-de',
-						style
-					}),
-					signal: AbortSignal.timeout(45000)
+				payload = await predict({
+					text: item.bs,
+					direction: 'bs-to-de',
+					style
 				});
-				if (!res.ok) {
-					const errText = await res.text().catch(() => '');
-					throw new Error(`HTTP ${res.status}: ${errText.slice(0, 140)}`);
-				}
-				payload = await res.json();
 			} catch (err) {
-				console.error(`\nFehler beim Aufruf von ${baseUrl}/api/translate für ${item.id} (bs-to-de):`, err.message);
-				console.error('Hinweis: Läuft die App lokal? Starte sie z. B. mit `npm run dev` oder gib `--url=https://...` an.');
+				console.error(
+					`\nFehler beim Aufruf von ${baseUrl}/api/translate für ${item.id} (bs-to-de):`,
+					err.message
+				);
+				console.error(
+					'Hinweis: Läuft die App lokal? Starte sie z. B. mit `npm run dev` oder gib `--url=https://...` an.'
+				);
 				process.exit(2);
 			}
 
 			const actual = String(payload.translation ?? '').trim();
-			const check = checkBsToDeOutput(actual, item.bs, payload.matchedGlossary);
+			const check = checkBsToDeOutput(actual, item.bs, payload.matchedGlossary, 'ch');
 			const exact = isExactMatch(actual, references);
 			const chrf = bestChrF(actual, references);
 
@@ -313,6 +333,10 @@ async function main() {
 				expected: item.de,
 				actual,
 				source: payload.source ?? 'unknown',
+				model: payload.modelName,
+				checks: payload.checks,
+				warnings: payload.qualityWarnings,
+				corrected: payload.corrected,
 				qualityStatus: payload.qualityStatus ?? 'unknown',
 				retried: Boolean(payload.retried),
 				exactMatch: exact,
@@ -393,6 +417,9 @@ async function main() {
 
 	if (outPath) {
 		const report = {
+			health,
+			raw,
+			revision: raw ? process.env.LOCAL_ONNX_REVISION : health.localOnnxRevision,
 			timestamp: new Date().toISOString(),
 			baseUrl,
 			direction: directionArg,
@@ -407,6 +434,13 @@ async function main() {
 		console.log(`\nBericht gespeichert: ${path.relative(ROOT, absOut)}`);
 	}
 
+	if (expected) {
+		const count = records.filter(
+			(r) => r.source === (raw ? 'raw-onnx' : 'server-local-onnx') && r.model === expected
+		).length;
+		if (!count || count !== Number(getStringFlag('expect-count', String(records.length))))
+			throw Error('Unerwarteter Modellanteil: ' + count + '/' + records.length);
+	}
 	if (failOnForbidden && overall.totalForbiddenHits > 0) {
 		process.exit(1);
 	}

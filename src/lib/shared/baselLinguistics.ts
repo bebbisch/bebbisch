@@ -407,13 +407,13 @@ export function analyzeBaselLinguistics(params: {
 	const seenLex = new Set<string>();
 	for (const g of matchedGlossary) {
 		const deTerm = g.de?.trim();
-		const bsTerm = (style === 'traditional' ? g.bsTraditional : g.bsModern)?.trim() || g.bsModern?.trim();
+		const bsTerm = (style === 'traditional' ? g.bsTraditional : g.bsModern)?.trim();
 		if (!deTerm || !bsTerm) continue;
 		const deKey = normalizeLookupText(deTerm);
 		const bsKey = normalizeLookupText(bsTerm);
 		if (!deKey || !bsKey || deKey === bsKey || seenLex.has(bsKey)) continue;
 
-		const bsPresent = bsNorm.includes(bsKey) || bsNorm.includes(normalizeLookupText(g.bsModern));
+		const bsPresent = bsNorm.includes(bsKey) || (g.bsModern && bsNorm.includes(normalizeLookupText(g.bsModern)));
 		const dePresent = deNorm.includes(deKey);
 		if (bsPresent || (direction === 'bs-to-de' && dePresent)) {
 			seenLex.add(bsKey);

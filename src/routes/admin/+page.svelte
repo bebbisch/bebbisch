@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
-	import { convertBaselStyle } from '$lib/shared/baselLinguistics';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
@@ -12,9 +11,7 @@
 <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
 	<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
 		<div>
-			<h1 class="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
-				Community-Moderation
-			</h1>
+			<h1 class="text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">Community-Moderation</h1>
 			<p class="mt-1 text-sm text-stone-600">
 				Datenschutz-Prüfung &amp; Freigabe für die öffentliche Community-Abstimmung (Cloudron OIDC).
 			</p>
@@ -24,6 +21,7 @@
 			<div class="flex flex-wrap items-center gap-3">
 				{#if data.user.isModerator}
 					<a
+						data-sveltekit-reload
 						href="/api/export?format=eval-jsonl&status=verified"
 						class="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
 					>
@@ -49,13 +47,16 @@
 		<div class="rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-xs">
 			<h2 class="text-lg font-bold text-stone-900">Anmeldung für Moderatoren</h2>
 			<p class="mx-auto mt-2 max-w-md text-sm text-stone-600">
-				Um neue Vorschläge auf Datenschutz zu prüfen und für die Community freizugeben, melde dich mit
-				deinem <strong>{data.providerName}</strong>-Konto an. Wer moderieren darf, steuerst du direkt im
-				Cloudron Dashboard unter <em>App → Users</em>.
+				Um neue Vorschläge auf Datenschutz zu prüfen und für die Community freizugeben, melde dich mit deinem <strong>
+					{data.providerName}
+				</strong>-Konto an. Wer moderieren darf, steuerst du direkt im Cloudron Dashboard unter
+				<em>App → Users</em>.
 			</p>
 
 			{#if data.authError}
-				<div class="mx-auto mt-4 max-w-md rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+				<div
+					class="mx-auto mt-4 max-w-md rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
+				>
 					Anmeldung fehlgeschlagen: <code>{data.authError}</code>
 				</div>
 			{/if}
@@ -68,16 +69,20 @@
 					Mit {data.providerName} anmelden (OIDC)
 				</a>
 			{:else}
-				<div class="mx-auto mt-5 max-w-md rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-					Cloudron OIDC ist in dieser Umgebung noch nicht aktiv (lokaler Entwicklungsmodus oder OIDC-Addon
-					noch nicht aktiviert).
+				<div
+					class="mx-auto mt-5 max-w-md rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+				>
+					Cloudron OIDC ist in dieser Umgebung noch nicht aktiv (lokaler Entwicklungsmodus oder OIDC-Addon noch
+					nicht aktiviert).
 				</div>
 			{/if}
 		</div>
 	{:else if !data.user.isModerator}
 		<div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900">
-			Dein Konto (<strong>{data.user.email}</strong>) hat aktuell keine Moderationsrechte
-			(<code>ADMIN_EMAILS</code> in <code>/app/data/env</code> prüfen).
+			Dein Konto (<strong>{data.user.email}</strong>) hat aktuell keine Moderationsrechte (<code>
+				ADMIN_EMAILS
+			</code>
+			in <code>/app/data/env</code> prüfen).
 		</div>
 	{:else}
 		{#if form?.message}
@@ -94,15 +99,15 @@
 		<!-- Stats -->
 		<div class="mb-8 grid gap-4 sm:grid-cols-3">
 			<div class="rounded-2xl border border-stone-200 bg-white p-4">
-				<div class="text-xs font-medium text-stone-500">Wartende Vorschläge</div>
+				<div class="text-xs font-medium text-stone-600">Wartende Vorschläge</div>
 				<div class="mt-1 text-2xl font-extrabold text-stone-900">{data.pendingSuggestions.length}</div>
 			</div>
 			<div class="rounded-2xl border border-stone-200 bg-white p-4">
-				<div class="text-xs font-medium text-stone-500">Wartende / gemeldete Einträge</div>
+				<div class="text-xs font-medium text-stone-600">Wartende / gemeldete Einträge</div>
 				<div class="mt-1 text-2xl font-extrabold text-stone-900">{data.pendingEntries.length}</div>
 			</div>
 			<div class="rounded-2xl border border-stone-200 bg-white p-4">
-				<div class="text-xs font-medium text-stone-500">Öffentliche Glossar-Einträge</div>
+				<div class="text-xs font-medium text-stone-600">Öffentliche Glossar-Einträge</div>
 				<div class="mt-1 text-2xl font-extrabold text-stone-900">{data.publicCount}</div>
 			</div>
 		</div>
@@ -114,14 +119,16 @@
 			</h2>
 
 			{#if data.pendingSuggestions.length === 0}
-				<div class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-500">
+				<div
+					class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600"
+				>
 					Keine offenen Verbesserungsvorschläge. Alles sauber!
 				</div>
 			{:else}
 				<div class="space-y-4">
 					{#each data.pendingSuggestions as s (s.id)}
 						<div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
-							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
 								<span>
 									Von <strong>{s.authorName}</strong> · Richtung: <code>{s.direction}</code> · Stil:
 									<code>{s.dialectStyle}</code>
@@ -130,7 +137,20 @@
 							</div>
 
 							<form method="POST" action="?/approveSuggestion" class="space-y-3">
+								<label class="block">Lesart / Wortart <input class="border" name="sense" /></label>
+								<label class="block">
+									<input type="checkbox" name="trainingApproved" /> Alle Formen nach redaktioneller Prüfung für Training
+									freigeben
+								</label>
+								<label class="block">
+									<input type="checkbox" name="includeInEval" /> Als Regressionstest vormerken (nur ohne Training)
+								</label>
 								<input type="hidden" name="id" value={s.id} />
+								{#if s.entryId}<span>
+										Bezug auf Eintrag Nr. {s.entryId} · {s.notes.startsWith('[Variante]')
+											? 'Variante'
+											: 'Korrektur'}
+									</span>{/if}
 
 								<div class="grid gap-3 md:grid-cols-3">
 									<div>
@@ -140,6 +160,7 @@
 										<input
 											id="sug-de-{s.id}"
 											name="de"
+											aria-label="Hochdeutsch"
 											type="text"
 											required
 											value={s.direction === 'de-to-bs' ? s.sourceText : s.proposedTranslation}
@@ -150,19 +171,19 @@
 										<label class="mb-1 block text-xs font-semibold text-stone-700" for="sug-mod-{s.id}">
 											Modernes Baseldütsch
 											{#if s.direction === 'de-to-bs' && s.dialectStyle === 'traditional'}
-												<span class="font-normal text-stone-400">(Auto-Vorschlag)</span>
+												<span class="font-normal text-stone-600">(fehlt im Vorschlag)</span>
 											{/if}
 										</label>
 										<input
 											id="sug-mod-{s.id}"
 											name="bsModern"
+											aria-label="Modern"
 											type="text"
-											required
-											value={s.direction === 'de-to-bs'
-												? s.dialectStyle === 'modern'
+											value={s.dialectStyle === 'modern'
+												? s.direction === 'de-to-bs'
 													? s.proposedTranslation
-													: convertBaselStyle(s.proposedTranslation, 'modern')
-												: s.sourceText}
+													: s.sourceText
+												: ''}
 											placeholder="Moderne Form ergänzen..."
 											class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
 										/>
@@ -171,19 +192,19 @@
 										<label class="mb-1 block text-xs font-semibold text-stone-700" for="sug-trad-{s.id}">
 											Traditionelles Baseldytsch
 											{#if s.direction === 'de-to-bs' && s.dialectStyle === 'modern'}
-												<span class="font-normal text-stone-400">(Auto-Vorschlag)</span>
+												<span class="font-normal text-stone-600">(fehlt im Vorschlag)</span>
 											{/if}
 										</label>
 										<input
 											id="sug-trad-{s.id}"
 											name="bsTraditional"
+											aria-label="Traditionell"
 											type="text"
-											required
-											value={s.direction === 'de-to-bs'
-												? s.dialectStyle === 'traditional'
+											value={s.dialectStyle === 'traditional'
+												? s.direction === 'de-to-bs'
 													? s.proposedTranslation
-													: convertBaselStyle(s.proposedTranslation, 'traditional')
-												: s.sourceText}
+													: s.sourceText
+												: ''}
 											placeholder="Traditionelle Form ergänzen..."
 											class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
 										/>
@@ -197,6 +218,7 @@
 									<input
 										id="sug-notes-{s.id}"
 										name="notes"
+										aria-label="Hinweis"
 										type="text"
 										value={s.notes}
 										class="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
@@ -246,19 +268,21 @@
 			</h2>
 
 			{#if data.pendingEntries.length === 0}
-				<div class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-500">
+				<div
+					class="rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-600"
+				>
 					Keine wartenden oder gemeldeten Einträge.
 				</div>
 			{:else}
 				<div class="space-y-4">
 					{#each data.pendingEntries as entry (entry.id)}
 						<div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs">
-							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+							<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
 								<span class="flex flex-wrap items-center gap-1.5">
 									<span>Von <strong>{entry.authorName}</strong> · Status: <code>{entry.status}</code></span>
 									{#if entry.grammarTags.includes('ki-korrektur')}
 										<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
-											KI-Korrektur → Testsatz
+											KI-Korrektur
 										</span>
 									{/if}
 									{#if entry.grammarTags.includes('trainieren')}
@@ -284,11 +308,27 @@
 							</div>
 
 							<form method="POST" action="?/moderateEntry" class="space-y-3">
+								<label class="block">
+									Lesart / Wortart <input class="border" name="sense" value={entry.sense} />
+								</label>
+								<fieldset class="flex flex-wrap gap-3">
+									<legend>Redaktionell geprüfte Formen samt Varianten</legend>
+									<label><input type="checkbox" name="reviewedStyle" value="modern" /> Modern</label>
+									<label><input type="checkbox" name="reviewedStyle" value="traditional" /> Traditionell</label>
+								</fieldset>
+								<label class="block">
+									<input type="checkbox" name="trainingApproved" /> Alle Formen nach redaktioneller Prüfung für Training
+									freigeben
+								</label>
+								<label class="block">
+									<input type="checkbox" name="includeInEval" /> Als Regressionstest vormerken (nur ohne Training)
+								</label>
 								<input type="hidden" name="id" value={entry.id} />
 
 								<div class="grid gap-3 md:grid-cols-3">
 									<input
 										name="de"
+										aria-label="Hochdeutsch"
 										type="text"
 										required
 										value={entry.de}
@@ -296,15 +336,15 @@
 									/>
 									<input
 										name="bsModern"
+										aria-label="Modern"
 										type="text"
-										required
 										value={entry.bsModern}
 										class="rounded-xl border border-stone-200 px-3 py-2 text-sm"
 									/>
 									<input
 										name="bsTraditional"
+										aria-label="Traditionell"
 										type="text"
-										required
 										value={entry.bsTraditional}
 										class="rounded-xl border border-stone-200 px-3 py-2 text-sm"
 									/>
@@ -312,6 +352,7 @@
 
 								<input
 									name="notes"
+									aria-label="Hinweis"
 									type="text"
 									value={entry.notes}
 									placeholder="Hinweis / Grammatik"
@@ -320,7 +361,7 @@
 
 								{#if entry.variantsModern.length > 0 || entry.variantsTraditional.length > 0}
 									<div class="flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
-										<span class="font-semibold text-stone-400">Varianten:</span>
+										<span class="font-semibold text-stone-600">Varianten:</span>
 										{#each entry.variantsModern as v}
 											<span class="rounded-full bg-stone-100 px-2.5 py-0.5">{v}</span>
 										{/each}

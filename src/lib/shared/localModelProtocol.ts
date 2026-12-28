@@ -51,7 +51,8 @@ export function encodeByT5(
 ): { inputIds: BigInt64Array; attentionMask: BigInt64Array } {
 	const rawBytes = utf8Encoder.encode(text);
 	const maxBytes = Math.max(1, maxLength - 1);
-	const len = Math.min(rawBytes.length, maxBytes);
+	if (rawBytes.length > maxBytes) throw new RangeError('ByT5-Eingabe vor dem Kodieren aufteilen.');
+	const len = rawBytes.length;
 	const inputIds = new BigInt64Array(len + 1);
 	const attentionMask = new BigInt64Array(len + 1);
 

@@ -106,7 +106,7 @@ test('trainingData: holdout guard blocks exact and phonetic eval overlaps', () =
 	);
 });
 
-test('trainingData: validateTrainingTriple rejects dialect leaks, Helvetisms, NC licenses, and PII', () => {
+test('trainingData: validateTrainingTriple rejects dialect leaks, NC licenses, and PII', () => {
 	const good: ParallelTriple = {
 		id: 'test-1',
 		entryType: 'phrase',
@@ -138,12 +138,12 @@ test('trainingData: validateTrainingTriple rejects dialect leaks, Helvetisms, NC
 	});
 	assert.equal(badTrad.ok, false);
 
-	// Untranslated Helvetism ("Velo") in Standard German reference rejected
+	// Velo is accepted in Swiss standard German
 	const badDe = validateTrainingTriple({
 		...good,
 		de: 'Ich fahre gerne mit dem Velo an den Rhein.'
 	});
-	assert.equal(badDe.ok, false);
+	assert.equal(badDe.ok, true);
 
 	// Non-commercial license rejected
 	const badLicense = validateTrainingTriple({

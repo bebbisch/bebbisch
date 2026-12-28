@@ -91,3 +91,24 @@
 .tabular-nums {
 	font-variant-numeric: tabular-nums;
 }
+@layer components {
+ .toggle { @apply inline-flex gap-0.5 rounded-xl border border-hairline bg-paper p-0.5 text-xs font-semibold; }
+ .toggle button { @apply min-h-9 rounded-lg px-2 text-stone-700 sm:px-3;}
+ .toggle button[aria-pressed=true]{@apply bg-basel-ink text-white;}
+ .action,.chip { @apply inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white px-3 py-1.5 text-sm font-semibold text-basel-ink transition hover:bg-stone-100; }
+ .action { @apply border-transparent bg-basel-red px-4 text-white hover:bg-red-800; }
+ .chip[aria-pressed=true] { @apply border-basel-red bg-red-50; }
+ button:disabled { @apply cursor-not-allowed border-stone-200 bg-stone-100 text-stone-600; }
+}
+html {scroll-padding-top:5rem;scroll-padding-bottom:6rem;}
+button:not(:disabled), summary {cursor:pointer}
+:focus-visible {outline: 3px solid #9d111a; outline-offset: 2px;}
+:where(input, textarea)::placeholder {color:#57534e;opacity:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation-duration:0s!important;transition-duration:0s!important}}
+
+
+@media(max-width:420px){
+ #uebersetzer .toggle button{padding-inline:5px;font-size:12px}
+ #uebersetzer>div:first-child{flex-wrap:wrap}
+ #uebersetzer .chip,#uebersetzer .action{font-size:13px;padding-inline:9px}
+}

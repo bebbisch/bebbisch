@@ -55,7 +55,7 @@ test('dialectCheck: catches traditional-only violations and allows modern forms 
 		{
 			src: 'Ich weiss nicht, ob ich morgen Zeit habe.',
 			out: 'Ych weiss nid, ob ich morn Zytt ha.',
-			expectRules: ['trad-nid', 'trad-mixed-ych-ich']
+			expectRules: ['trad-mixed-ych-ich']
 		},
 		{
 			src: 'Ich habe keine Lust, heute zu arbeiten.',
@@ -307,7 +307,7 @@ test('evalSync: appends and deduplicates verified entries in JSONL file', async 
 	const tmpFile = path.join(tmpDir, 'golden.jsonl');
 
 	try {
-		const sampleEntry = {
+		const sampleEntry = {reviews:{},trainingApproved:false,sense:'',modelVersion:'',
 			id: 999,
 			slug: 'bs-test-eval-1',
 			entryType: 'phrase',

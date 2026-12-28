@@ -1,8 +1,6 @@
 <script lang="ts">
-	import {
-		getUniqueVariants,
-		type GlossaryLikeEntry
-	} from '$lib/shared/offlineTranslator';
+	import { reviewLabel, reviewOf } from '$lib/shared/lexicon';
+	import { getUniqueVariants, type GlossaryLikeEntry } from '$lib/shared/offlineTranslator';
 
 	let {
 		entry,
@@ -31,16 +29,14 @@
 		<div class="flex items-center gap-2">
 			<span class="text-sm font-bold text-basel-ink">{entry.de}</span>
 			{#if entry.entryType === 'idiom'}
-				<span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-					Ausdruck
-				</span>
+				<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"> Ausdruck </span>
 			{/if}
 		</div>
 		<button
 			type="button"
 			onclick={onClose}
 			aria-label="Wortdetails schliessen"
-			class="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-400 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+			class="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 		>
 			×
 		</button>
@@ -48,12 +44,16 @@
 
 	<div class="mt-3 grid gap-3 sm:grid-cols-2">
 		<div class="rounded-xl bg-paper px-3 py-2.5">
-			<div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Modern</div>
-			<div class="mt-0.5 text-sm font-semibold text-basel-ink">{entry.bsModern}</div>
+			<div class="text-xs font-semibold uppercase tracking-wider text-stone-600">Modern</div>
+			<div class="mt-0.5 text-sm font-semibold text-basel-ink">
+				{entry.bsModern || 'Fehlt noch'}{#if entry.bsModern}<span class="block text-xs text-stone-600">
+						{reviewLabel[reviewOf(entry, 'modern', entry.bsModern)]}
+					</span>{/if}
+			</div>
 			{#if modVariants.length > 0}
 				<div class="mt-1.5 flex flex-wrap gap-1">
 					{#each modVariants as v}
-						<span class="rounded-full bg-white border border-hairline px-2 py-0.5 text-[11px] text-stone-600">
+						<span class="rounded-full bg-white border border-hairline px-2 py-0.5 text-xs text-stone-600">
 							{v}
 						</span>
 					{/each}
@@ -62,14 +62,18 @@
 		</div>
 
 		<div class="rounded-xl bg-basel-red-soft/60 px-3 py-2.5">
-			<div class="text-[11px] font-semibold uppercase tracking-wider text-basel-red/80">
-				Traditionell
+			<div class="text-xs font-semibold uppercase tracking-wider text-basel-red">Traditionell</div>
+			<div class="mt-0.5 text-sm font-semibold text-basel-ink">
+				{entry.bsTraditional || 'Fehlt noch'}{#if entry.bsTraditional}<span
+						class="block text-xs text-stone-600"
+					>
+						{reviewLabel[reviewOf(entry, 'traditional', entry.bsTraditional)]}
+					</span>{/if}
 			</div>
-			<div class="mt-0.5 text-sm font-semibold text-basel-ink">{entry.bsTraditional}</div>
 			{#if tradVariants.length > 0}
 				<div class="mt-1.5 flex flex-wrap gap-1">
 					{#each tradVariants as v}
-						<span class="rounded-full bg-white border border-rose-200/80 px-2 py-0.5 text-[11px] text-stone-700">
+						<span class="rounded-full bg-white border border-rose-200/80 px-2 py-0.5 text-xs text-stone-700">
 							{v}
 						</span>
 					{/each}
@@ -79,7 +83,7 @@
 	</div>
 
 	{#if entry.notes}
-		<p class="mt-2.5 text-xs leading-relaxed text-stone-500">{entry.notes}</p>
+		<p class="mt-2.5 text-xs leading-relaxed text-stone-600">{entry.notes}</p>
 	{/if}
 
 	<div class="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline/70 pt-2.5">
@@ -100,7 +104,7 @@
 		<button
 			type="button"
 			onclick={() => onUseWord(entry.de)}
-			class="ml-auto inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-stone-500 hover:bg-surface-subtle hover:text-basel-ink transition cursor-pointer"
+			class="ml-auto inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-stone-600 hover:bg-surface-subtle hover:text-basel-ink transition cursor-pointer"
 		>
 			Übersetzen ↗
 		</button>

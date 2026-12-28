@@ -1,3 +1,4 @@
+import { checkForSensitiveData } from '$lib/shared/pii';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getOidcProviderName, isOidcConfigured } from '$lib/server/auth';
@@ -61,11 +62,16 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const targetStatus = form.get('targetStatus') === 'verified' ? 'verified' : 'community';
-		const includeInEval = form.get('includeInEval') !== 'false';
+		const includeInEval = form.has('includeInEval') && !form.has('trainingApproved');
 
-		if (!Number.isInteger(id) || !de || !bsModern || !bsTraditional) {
+		if (
+			!Number.isInteger(id) ||
+			!de ||
+			(!bsModern && !bsTraditional) ||
+			!checkForSensitiveData(de, bsModern, bsTraditional, notes, String(form.get('sense') ?? '')).ok
+		) {
 			return fail(400, {
-				error: 'Bitte Hochdeutsch, modernes Baseldütsch und traditionelles Baseldytsch ausfüllen.'
+				error: 'Bitte Deutsch und mindestens eine Basler Form ohne persönliche Daten angeben.'
 			});
 		}
 
@@ -74,10 +80,13 @@ export const actions: Actions = {
 			bsModern,
 			bsTraditional,
 			notes,
+			trainingApproved: form.has('trainingApproved'),
+			sense: String(form.get('sense') ?? '').trim(),
 			targetStatus
 		});
 
-		if (created && targetStatus === 'verified' && includeInEval) {
+		if (!created) return fail(409, { error: 'Zuordnung oder Prüfstatus hat sich geändert.' });
+		if (created.status === 'verified' && targetStatus === 'verified' && includeInEval) {
 			const evalRes = await appendEntryToGoldenEval(created);
 			if (evalRes.synced) {
 				return {
@@ -109,22 +118,34 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const status = form.get('status') === 'verified' ? 'verified' : 'community';
-		const includeInEval = form.get('includeInEval') !== 'false';
+		const includeInEval = form.has('includeInEval') && !form.has('trainingApproved');
 
-		if (!Number.isInteger(id) || !de || !bsModern || !bsTraditional) {
+		if (
+			!Number.isInteger(id) ||
+			!de ||
+			(!bsModern && !bsTraditional) ||
+			!checkForSensitiveData(de, bsModern, bsTraditional, notes, String(form.get('sense') ?? '')).ok
+		) {
 			return fail(400, { error: 'Bitte alle Pflichtfelder ausfüllen.' });
 		}
 
+		const reviewedStyles = form.getAll('reviewedStyle').map(String);
+		if (status === 'verified' && !reviewedStyles.length)
+			return fail(400, { error: 'Bitte die geprüften Formen markieren.' });
 		const updated = await updateEntryModeration(id, {
+			reviewedStyles,
 			de,
 			bsModern,
 			bsTraditional,
 			notes,
+			trainingApproved: form.has('trainingApproved'),
+			sense: String(form.get('sense') ?? '').trim(),
 			status,
 			clearFlags: true
 		});
 
-		if (updated && status === 'verified' && includeInEval) {
+		if (!updated) return fail(409, { error: 'Eintrag nicht mehr vorhanden.' });
+		if (updated && updated.status === 'verified' && includeInEval) {
 			const evalRes = await appendEntryToGoldenEval(updated);
 			if (evalRes.synced) {
 				return {

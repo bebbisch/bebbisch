@@ -1,0 +1,4 @@
+{"id": "long", "de": "Weil wir am Samstag nach dem Frühstück zuerst mit dem Tram zum Bahnhof fahren und anschliessend zu Fuss über die Mittlere Brücke bis zum Marktplatz gehen möchten und weil die Kinder vorher noch ihre Grossmutter besuchen wollen und wir auf dem Rückweg auch noch beim Bäcker vorbeischauen und einen frischen Zopf für den Sonntag kaufen möchten, treffen wir uns erst um 14:37 Uhr beim Brunnen Nummer 83.", "contains": ["14:37", "83"]}
+{"id": "paragraphs", "de": "Hallo Livia!\n\nDie Bestellung AB-4711 kommt um 18:30 Uhr. Siehe https://example.org/ab-4711.", "contains": ["AB-4711", "18:30", "https://example.org/ab-4711", "\n\n"]}
+{"id": "time", "de": "Der Zug fährt um 08:17 Uhr auf Gleis 7, nicht auf Gleis 17.", "contains": ["08:17", "7", "17"]}
+{"id": "meaning", "de": "Wenn das Tram ausfällt, nehme ich das Velo, obwohl es regnet.", "exclude": ["uffallt"]}

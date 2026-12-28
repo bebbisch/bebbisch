@@ -5,6 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 const config = {
 	preprocess: vitePreprocess(),
 	kit: {
+		...(process.env.BUILD_ID ? { version: { name: process.env.BUILD_ID } } : {}),
 		adapter: adapter({
 			out: 'build',
 			precompress: false

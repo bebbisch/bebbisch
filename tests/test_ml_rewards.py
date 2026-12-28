@@ -37,7 +37,7 @@ class TestMlRewardsParity(unittest.TestCase):
         self.assertIn("trad-k-chind", trad_ids)
         self.assertIn("trad-k-chaufe", trad_ids)
         self.assertIn("trad-k-chueche", trad_ids)
-        self.assertIn("trad-nid", trad_ids)
+        self.assertNotIn("trad-nid", trad_ids)
 
         # Context traps parity
         trap = check_dialect_output(
@@ -106,6 +106,15 @@ class TestMlRewardsParity(unittest.TestCase):
         )
         self.assertEqual(len(batch_rewards), 2)
         self.assertGreater(batch_rewards[0], batch_rewards[1])
+
+    def test_fractional_sampling_and_swiss_standard(self) -> None:
+        from ml.train_byt5 import apply_sample_weighting
+        rows = [{"weight": 0.59, "id": i} for i in range(1000)]
+        a = apply_sample_weighting(rows, seed=35)
+        self.assertEqual(a, apply_sample_weighting(rows, seed=35))
+        self.assertTrue(500 < len(a) < 675)
+        self.assertEqual(apply_sample_weighting([{"weight": 0}]), [])
+        self.assertTrue(check_bs_to_de_output("Das Velo steht auf dem Trottoir.", swiss=True).ok)
 
     def test_golden_eval_files_pass_python_verifier(self) -> None:
         de_bs_path = ROOT / "data/eval/de-bs-golden.jsonl"

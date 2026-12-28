@@ -42,6 +42,7 @@ set -a
 source /app/data/env
 set +a
 
+export EVAL_REGRESSION_PATH="/app/data/de-bs-regressions.jsonl"
 chown -R cloudron:cloudron /app/data
 
 echo "==> Starting Bebbisch.ch on port ${PORT}..."
