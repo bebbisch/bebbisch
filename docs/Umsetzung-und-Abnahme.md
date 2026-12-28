@@ -6,7 +6,7 @@ Zum [ursprünglichen Prüfbericht](Bebbisch-Pruefbericht-2026-12-28.html). Die f
 
 ## Freigabe 0.8.0
 
-Die Messwerte unten stammen aus der Vorabprüfung. Für 0.8.0 wurden Versionsangaben vereinheitlicht und die Startprüfung wartet auf den Abschluss der Datenmigration. Der Probelauf auf PostgreSQL 16 nutzt einen lokalen Nachbau des bisherigen Schemas mit 1’263 öffentlich exportierten Einträgen. Persönliche Konten und nicht öffentliche Einreichungen sind darin nicht enthalten. Pluralangaben bleiben als Hinweise erhalten. Die Migration übernimmt redaktionelle Kennzeichnungen nur für in der kuratierten Quelle bestätigte Formen.
+Die Messwerte unten stammen aus der Vorabprüfung. Der erste Linux-Lauf ergab 82,09 chrF bei 40 exakten Treffern. Ein zusätzlicher Regressionstest erfasst seither die Verwechslung «es Schirm und es Schirm». Der Image-Bau verwendet eine separate Node-Buildstufe und prüft die Laufzeit mit dem Cloudron-Benutzer. Für 0.8.0 wurden Versionsangaben vereinheitlicht und die Startprüfung wartet auf den Abschluss der Datenmigration. Der Probelauf auf PostgreSQL 16 nutzt einen lokalen Nachbau des bisherigen Schemas mit 1’263 öffentlich exportierten Einträgen. Persönliche Konten und nicht öffentliche Einreichungen sind darin nicht enthalten. Pluralangaben bleiben als Hinweise erhalten. Die Migration übernimmt redaktionelle Kennzeichnungen nur für in der kuratierten Quelle bestätigte Formen.
 
 ## Ergebnis
 

@@ -20,7 +20,7 @@ function repair({ direction, text, style }: ModelInput, out: string) {
 	if (direction === 'de-to-bs') {
 		if (/\bTaschentuch und (?:einen? )?Regenschirm\b/i.test(text))
 			out = out.replace(
-				/\b(?:es? Schirm|e Sagg)(?= und e(?:n)? (?:Räge|Rääge)?schirm\b)/iu,
+				/\b(?:es? Schirm|e Sagg)(?= und e[ns]? (?:Räge|Rääge)?schirm\b)/iu,
 				style === 'modern' ? 'es Nastuech' : 'es Naaseduech'
 			);
 		if (/\bhell und ruhig\b/i.test(text)) out = out.replace(/\bruhig und ruhig\b/i, 'häll und ruhig');

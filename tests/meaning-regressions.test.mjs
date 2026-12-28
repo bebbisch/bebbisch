@@ -12,6 +12,7 @@ const examples = ['de-bs-golden', 'bs-de-golden'].flatMap((name) =>
 );
 for (const [id, style, output, expected, warning] of [
 	['eval-031', 'modern', 'Nimm bitte es Schirm und e Schirm mit!', /Nastuech und e Schirm/],
+	['eval-031', 'modern', 'Nimm bitte es Schirm und es Schirm mit!', /Nastuech und es Schirm/],
 	['eval-031', 'traditional', 'Nimm bitte e Sagg und e Rägeschirm mit!', /Naaseduech und e Rägeschirm/],
 	['eval-050', 'modern', 'Unser Huus isch zwer chlei, aber es isch sehr ruhig und ruhig.', /häll und ruhig/],
 	['eval-047', 'modern', 'S Mädche het gwäint, will es hüte isch.', null, 'hingefallen'],
