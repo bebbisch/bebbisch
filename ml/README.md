@@ -2,9 +2,13 @@
 
 [![ByT5 v3 in Colab öffnen](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bebbisch/bebbisch/blob/main/ml/Bebbisch_MT_v3_ByT5_080.ipynb)
 
+**Stand 28. Dezember 2026** · [v3 im Vergleich mit v2](../docs/ByT5-v3-Vergleich.md). Das produktive Modell bleibt v2.
+
 Das [Notebook für den v3-Kandidaten](Bebbisch_MT_v3_ByT5_080.ipynb) verwendet den öffentlichen Code und die Daten von `v0.8.0+build.2`. Eine GPU-Laufzeit wählen und die ersten beiden Codezellen ausführen. Die Laufzeit kann Recheneinheiten verbrauchen. Nach acht Epochen liegt das beste Modell in `ml/artifacts/v3/best`. Die Laufzeit ist temporär. Gewichte und Messdaten vor dem Trennen sichern.
 
-Für den optionalen ONNX-Export und den Rohvergleich mit v2 in der dritten Codezelle `EXPORT_ONNX = True` setzen. Das Notebook veröffentlicht keine Gewichte. Den Modellwechsel erst nach der unabhängigen Sprachprüfung entscheiden.
+Die dritte Codezelle prüft den Abschluss des Trainings und vergleicht die SHA-256-Prüfsummen des besten Checkpoints und des gespeicherten Modells. Anschliessend erstellt sie `bebbisch-v3-best-080.zip` mit Gewichten, Metadaten und Protokoll. Das Archiv enthält keine Optimiererzustände zur Fortsetzung des Trainings. Die Datei im Colab-Dateibereich herunterladen und die Prüfsumme mit `shasum -a 256 bebbisch-v3-best-080.zip` vergleichen.
+
+Für den optionalen ONNX-Export und den Rohvergleich mit v2 in der vierten Codezelle `EXPORT_ONNX = True` setzen. Jeder Versuch verwendet einen neuen Ordner unter `ml/artifacts/v3/export-*`. So kann die vierte Zelle nach einem Exportfehler separat wiederholt werden. Das ZIP-Paket und die beiden Messdateien dort ebenfalls sichern. Das Notebook veröffentlicht keine Gewichte. Den Modellwechsel erst nach der unabhängigen Sprachprüfung entscheiden.
 
 Das [frühere Vergleichsnotebook](Bebbisch_MT_Colab_Training.ipynb) untersucht zusätzlich Qwen3. Es verweist in der ersten Zelle noch auf einen historischen Entwicklungsbranch.
 
@@ -12,7 +16,7 @@ Das [frühere Vergleichsnotebook](Bebbisch_MT_Colab_Training.ipynb) untersucht z
 
 | Kandidat | Basis-Modell | Lizenz | Trainingsmethode | Ziel-Format |
 | :--- | :--- | :---: | :--- | :--- |
-| **Kandidat 1** | `google/byt5-small` (300M) | Apache 2.0 | Byte-Level Seq2Seq (`train_byt5.py`) | ONNX INT8 (~200–300 MB) |
+| **Kandidat 1** | `google/byt5-small` (300M) | Apache 2.0 | Byte-Level Seq2Seq (`train_byt5.py`) | ONNX INT8 (v3 rund 549 MB) |
 | **Kandidat 2** | `Qwen/Qwen3-0.6B` (600M) | Apache 2.0 | LoRA SFT + GRPO/RLVR (`train_qwen3_grpo.py`) | ONNX Q4 (~350–450 MB) |
 
 Beide Kandidaten werden objektiv auf dem identischen Held-Out-Eval-Set gemessen:
@@ -46,7 +50,7 @@ python3 ml/eval_local_onnx.py --model-dir ml/artifacts/bebbisch-byt5-small/onnx 
 python3 ml/eval_local_onnx.py --model-dir ml/artifacts/bebbisch-qwen3-0.6b/onnx --arch causal --out ml/artifacts/eval-qwen3.json
 python3 ml/eval_local_onnx.py --compare ml/artifacts/eval-byt5.json ml/artifacts/eval-qwen3.json
 
-# 6. Gewinner (ByT5-small) als sauberes ~300 MB INT8-Paket für Transformers.js v4 / Cloudron / Browser verpacken
+# 6. Gewinner (ByT5-small) als INT8-Paket für Transformers.js v4 / Cloudron / Browser verpacken
 python3 ml/package_byt5_onnx.py --source-dir ml/artifacts/bebbisch-byt5-small/onnx --output-dir ml/artifacts/bebbisch-mt-v1-onnx
 ```
 
