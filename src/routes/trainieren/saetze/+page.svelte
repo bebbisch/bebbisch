@@ -56,7 +56,7 @@
 					onclick={() => choose(first?.id ?? '')}
 				>
 					{topic}
-					<span class="text-xs tabular-nums" aria-label="{n} von {rows.length} freigegeben">
+					<span class="shrink-0 text-xs tabular-nums" aria-label="{n} von {rows.length} freigegeben">
 						{n}/{rows.length}
 					</span>
 				</button>
@@ -76,7 +76,7 @@
 							<select
 								name="task"
 								value={task.id}
-								class="ml-1 rounded-lg border border-hairline p-2"
+								class="ml-1 rounded-lg border border-hairline p-2 text-base"
 								onchange={(e) => choose(e.currentTarget.value)}
 							>
 								{#each group as t}<option value={t.id}>{t.id}</option>{/each}
@@ -93,8 +93,8 @@
 					<h2 class="mt-4 text-lg leading-snug font-bold">{task.prompt}</h2>
 					<p class="mt-1 text-sm text-stone-600">Ziel · {task.words} Wörter · {task.focus}</p>
 					<p class="mt-4 text-sm">
-						Beginne mit dem Original. Übersetze dann sinngleich. Bitte ohne KI, persönliche Angaben oder
-						kopierte Texte.
+						Beginne mit dem Original. Übersetze dann sinngleich und schreibe Hochdeutsch mit «ss» statt «ß».
+						Bitte ohne KI, persönliche Angaben oder kopierte Texte.
 					</p>
 					{#each fields as field, i}
 						<label class="mt-4 block text-sm font-semibold">

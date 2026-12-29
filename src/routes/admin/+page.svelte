@@ -64,6 +64,8 @@
 			{#if data.oidcConfigured}
 				<a
 					href="/auth/login"
+					data-sveltekit-reload
+					data-sveltekit-preload-data="off"
 					class="mt-6 inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-stone-800 transition"
 				>
 					Mit {data.providerName} anmelden (OIDC)

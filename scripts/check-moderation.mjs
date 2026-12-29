@@ -136,7 +136,7 @@ try {
 			traditional: ''
 		};
 		assert.ok(s.validateDraft({ ...draft, de: 'Bitte an test@example.org schreiben' }));
-		assert.ok(s.validateDraft({ ...draft, modern: s.tasks[0].prompt }));
+		assert.ok(s.validateDraft({ ...draft, modern: s.tasks[1].prompt }));
 		assert.ok(s.validateDraft({ ...draft, traditional: 'Unerlaubti zuesätzligi Version' }));
 		const submissions = await Promise.all([s.submitPair(draft, author), s.submitPair(draft, b)]);
 		assert.equal(submissions.filter((r) => !r).length, 1);

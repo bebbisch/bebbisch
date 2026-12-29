@@ -3,6 +3,8 @@ import { assignSplit } from '../src/lib/shared/trainingData.ts';
 
 import tasks from '../data/sentence-tasks.json' with { type: 'json' };
 
+const instructions = new Set(tasks.map((t) => norm(t.prompt)));
+
 function validPilot(r) {
 	const t = tasks.find((t) => t.id === r.task_id);
 	if (
@@ -26,7 +28,7 @@ function validPilot(r) {
 		return false;
 	return [r.de, r.bs_modern, r.bs_traditional]
 		.filter(Boolean)
-		.every((x) => typeof x === 'string' && x.trim().split(/\s+/).length >= 3 && norm(x) !== norm(t.prompt));
+		.every((x) => typeof x === 'string' && x.trim().split(/\s+/).length >= 3 && !instructions.has(norm(x)));
 }
 
 // Components are transitive. A shared variant joins two families even when

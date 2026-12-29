@@ -8,6 +8,7 @@ import { normalizeLookupText } from '../shared/alemannicPhonetics';
 
 export { tasks };
 const byId = new Map(tasks.map((t) => [t.id, t]));
+const instructions = new Set(tasks.map((t) => normalizeLookupText(t.prompt)));
 const consent = 'CC BY-SA 4.0 + MT v1';
 const hash = (value: string) =>
 	createHash('sha256')
@@ -52,7 +53,7 @@ export function validateDraft(row: Draft) {
 		return 'Bitte nur einen Satz je Feld, ohne persönliche Daten, Links oder Markup und mit höchstens 240 Zeichen.';
 	if (texts.some((x) => x.split(/\s+/).length < 3 || !/\p{L}/u.test(x)))
 		return 'Schreib bitte ganze Sätze mit mindestens drei Wörtern.';
-	if (texts.some((x) => normalizeLookupText(x) === normalizeLookupText(t.prompt)))
+	if (texts.some((x) => instructions.has(normalizeLookupText(x))))
 		return 'Schreib einen eigenen Satz zur Situation. Die Aufgabe selbst ist kein Beitrag.';
 	return '';
 }
