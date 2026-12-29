@@ -67,7 +67,7 @@ Optionen:
   --out-dir=<Pfad>            Zielverzeichnis (Standard: data/training/generated)
   --backtranslate-wiki        Optionale Offline-Back-Translation (BS→DE) für wikipedia-baseldytsch-samples.jsonl
   --distill-de=<Pfad>         Optionale Offline-Distillation für freie DE-Satzdatei (.txt oder Tatoeba .tsv)
-  --distill-license=<Lizenz>  Lizenz der DE-Quelldatei (Standard: "CC BY 4.0")
+  --distill-license=<Lizenz>  Lizenz der DE-Quelldatei (erforderlich)
   --limit=<N>                 Max. Sätze pro Offline-Synthese-Lauf (Standard: 100)
   --dry-run                   Prüft & zählt ohne Dateien zu schreiben
 
@@ -83,7 +83,7 @@ const valRatio = Math.max(0.02, Math.min(0.4, getNumberFlag('val-ratio', 0.08)))
 const outDir = path.resolve(ROOT, getStringFlag('out-dir', path.relative(ROOT, OUT_DIR)));
 const runBacktranslateWiki = hasFlag('backtranslate-wiki');
 const distillDePath = getStringFlag('distill-de', '');
-const distillLicense = getStringFlag('distill-license', 'CC BY 4.0');
+const distillLicense = getStringFlag('distill-license', '');
 const synthLimit = Math.max(1, Math.floor(getNumberFlag('limit', 100)));
 const dryRun = hasFlag('dry-run');
 
@@ -190,7 +190,7 @@ async function runWikiBackTranslation(holdout) {
 	for (const row of wikiRows) {
 		if (processed >= synthLimit) break;
 		const bsText = String(row.bs_text || '').trim();
-		if (!bsText || seenBs.has(normalizeLookupText(bsText))) continue;
+		if (!isOpenCompatibleLicense(row.license) || !bsText || seenBs.has(normalizeLookupText(bsText))) continue;
 		seenBs.add(normalizeLookupText(bsText));
 		processed += 1;
 
@@ -200,7 +200,9 @@ async function runWikiBackTranslation(holdout) {
 				.trim()
 				.replace(/ß/g, 'ss');
 			const bsModern = String(parsed.bs_modern || convertBaselStyle(bsText, 'modern')).trim();
-			const bsTraditional = String(parsed.bs_traditional || convertBaselStyle(bsModern, 'traditional')).trim();
+			const bsTraditional = String(
+				parsed.bs_traditional || convertBaselStyle(bsModern, 'traditional')
+			).trim();
 
 			const triple = {
 				id: `wiki-bt-${existing.length + accepted + 1}`,
@@ -209,7 +211,7 @@ async function runWikiBackTranslation(holdout) {
 				bsModern,
 				bsTraditional,
 				sourceName: row.source_name || 'Alemannische Wikipedia (Back-Translation)',
-				sourceLicense: row.license || 'CC BY-SA 4.0',
+				sourceLicense: row.license,
 				status: 'synthetic',
 				weight: 0.85
 			};
@@ -241,7 +243,7 @@ async function runWikiBackTranslation(holdout) {
 				bs_traditional: bsTraditional,
 				source_name: triple.sourceName,
 				source_url: row.als_url || '',
-				source_license: 'CC BY-SA 4.0',
+				source_license: triple.sourceLicense,
 				status: 'synthetic',
 				round_trip_chrf: rtEval.chrF,
 				original_wiki_bs: bsText
@@ -345,7 +347,7 @@ async function runForwardDistillation(filePath, license, holdout) {
 				bs_modern: bsModern,
 				bs_traditional: bsTraditional,
 				source_name: triple.sourceName,
-				source_license: 'CC BY-SA 4.0',
+				source_license: triple.sourceLicense,
 				upstream_license: license,
 				status: 'synthetic',
 				round_trip_chrf: rtEval.chrF
@@ -365,6 +367,13 @@ async function runForwardDistillation(filePath, license, holdout) {
 	);
 }
 
+// In Everyday v2 the question tag spans unrelated constructions.
+// Keep e.g. both "Kannst du …" prompts together without holding out all questions.
+function syntheticFamily(row) {
+	const tags = row.grammar_tags?.join('/');
+	return tags === 'question/everyday' ? tags + '/' + row.de.trim().split(/\s+/).slice(0, 2).join(' ') : tags;
+}
+
 async function loadAllSourceTriples() {
 	const jsonSources = [
 		{ file: 'data/examples/starter-phrases.json', status: 'verified', weight: 1.6 },
@@ -382,10 +391,17 @@ async function loadAllSourceTriples() {
 		jsonSources.unshift({ file: path.resolve(snapshot), approved: true, status: 'verified', weight: 1.5 });
 
 	for (const src of jsonSources) {
-		const rows = src.approved ? JSON.parse(await fs.readFile(src.file, 'utf8')) : await readJsonFile(src.file);
-		if (!rows.length) throw Error('Leere oder ungültige Quelle ' + src.file);
+		const rows = src.approved
+			? JSON.parse(await fs.readFile(src.file, 'utf8'))
+			: await readJsonFile(src.file);
+		if (!Array.isArray(rows) || (!src.approved && !rows.length))
+			throw Error('Leere oder ungültige Quelle ' + src.file);
 		for (const r of rows) {
-			if (src.approved && !released(r)) continue;
+			if (src.approved && !released(r)) {
+				if (r?.task_id || r?.source_name === 'Bebbisch.ch Satzwerkstatt')
+					throw Error('Ungültige Satzfreigabe: ' + r.id);
+				continue;
+			}
 			if (src.file.includes('/imported/') && r.bs_modern === r.bs_traditional) continue; // legacy mirrored forms carry no independent profile labels
 			if (
 				!r?.de ||
@@ -408,7 +424,10 @@ async function loadAllSourceTriples() {
 				variantsModern: Array.isArray(r.variants?.bs_modern) ? r.variants.bs_modern : [],
 				variantsTraditional: Array.isArray(r.variants?.bs_traditional) ? r.variants.bs_traditional : [],
 				sourceName: String(r.source_name || path.basename(src.file)),
-				sourceLicense: String(r.source_license || 'CC BY-SA 4.0'),
+				sourceLicense: String(r.source_license || ''),
+				family: r.template_family,
+				allowedTasks: src.approved ? r.allowed_tasks : undefined,
+				topic: r.topic,
 				status: r.status === 'verified' ? 'verified' : src.status,
 				weight: src.weight
 			});
@@ -434,12 +453,12 @@ async function loadAllSourceTriples() {
 					variantsModern: Array.isArray(r.variants?.bs_modern) ? r.variants.bs_modern : [],
 					variantsTraditional: Array.isArray(r.variants?.bs_traditional) ? r.variants.bs_traditional : [],
 					sourceName: String(r.source_name || f),
-					sourceLicense: String(r.source_license || 'CC BY-SA 4.0'),
+					sourceLicense: String(r.source_license || ''),
 					status: 'synthetic',
 					family:
 						r.template_family ??
 						(r.id?.startsWith('everyday-v2-') && !r.grammar_tags?.includes('gold')
-							? r.grammar_tags?.join('/')
+							? syntheticFamily(r)
 							: undefined),
 					weight: 0.8
 				});
@@ -533,6 +552,7 @@ async function main() {
 	const grpoTrain = [];
 	const grpoVal = [];
 
+	const pilot = [];
 	const countsByType = { phrase: 0, word: 0, idiom: 0 };
 	const countsByStatus = { verified: 0, community: 0, synthetic: 0 };
 
@@ -542,6 +562,8 @@ async function main() {
 
 		const split = splitByRow.get(t);
 		const byt5Rows = toByT5Samples(t);
+		if (t.allowedTasks)
+			pilot.push({ id: t.id, topic: t.topic, family: t.family, split, tasks: byt5Rows.map((r) => r.task) });
 		const chatRows = toChatSftSamples(t);
 		const grpoRows = t.entryType === 'phrase' ? toGrpoPrompts(t) : [];
 
@@ -570,6 +592,7 @@ async function main() {
 			deToBs: deBsGolden.length,
 			bsToDe: bsDeGolden.length
 		},
+		pilot,
 		inputTriples: rawTriples.length,
 		acceptedTriples: cleanTriples.length,
 		duplicatesMerged: duplicateCount,
@@ -609,7 +632,9 @@ async function main() {
 	console.log(
 		`  Akzeptiert (sauber):     ${stats.acceptedTriples} (${countsByType.phrase} Sätze, ${countsByType.word} Wörter, ${countsByType.idiom} Idiome)`
 	);
-	console.log(`  Held-Out geblockt:       ${stats.holdoutBlocked} (Übereinstimmung mit reservierten Beispielen)`);
+	console.log(
+		`  Held-Out geblockt:       ${stats.holdoutBlocked} (Übereinstimmung mit reservierten Beispielen)`
+	);
 	console.log(`  Qualitäts-Gate verworfen:${stats.rejectedCount}`);
 	console.log(`  ByT5 Seq2Seq Samples:    ${byt5Train.length} train / ${byt5Val.length} val`);
 	console.log(`  Chat SFT Samples:        ${chatTrain.length} train / ${chatVal.length} val`);

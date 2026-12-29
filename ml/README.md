@@ -2,6 +2,24 @@
 
 [![ByT5 v3 in Colab öffnen](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/bebbisch/bebbisch/blob/main/ml/Bebbisch_MT_v3_ByT5_080.ipynb)
 
+## 0.9.0 · Daten für v4
+
+Die [Satzwerkstatt](https://bebbisch.ch/trainieren/saetze) enthält 60 Aufträge in sechs Themen. Die Anweisungen sind keine Trainingspaare. Beiträge benötigen eigene Texte, Zustimmung zu CC BY-SA 4.0 und separate Trainingszustimmung. Unter [/admin/saetze](https://bebbisch.ch/admin/saetze) prüfen zwei Moderationskonten unabhängig. Ein Widerspruch braucht ein drittes Urteil. Ein Datenschutzveto sperrt sofort. Nach zwei positiven Urteilen ist ein separater Freigabeschritt nötig. Konto- und Browserkennungen verhindern offensichtliche Mehrfachprüfungen. Sie belegen keine Personenidentität. Bei anonymen Beiträgen ist die Eigenprüfung nur am selben Browser erkennbar.
+
+```sh
+mkdir -p .cache
+curl -fsS https://bebbisch.ch/api/corpus -o .cache/pilot.json
+npm run data:build-corpus -- --approved-export=.cache/pilot.json
+python3 ml/train_byt5.py --dry-run
+python3 ml/train_byt5.py --dry-run --no-style-transfer
+```
+
+Vor jedem Lauf einen frischen Export holen und den Hash festhalten. Leere Listen sind zulässig. `data/training/generated/stats.json` zeigt die übernommenen Pilot-IDs mit Thema, Familie, Split und Aufgaben. Bei Abweichungen zum Export die Lizenz-, Referenz-, Dubletten- und Qualitätsfilter prüfen. Keine fehlenden Zielprofile ergänzen. Dialektoriginale gehen nur in BS → DE, deutsche Originale nur in die beiden freigegebenen Profile. Gemeinsame Formen und Auftragsfamilien bleiben zusammen. Fünf alte Starterbeispiele ohne explizite Lizenz werden ausgeschlossen.
+
+Der ByT5-Sampler rotiert je Quelle, Aufgabe und Gewicht. Die Längenprüfung berücksichtigt UTF-8, Präfix und Endtoken. Der beste Checkpoint wird nach dem ungewichteten Mittel der drei produktiven chrF-Werte gewählt. Stiltransfer wird separat gemessen. `run.json` dokumentiert bei echtem Training Konfiguration, Revision, Hashes, Paketversionen, Epochenplan und Auswahl. Mit `--revision` den Basisstand festlegen. Die 160 bekannten Fälle bleiben Regressionstests. Vor v4 die Pilotqualität prüfen (mindestens 48 von 60 freigegeben), unabhängige Entwicklungs- und Abschlusstests erheben und gegen v2 vergleichen.
+
+## Historischer v3-Vergleich
+
 **Stand 28. Dezember 2026** · [v3 im Vergleich mit v2](../docs/ByT5-v3-Vergleich.md). Das produktive Modell bleibt v2.
 
 Das [Notebook für den v3-Kandidaten](Bebbisch_MT_v3_ByT5_080.ipynb) verwendet den öffentlichen Code und die Daten von `v0.8.0+build.2`. Eine GPU-Laufzeit wählen und die ersten beiden Codezellen ausführen. Die Laufzeit kann Recheneinheiten verbrauchen. Nach acht Epochen liegt das beste Modell in `ml/artifacts/v3/best`. Die Laufzeit ist temporär. Gewichte und Messdaten vor dem Trennen sichern.

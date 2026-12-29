@@ -635,6 +635,10 @@
 		</div>
 	</div>
 
+	<a href="/trainieren/saetze" class="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-hairline bg-white px-4 py-3 text-sm hover:border-basel-red">
+ <span><strong>Satzwerkstatt</strong><span class="ml-2 text-stone-600">60 Aufträge für echte Alltagssätze</span></span><span aria-hidden="true" class="text-lg text-basel-red">→</span>
+ </a>
+
 	<!-- Overall Progress Bar -->
 	<div class="mb-5 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-2xs">
 		<div class="flex items-center justify-between gap-2 text-xs">

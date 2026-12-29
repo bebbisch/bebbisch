@@ -96,6 +96,7 @@
 			</div>
 		{/if}
 
+		<a href="/admin/saetze" class="chip mb-5">Satzwerkstatt prüfen →</a>
 		<!-- Stats -->
 		<div class="mb-8 grid gap-4 sm:grid-cols-3">
 			<div class="rounded-2xl border border-stone-200 bg-white p-4">

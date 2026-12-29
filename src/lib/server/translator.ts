@@ -332,7 +332,7 @@ async function translateRaw(
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: `Bearer ${apiKey}`,
-					'User-Agent': 'Bebbisch.ch/0.8.0 (https://bebbisch.ch)'
+					'User-Agent': 'Bebbisch.ch/0.9.0 (https://bebbisch.ch)'
 				},
 				body: JSON.stringify(payload),
 				signal: signal

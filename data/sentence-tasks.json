@@ -1,0 +1,542 @@
+[
+  {
+    "id": "P101",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P101",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Erfrage den Grund für eine verlegte Chorprobe.",
+    "focus": "Grund, kein Ort"
+  },
+  {
+    "id": "P102",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P101",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Erfrage den neuen Ort einer verlegten Chorprobe.",
+    "focus": "Ort, kein Grund"
+  },
+  {
+    "id": "P103",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P103",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Bitte um Auskunft, wer die Schachtel in die Küche gestellt hat.",
+    "focus": "handelnde Person"
+  },
+  {
+    "id": "P104",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P103",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkundige dich, wem die Schachtel in der Küche gehört.",
+    "focus": "Besitz"
+  },
+  {
+    "id": "P105",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P105",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Frage höflich nach dem Weg zum Velokeller, ohne eine Anweisung zu geben.",
+    "focus": "Bitte"
+  },
+  {
+    "id": "P106",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P106",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Frage überrascht, ob die Bibliothek schon wieder geschlossen hat.",
+    "focus": "Überraschung, schon wieder"
+  },
+  {
+    "id": "P107",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P107",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erkundige dich, welche von drei Jacken noch in der Garderobe hängt.",
+    "focus": "Auswahl, drei"
+  },
+  {
+    "id": "P108",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P108",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Frage, wie oft der Quartierbus in den Ferien fährt.",
+    "focus": "Häufigkeit"
+  },
+  {
+    "id": "P109",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P108",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Erkundige dich, wie lange der Quartierbus bis zur Endstation braucht.",
+    "focus": "Dauer"
+  },
+  {
+    "id": "P110",
+    "topic": "Fragen und Gesprächsabsicht",
+    "family": "P110",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Bitte jemanden, dir zu sagen, ob der Schlüssel noch im Schloss steckt.",
+    "focus": "indirekte Frage"
+  },
+  {
+    "id": "P201",
+    "topic": "Negation und Modalität",
+    "family": "P201",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Teile mit, dass die Kinder heute früher gehen dürfen.",
+    "focus": "Erlaubnis"
+  },
+  {
+    "id": "P202",
+    "topic": "Negation und Modalität",
+    "family": "P201",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Teile mit, dass die Kinder heute früher gehen müssen.",
+    "focus": "Pflicht"
+  },
+  {
+    "id": "P203",
+    "topic": "Negation und Modalität",
+    "family": "P203",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkläre, dass eine Reservation für die Führung nicht nötig ist.",
+    "focus": "keine Pflicht"
+  },
+  {
+    "id": "P204",
+    "topic": "Negation und Modalität",
+    "family": "P203",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkläre, dass eine Reservation für die Führung nicht erlaubt ist.",
+    "focus": "Verbot"
+  },
+  {
+    "id": "P205",
+    "topic": "Negation und Modalität",
+    "family": "P205",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Drücke aus, dass du gerne mithelfen würdest, wenn du frei hättest.",
+    "focus": "Wunsch, Bedingung"
+  },
+  {
+    "id": "P206",
+    "topic": "Negation und Modalität",
+    "family": "P206",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Stelle richtig, dass du den Saal am Dienstag und nicht am Donnerstag brauchst.",
+    "focus": "richtiger und verworfener Tag"
+  },
+  {
+    "id": "P207",
+    "topic": "Negation und Modalität",
+    "family": "P207",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Bitte darum, nur die obere Schublade offen zu lassen.",
+    "focus": "nur, obere"
+  },
+  {
+    "id": "P208",
+    "topic": "Negation und Modalität",
+    "family": "P208",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Sage, dass noch niemand vom Verein abgesagt hat.",
+    "focus": "noch niemand"
+  },
+  {
+    "id": "P209",
+    "topic": "Negation und Modalität",
+    "family": "P209",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Erkläre, dass nicht alle Nachbarn den Brief erhalten haben.",
+    "focus": "partielle Verneinung"
+  },
+  {
+    "id": "P210",
+    "topic": "Negation und Modalität",
+    "family": "P209",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erkläre, dass kein Nachbar den Brief erhalten hat.",
+    "focus": "vollständige Verneinung"
+  },
+  {
+    "id": "P301",
+    "topic": "Gegenstände und Personen",
+    "family": "P301",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bitte darum, die Zange mitzubringen und den Hammer dort zu lassen.",
+    "focus": "Zange mit, Hammer bleibt"
+  },
+  {
+    "id": "P302",
+    "topic": "Gegenstände und Personen",
+    "family": "P301",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bitte darum, den Hammer mitzubringen und die Zange dort zu lassen.",
+    "focus": "Hammer mit, Zange bleibt"
+  },
+  {
+    "id": "P303",
+    "topic": "Gegenstände und Personen",
+    "family": "P303",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkläre, dass du der Nachbarin die Leiter geliehen hast.",
+    "focus": "Nachbarin erhält Leiter"
+  },
+  {
+    "id": "P304",
+    "topic": "Gegenstände und Personen",
+    "family": "P303",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkläre, dass die Nachbarin dir die Leiter geliehen hat.",
+    "focus": "du erhältst Leiter"
+  },
+  {
+    "id": "P305",
+    "topic": "Gegenstände und Personen",
+    "family": "P305",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Bitte um zwei weisse Teller und eine blaue Schüssel.",
+    "focus": "Anzahl und Zuordnung"
+  },
+  {
+    "id": "P306",
+    "topic": "Gegenstände und Personen",
+    "family": "P306",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Erkläre, wer wem das ausgeliehene Buch nach dem Kurs zurückgibt.",
+    "focus": "Rückgabe, Rollen"
+  },
+  {
+    "id": "P307",
+    "topic": "Gegenstände und Personen",
+    "family": "P307",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Gib weiter, dass der Hauswart den Schlüssel und die Mieterin die Quittung bekommt.",
+    "focus": "Empfänger getrennt"
+  },
+  {
+    "id": "P308",
+    "topic": "Gegenstände und Personen",
+    "family": "P308",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Beschreibe, wie du am Markt Quitten mit Birnen verwechselt hast.",
+    "focus": "beide Früchte, Verwechslung"
+  },
+  {
+    "id": "P309",
+    "topic": "Gegenstände und Personen",
+    "family": "P309",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Bitte um Brot ohne Nüsse und einen Kuchen mit Mandeln.",
+    "focus": "beide Zutaten korrekt zugeordnet"
+  },
+  {
+    "id": "P310",
+    "topic": "Gegenstände und Personen",
+    "family": "P310",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erkläre, dass du beide Kisten tragen kannst, die Tasche aber nicht.",
+    "focus": "Ausnahme"
+  },
+  {
+    "id": "P401",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P401",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Sage, dass der Eingang erst nach Viertel ab neun öffnet.",
+    "focus": "Untergrenze, 09.15"
+  },
+  {
+    "id": "P402",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P401",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Sage, dass man spätestens um Viertel ab neun am Eingang sein muss.",
+    "focus": "Obergrenze, 09.15"
+  },
+  {
+    "id": "P403",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P403",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Melde, dass der Ersatzbus heute an der gegenüberliegenden Haltestelle abfährt.",
+    "focus": "Ersatz, Gegenseite"
+  },
+  {
+    "id": "P404",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P404",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Sage, dass beim Umsteigen vier Minuten bleiben, falls der Bus pünktlich ist.",
+    "focus": "vier Minuten, Bedingung"
+  },
+  {
+    "id": "P405",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P405",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Unterscheide den Termin um halb sechs von jenem um sechs Uhr dreissig.",
+    "focus": "zwei Uhrzeiten"
+  },
+  {
+    "id": "P406",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P406",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Erkläre, dass die Fähre wegen des Wasserstands heute nicht fährt.",
+    "focus": "Ursache und Ausfall"
+  },
+  {
+    "id": "P407",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P407",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Nenne für einen Kurs den Preis von 35 Franken pro Person und 60 für zwei.",
+    "focus": "Einzel- und Gesamtpreis"
+  },
+  {
+    "id": "P408",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P408",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Korrigiere die Hausnummer von 16 auf 61 und erwähne den Hintereingang.",
+    "focus": "alte und neue Nummer"
+  },
+  {
+    "id": "P409",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P409",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Kündige an, dass die nächste Lieferung in zwei Wochen kommt.",
+    "focus": "Zeitpunkt"
+  },
+  {
+    "id": "P410",
+    "topic": "Zeit, Zahlen und Verbindungen",
+    "family": "P409",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Kündige an, dass die Lieferung künftig alle zwei Wochen kommt.",
+    "focus": "Wiederholung"
+  },
+  {
+    "id": "P501",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P501",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bitte jemanden, die Heizung auszuschalten, bevor er die Wohnung verlässt.",
+    "focus": "vorher"
+  },
+  {
+    "id": "P502",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P501",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bitte jemanden, die Heizung einzuschalten, nachdem er zurückgekommen ist.",
+    "focus": "nachher"
+  },
+  {
+    "id": "P503",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P503",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Sage, dass das Picknick stattfindet, obwohl es kühl ist.",
+    "focus": "trotz Kälte"
+  },
+  {
+    "id": "P504",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P503",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Sage, dass das Picknick nur stattfindet, wenn es warm genug ist.",
+    "focus": "Bedingung"
+  },
+  {
+    "id": "P505",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P505",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Erkläre, wem du Bescheid gibst, sobald die Reparatur fertig ist.",
+    "focus": "Empfänger, Zeitpunkt"
+  },
+  {
+    "id": "P506",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P506",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Beschreibe, wie jemand auf nassem Laub ausgerutscht ist und sich am Knie verletzt hat.",
+    "focus": "Ursache und Folge"
+  },
+  {
+    "id": "P507",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P507",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Berichte, dass dein Bruder gerade angerufen hat, als du einschlafen wolltest.",
+    "focus": "Gleichzeitigkeit, Absicht"
+  },
+  {
+    "id": "P508",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P508",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erkläre, dass der Teig zuerst ruhen muss, damit sich das Brot formen lässt.",
+    "focus": "Reihenfolge und Zweck"
+  },
+  {
+    "id": "P509",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P509",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Sage, dass du die Pflanze gegossen hättest, wenn du davon gewusst hättest.",
+    "focus": "unerfüllte Bedingung"
+  },
+  {
+    "id": "P510",
+    "topic": "Nebensätze und Ereignisfolge",
+    "family": "P510",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erkläre, weshalb du trotz des Umwegs früher ankommst als geplant.",
+    "focus": "Gegensatz und Vergleich"
+  },
+  {
+    "id": "P601",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P601",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bedanke dich für die spontane Unterstützung beim Zügeln und biete Gegenhilfe an.",
+    "focus": "Dank und Gegenangebot"
+  },
+  {
+    "id": "P602",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P601",
+    "first": "modern",
+    "words": "4–9",
+    "prompt": "Bedanke dich für die Einladung, die du leider ablehnen musst.",
+    "focus": "Dank und Absage"
+  },
+  {
+    "id": "P603",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P603",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Beschreibe einer ortskundigen Person, auf welcher Rheinseite du das Velo abgestellt hast.",
+    "focus": "Rheinseite und Standort"
+  },
+  {
+    "id": "P604",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P604",
+    "first": "traditional",
+    "words": "10–20",
+    "prompt": "Erkläre, dass du zuerst ins Kleinbasel musst und danach zum Spalentor.",
+    "focus": "Orte in Reihenfolge"
+  },
+  {
+    "id": "P605",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P605",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Erzähle, dass du am Morgestraich eine Laterne nur von hinten gesehen hast.",
+    "focus": "lokaler Begriff und Einschränkung"
+  },
+  {
+    "id": "P606",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P606",
+    "first": "modern",
+    "words": "10–20",
+    "prompt": "Drücke im vertrauten Ton aus, dass sich jemand wegen einer Kleinigkeit keine Sorgen machen soll.",
+    "focus": "beruhigen, Umgangston"
+  },
+  {
+    "id": "P607",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P607",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Sage mit einer örtlich üblichen Wendung, dass du dich auf den Heimweg machst.",
+    "focus": "Aufbruch, Ziel"
+  },
+  {
+    "id": "P608",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P608",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Erzähle, wie du beim Einkaufen das Portemonnaie daheim vergessen hast.",
+    "focus": "vergessen, Ort"
+  },
+  {
+    "id": "P609",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P609",
+    "first": "de",
+    "words": "4–9",
+    "prompt": "Beschreibe, dass jemand eine Arbeit gerade noch rechtzeitig fertiggebracht hat.",
+    "focus": "knappe Frist"
+  },
+  {
+    "id": "P610",
+    "topic": "Basler Alltag und Redewendungen",
+    "family": "P610",
+    "first": "de",
+    "words": "10–20",
+    "prompt": "Bitte im vertrauten Ton darum, das letzte Stück Wähe für die Schwester aufzubewahren.",
+    "focus": "letztes Stück, Empfänger"
+  }
+]

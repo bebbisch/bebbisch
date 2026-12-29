@@ -86,3 +86,62 @@ test('Blind candidates stay balanced and unreviewed', () => {
 			assert.equal(rows.filter((r) => r.group === name && r[lang] && !r.reviewed).length, 10);
 	}
 });
+
+test('Pilot direction, original and family are explicit in every format', () => {
+	const tasks = JSON.parse(fs.readFileSync('data/sentence-tasks.json', 'utf8'));
+	assert.equal(new Set(tasks.map((t) => t.id)).size, 60);
+	assert.equal(new Set(tasks.map((t) => t.topic)).size, 6);
+	for (const t of tasks) {
+		const bsModern = t.first === 'traditional' ? '' : 'Mir gönd go singe.';
+		const bsTraditional = t.first === 'modern' ? '' : 'Myr geen go singe.';
+		const allowedTasks = t.first === 'de' ? ['de2bs_modern', 'de2bs_trad'] : ['bs2de'];
+		const pair = {
+			...row,
+			bsModern,
+			bsTraditional,
+			de: 'Wir gehen singen.',
+			entryType: 'phrase',
+			allowedTasks
+		};
+		const r = {
+			schema_version: 2,
+			entry_type: 'phrase',
+			source_name: 'Bebbisch.ch Satzwerkstatt',
+			source_license: row.sourceLicense,
+			training_approved: true,
+			status: 'verified',
+			id: 'pilot-' + t.id + '-1',
+			template_family: 'pilot/' + t.family,
+			task_id: t.id,
+			topic: t.topic,
+			original_language: t.first,
+			allowed_tasks: allowedTasks,
+			de: pair.de,
+			bs_modern: bsModern,
+			bs_traditional: bsTraditional,
+			form_reviews: { ['modern:' + bsModern]: 'editorial', ['traditional:' + bsTraditional]: 'editorial' }
+		};
+		assert.ok(released(r));
+		for (const patch of [
+			{ allowed_tasks: undefined },
+			{ template_family: 'other' },
+			{ de: t.prompt },
+			{ form_reviews: {} },
+			{ source_license: '' }
+		]) {
+			assert.equal(released({ ...r, ...patch }), false);
+		}
+		assert.deepEqual(
+			toByT5Samples(pair).map((r) => r.task),
+			allowedTasks
+		);
+		assert.deepEqual(
+			toChatSftSamples(pair).map((r) => r.task),
+			allowedTasks
+		);
+		assert.deepEqual(
+			toGrpoPrompts(pair).map((r) => r.direction),
+			allowedTasks.map((x) => (x === 'bs2de' ? 'bs-to-de' : 'de-to-bs'))
+		);
+	}
+});

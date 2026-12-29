@@ -22,6 +22,9 @@ Verwendung:
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
+import hashlib
+import importlib.metadata
 import json
 import math
 from pathlib import Path
@@ -51,9 +54,63 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+PRODUCT_TASKS = ("de2bs_modern", "de2bs_trad", "bs2de")
+
+
+class EpochSampler:
+    """Rotate through each source/task/weight stratum, with equal epoch sizes."""
+
+    def __init__(self, rows, seed=42):
+        groups = defaultdict(list)
+        for i, row in enumerate(rows):
+            weight = float(row.get("weight", 1))
+            if not math.isfinite(weight) or weight < 0:
+                raise ValueError(f"Invalid weight on row {i}")
+            if weight:
+                groups[row.get("source"), row["task"], weight].append(i)
+        self.seed = seed
+        self.epoch = 0
+        self.groups = []
+        rng = random.Random(seed)
+        for (_, _, weight), indices in groups.items():
+            rng.shuffle(indices)
+            self.groups.append((indices, max(1, round(len(indices) * weight))))
+
+    def __len__(self):
+        return sum(count for _, count in self.groups)
+
+    def set_epoch(self, epoch):
+        self.epoch = epoch
+
+    def __iter__(self):
+        indices = []
+        for group, count in self.groups:
+            start = count * self.epoch
+            indices.extend(group[i % len(group)] for i in range(start, start + count))
+        random.Random(self.seed + self.epoch).shuffle(indices)
+        return iter(indices)
+
+
+def check_lengths(rows, source_limit, target_limit):
+    # ByT5 uses UTF-8 bytes, including the task prefix, plus one EOS.
+    for field, limit in (("input", source_limit), ("target", target_limit)):
+        too_long = [r["id"] for r in rows if len(r[field].encode("utf-8")) + 1 > limit]
+        if too_long:
+            raise ValueError(f"{field}: {len(too_long)} over {limit} tokens, split at sentence boundaries: {too_long[:5]}")
+
+
+def task_metrics(rows, scores):
+    grouped = defaultdict(list)
+    for row, score in zip(rows, scores, strict=True):
+        grouped[row["task"]].append(score)
+    means = {task: sum(values) / len(values) for task, values in grouped.items()}
+    macro = sum(means[t] for t in PRODUCT_TASKS) / len(PRODUCT_TASKS)
+    return {"chrf_product": round(macro, 4), **{"chrf_" + k: round(v, 4) for k, v in means.items()}}
+
+
 def apply_sample_weighting(rows: list[dict[str, Any]], seed: int = 42) -> list[dict[str, Any]]:
     """
-    Deterministic weighted oversampling so curated verified phrases (weight > 1.0)
+    Historical v3 baseline only. Deterministic weighted oversampling so curated verified phrases (weight > 1.0)
     carry higher weight relative to single-word imports and synthetic sentences (weight <= 1.0).
     """
     rng = random.Random(seed)
@@ -118,6 +175,8 @@ def main() -> None:
     parser.add_argument("--export-onnx", action="store_true", help="Export trained model to ONNX INT8")
     parser.add_argument("--no-quantize", action="store_true", help="Skip INT8 quantization during ONNX export")
     parser.add_argument("--dry-run", action="store_true", help="Validate datasets & config without GPU training")
+    parser.add_argument("--no-style-transfer", action="store_true", help="Train only the three translation tasks")
+    parser.add_argument("--revision", help="Hugging Face base model revision")
     args = parser.parse_args()
 
     if not args.train_file.exists() or not args.val_file.exists():
@@ -127,8 +186,33 @@ def main() -> None:
 
     raw_train = load_jsonl(args.train_file)
     val_rows = load_jsonl(args.val_file)
-    train_rows = apply_sample_weighting(raw_train, seed=args.seed)
-    from collections import Counter
+    if args.no_style_transfer:
+        raw_train = [r for r in raw_train if r["task"] in PRODUCT_TASKS]
+        val_rows = [r for r in val_rows if r["task"] in PRODUCT_TASKS]
+    check_lengths(raw_train + val_rows, args.max_source_len, args.max_target_len)
+    if set(PRODUCT_TASKS) - {r["task"] for r in val_rows}:
+        raise SystemExit("Validierung benötigt alle drei Übersetzungsaufgaben.")
+    sampler = EpochSampler(raw_train, args.seed)
+    if not len(sampler) or args.epochs <= 0:
+        raise SystemExit("Keine Trainingsbeispiele oder Epochen.")
+    seen = set()
+    epochs = []
+    for epoch in range(math.ceil(args.epochs)):
+        sampler.set_epoch(epoch)
+        indices = list(sampler)
+        seen.update(indices)
+        sample = [raw_train[i] for i in indices]
+        epochs.append({
+            "epoch": epoch + 1, "covered_rows": len(seen),
+            "tasks": dict(Counter(r["task"] for r in sample)),
+            "sources": dict(Counter(r["source"] for r in sample)),
+            "input_words": dict(Counter(len(r["input"].split()) - 1 for r in sample)),
+            "target_bytes": sum(len(r["target"].encode("utf-8")) for r in sample),
+        })
+    sampler.set_epoch(0)
+    train_rows = [raw_train[i] for i in sampler]
+    print("[ByT5] Geplante Abdeckung pro voller Epoche:", [e["covered_rows"] for e in epochs])
+    print("[ByT5] Zielbytes pro Epoche:", [e["target_bytes"] for e in epochs])
     counts = Counter(row.get("source", "unknown") for row in train_rows)
     print("Effektive Mischung:", {k: (n, round(n / len(train_rows), 4)) for k, n in counts.items()})
 
@@ -159,10 +243,22 @@ def main() -> None:
         Seq2SeqTrainingArguments,
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(args.base_model)
-    model = AutoModelForSeq2SeqLM.from_pretrained(args.base_model)
+    model = AutoModelForSeq2SeqLM.from_pretrained(args.base_model, revision=args.revision)
+    revision = getattr(model.config, "_commit_hash", None) or args.revision
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model, revision=revision)
 
-    train_ds = Dataset.from_list(train_rows)
+    manifest = {
+        "options": vars(args), "revision": revision, "epochs": epochs,
+        "sha256": {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in (args.train_file, args.val_file, Path(__file__), ROOT / "ml/rewards.py")},
+        "packages": {p: importlib.metadata.version(p)
+                     for p in ("torch", "datasets", "accelerate", "transformers")},
+    }
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    manifest_file = args.output_dir / "run.json"
+    manifest_file.write_text(json.dumps(manifest, default=str, indent=2), encoding="utf-8")
+
+    train_ds = Dataset.from_list(raw_train)
     val_ds = Dataset.from_list(val_rows)
 
     def preprocess(batch: dict[str, list[Any]]) -> dict[str, Any]:
@@ -208,6 +304,7 @@ def main() -> None:
         avg_chrf = round(sum(chrf_scores) / max(1, len(chrf_scores)), 2)
         return {
             "chrf": avg_chrf,
+            **task_metrics(val_rows, chrf_scores),
             "forbidden_hits": float(forbidden_hits),
         }
 
@@ -229,7 +326,7 @@ def main() -> None:
         predict_with_generate=True,
         generation_max_length=args.max_target_len,
         load_best_model_at_end=True,
-        metric_for_best_model="chrf",
+        metric_for_best_model="chrf_product",
         greater_is_better=True,
         save_total_limit=2,
         bf16=use_bf16,
@@ -239,7 +336,12 @@ def main() -> None:
         report_to="none",
     )
 
-    trainer = Seq2SeqTrainer(
+    class CoverageTrainer(Seq2SeqTrainer):
+        def _get_train_sampler(self, train_dataset=None):
+            # Accelerate forwards DataLoader.set_epoch to the batch sampler's sampler.
+            return sampler
+
+    trainer = CoverageTrainer(
         model=model,
         args=training_args,
         train_dataset=tokenized_train,
@@ -250,6 +352,9 @@ def main() -> None:
     )
 
     trainer.train()
+    manifest.update(steps=trainer.state.global_step, best=trainer.state.best_model_checkpoint,
+                    best_chrf_product=trainer.state.best_metric)
+    manifest_file.write_text(json.dumps(manifest, default=str, indent=2), encoding="utf-8")
     best_dir = args.output_dir / "best"
     trainer.save_model(str(best_dir))
     tokenizer.save_pretrained(str(best_dir))

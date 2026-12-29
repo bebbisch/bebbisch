@@ -80,6 +80,12 @@
 				</a>
 				veröffentlicht. Problematische Einträge lassen sich jederzeit über <strong>⚑</strong> melden.
 			</p>
+			<p class="mt-3">
+				In der <a href="/trainieren/saetze" class="underline">Satzwerkstatt</a> speichern wir beim Einreichen oder Prüfen eine zufällige Browserkennung (Cookie bebbisch_writer, ein Jahr). Um Mehrfachprüfungen zu vermeiden, speichern wir nur Hashwerte der Kennung und gegebenenfalls der Konto-ID bei den Beiträgen und Entscheidungen. Zur Moderation speichern wir auch Zeitpunkt und Einwilligung. Nur die Moderation sieht ungeprüfte Texte.
+			</p>
+			<p class="mt-2">
+				Nach gesonderter Zustimmung zum Modelltraining, zwei positiven Prüfungen und ausdrücklicher Freigabe erscheinen Sätze mit Auftragsdaten ohne Konto- und Browserkennungen im öffentlichen JSON-Export unter CC BY-SA 4.0. Bei einer Rücknahme löschen wir Beitrag und Prüfungen. Bereits verteilte Kopien und trainierte Modelle bleiben davon unberührt.
+			</p>
 		</div>
 
 		<div class="rounded-2xl border border-hairline bg-white p-5">

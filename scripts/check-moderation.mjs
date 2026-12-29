@@ -37,7 +37,9 @@ try {
 	await sql.query("update app_meta set value='legacy-fixture' where key='seed_version'");
 	const migration = await server.ssrLoadModule('/src/lib/server/db/index.ts?migration');
 	await migration.getDb();
-	const { rows: [brother] } = await sql.query("select * from entries where slug='bs-word-0032'");
+	const {
+		rows: [brother]
+	} = await sql.query("select * from entries where slug='bs-word-0032'");
 	assert.deepEqual(brother.variants_modern, []);
 	assert.deepEqual(brother.variants_traditional, []);
 	assert.equal(brother.reviews['modern:Brueder'], 'editorial');
@@ -120,6 +122,55 @@ try {
 		console.log(plan.rows.map((r) => r['QUERY PLAN']).join('\n'));
 	}
 	console.log('Atomic moderation and variant lookup OK');
+
+	{
+		const s = await server.ssrLoadModule('/src/lib/server/sentences.ts');
+		const author = { device: 'fixture', account: 'writer' };
+		const a = { device: 'a', account: 'alice' };
+		const b = { device: 'b', account: 'bob' };
+		const c = { device: 'c', account: 'chris' };
+		const draft = {
+			task: 'P101',
+			de: 'Warum wurde die Chorprobe verschoben?',
+			modern: 'Worum isch d Chorprob verschobe worde?',
+			traditional: ''
+		};
+		assert.ok(s.validateDraft({ ...draft, de: 'Bitte an test@example.org schreiben' }));
+		assert.ok(s.validateDraft({ ...draft, modern: s.tasks[0].prompt }));
+		assert.ok(s.validateDraft({ ...draft, traditional: 'Unerlaubti zuesätzligi Version' }));
+		const submissions = await Promise.all([s.submitPair(draft, author), s.submitPair(draft, b)]);
+		assert.equal(submissions.filter((r) => !r).length, 1);
+		const owner = submissions[0] ? b : author;
+		const other = submissions[0] ? author : b;
+		const { id } = (await s.queue(a)).find((r) => r.task.id === draft.task);
+		assert.equal((await s.progress()).tasks[0].status, 'pending');
+		assert.equal(await s.decide(id, { ...a, account: owner.account }, 'ok'), false);
+		assert.equal(await s.decide(id, { ...a, device: owner.device }, 'ok'), false);
+		assert.equal(await s.decide(id, a, 'release'), false);
+		assert.equal(
+			(await Promise.all([s.decide(id, a, 'ok'), s.decide(id, a, 'ok')])).filter(Boolean).length,
+			1
+		);
+		assert.equal(await s.decide(id, { ...other, device: a.device }, 'ok'), false);
+		assert.equal(await s.decide(id, other, 'style'), true);
+		assert.equal(await s.decide(id, a, 'release'), false);
+		assert.equal(await s.decide(id, c, 'ok'), true);
+		assert.deepEqual(await s.exportPairs(), []);
+		assert.equal(await s.decide(id, a, 'release'), true);
+		const [released] = await s.exportPairs();
+		assert.deepEqual(released.allowed_tasks, ['bs2de']);
+		assert.ok(!('device' in released) && !('author_id' in released));
+		assert.equal((await s.progress()).tasks[0].status, 'done');
+		assert.equal(await s.decide(id, a, 'withdraw'), true);
+		assert.equal(await s.submitPair(draft, author), '');
+		const retry = (await s.queue(a)).find((r) => r.task.id === draft.task);
+		assert.equal(await s.decide(retry.id, a, 'privacy'), true);
+		assert.equal(await s.decide(retry.id, b, 'ok'), false);
+		assert.equal(await s.decide(retry.id, b, 'discard'), true);
+		assert.equal((await s.progress()).tasks[0].status, 'open');
+		assert.deepEqual(await s.exportPairs(), []);
+		console.log('Sentence review, conflict, release, privacy and withdrawal OK');
+	}
 } finally {
 	await server.close();
 	await sql.end();

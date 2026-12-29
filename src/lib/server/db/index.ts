@@ -263,6 +263,11 @@ export async function getDb(): Promise<NodePgDatabase<typeof schema> | null> {
 	return dbInstance;
 }
 
+/** Only after the shared migrations have completed. */
+export async function sentencePool() {
+	return (await getDb()) ? pool : null;
+}
+
 export async function pingDatabase(): Promise<'postgresql' | 'memory' | 'error'> {
 	// Cloudron must not switch traffic to a build with an unfinished or failed migration.
 	try {
@@ -278,6 +283,32 @@ export async function pingDatabase(): Promise<'postgresql' | 'memory' | 'error'>
 
 async function ensureSchemaAndSeed(pgPool: Pool, db: NodePgDatabase<typeof schema>): Promise<void> {
 	await pgPool.query(`
+		CREATE TABLE IF NOT EXISTS sentence_pairs (
+			id SERIAL PRIMARY KEY,
+			task TEXT NOT NULL,
+			de TEXT NOT NULL,
+			modern TEXT NOT NULL,
+			traditional TEXT NOT NULL,
+			device TEXT NOT NULL,
+			author_id TEXT NOT NULL,
+			consent TEXT NOT NULL,
+			submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			released_by TEXT,
+			released_at TIMESTAMPTZ,
+			UNIQUE(task,device)
+		);
+		CREATE UNIQUE INDEX IF NOT EXISTS sentence_released_task ON sentence_pairs(task) WHERE released_at IS NOT NULL;
+		CREATE INDEX IF NOT EXISTS sentence_device_time ON sentence_pairs(device,submitted_at);
+		CREATE TABLE IF NOT EXISTS sentence_reviews (
+			pair_id INTEGER NOT NULL REFERENCES sentence_pairs(id) ON DELETE CASCADE,
+			reviewer TEXT NOT NULL,
+			device TEXT NOT NULL,
+			verdict TEXT NOT NULL CHECK(verdict IN ('ok','meaning','style','privacy')),
+			reviewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+			PRIMARY KEY(pair_id,reviewer),
+			UNIQUE(pair_id,device)
+		);
+
 		CREATE TABLE IF NOT EXISTS entries (
 			id SERIAL PRIMARY KEY,
 			slug TEXT NOT NULL UNIQUE,

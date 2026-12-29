@@ -25,6 +25,32 @@ assert.ok(bundle.includes(id), 'Mismatch between client and SSR. Run check befor
 const health = await get('health');
 assert.ok(health.ok);
 if (process.env.EXPECT_DATABASE) assert.equal(health.database, process.env.EXPECT_DATABASE);
+if (health.database === 'postgresql') {
+	const workshop = await fetch(new URL('/trainieren/saetze', url));
+	assert.equal(workshop.status, 200);
+	assert.ok((await workshop.text()).includes('Satzwerkstatt'));
+	assert.deepEqual(await get('corpus'), []);
+	const moderation = await fetch(new URL('/admin/saetze', url), { redirect: 'manual' });
+	assert.equal(moderation.status, 303);
+	const send = (body) =>
+		fetch(new URL('/trainieren/saetze', url), {
+			method: 'POST',
+			headers: { origin: url.origin, accept: 'text/html' },
+			body: new URLSearchParams(body)
+		});
+	const example = {
+		task: 'P101',
+		de: 'Warum ist die Probe später?',
+		modern: 'Worum isch d Prob spöter?',
+		license: 'yes'
+	};
+	assert.equal((await send(example)).status, 400);
+	assert.equal(
+		(await send({ ...example, training: 'yes', de: 'Bitte an test@example.org schreiben' })).status,
+		400
+	);
+	assert.deepEqual(await get('corpus'), []);
+}
 const dict = await get('dictionary');
 const search = await get('entries?q=Regenschirm');
 assert.equal(dict.entries.length, search.counts.total);

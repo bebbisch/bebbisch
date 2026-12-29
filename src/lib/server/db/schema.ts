@@ -1,6 +1,37 @@
-import { pgTable, primaryKey, boolean, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { unique, uniqueIndex, index, check, pgTable, primaryKey, boolean, serial, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
 
 import type { Reviews } from '../../shared/lexicon';
+export const sentencePairs = pgTable('sentence_pairs', {
+	id: serial('id').primaryKey(),
+	task: text('task').notNull(),
+	de: text('de').notNull(),
+	modern: text('modern').notNull(),
+	traditional: text('traditional').notNull(),
+	device: text('device').notNull(),
+	authorId: text('author_id').notNull(),
+	consent: text('consent').notNull(),
+	submittedAt: timestamp('submitted_at', { withTimezone: true }).notNull().defaultNow(),
+	releasedBy: text('released_by'),
+	releasedAt: timestamp('released_at', { withTimezone: true })
+}, (t) => [
+	unique('sentence_pairs_task_device_key').on(t.task, t.device),
+	uniqueIndex('sentence_released_task').on(t.task).where(sql`released_at IS NOT NULL`),
+	index('sentence_device_time').on(t.device, t.submittedAt)
+]);
+
+export const sentenceReviews = pgTable('sentence_reviews', {
+	pairId: integer('pair_id').notNull().references(() => sentencePairs.id, { onDelete: 'cascade' }),
+	reviewer: text('reviewer').notNull(),
+	device: text('device').notNull(),
+	verdict: text('verdict').notNull(),
+	reviewedAt: timestamp('reviewed_at', { withTimezone: true }).notNull().defaultNow()
+}, (t) => [
+	primaryKey({ name: 'sentence_reviews_pkey', columns: [t.pairId, t.reviewer] }),
+	unique('sentence_reviews_pair_id_device_key').on(t.pairId, t.device),
+	check('sentence_reviews_verdict_check', sql`verdict IN ('ok','meaning','style','privacy')`)
+]);
+
 export const entries = pgTable('entries', {
 	id: serial('id').primaryKey(),
 	reviews: jsonb('reviews').$type<Reviews>().notNull().default({}),

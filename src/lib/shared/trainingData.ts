@@ -24,6 +24,7 @@ export interface ParallelTriple {
 	sourceLicense: string;
 	status: 'verified' | 'community' | 'synthetic';
 	weight?: number;
+	allowedTasks?: readonly string[];
 }
 
 export interface ValidationResult {
@@ -404,7 +405,7 @@ export function toByT5Samples(
 		}
 	}
 
-	return out.filter(r=>r.target && r.input.split(' ').slice(1).join(' ').trim());
+	return out.filter(r=>(!triple.allowedTasks || triple.allowedTasks.includes(r.task)) && r.target && r.input.split(' ').slice(1).join(' ').trim());
 }
 
 /**
@@ -469,7 +470,7 @@ export function toChatSftSamples(triple: ParallelTriple): ChatSftSample[] {
 		});
 	}
 
-	return out.filter(r=>r.messages[2].content && r.messages[1].content.split(' ').slice(1).join(' ').trim());
+	return out.filter(r=>(!triple.allowedTasks || triple.allowedTasks.includes(r.task)) && r.messages[2].content && r.messages[1].content.split(' ').slice(1).join(' ').trim());
 }
 
 /**
@@ -521,5 +522,8 @@ export function toGrpoPrompts(triple: ParallelTriple): GrpoPromptSample[] {
 		});
 	}
 
-	return out.filter(r=>r.sourceText&&r.references.length);
+	return out.filter(r=>{
+		const task=r.direction==='bs-to-de'?'bs2de':r.style==='modern'?'de2bs_modern':'de2bs_trad';
+		return r.sourceText && r.references.length && (!triple.allowedTasks || triple.allowedTasks.includes(task));
+	});
 }
