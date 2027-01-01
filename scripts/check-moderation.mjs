@@ -169,7 +169,114 @@ try {
 		assert.equal(await s.decide(retry.id, b, 'discard'), true);
 		assert.equal((await s.progress()).tasks[0].status, 'open');
 		assert.deepEqual(await s.exportPairs(), []);
-		console.log('Sentence review, conflict, release, privacy and withdrawal OK');
+
+		// Verify 1:1 split review deadlock tie-breaker (1 ok + 1 style -> moderator can discard)
+		assert.equal(await s.submitPair(draft, author), '');
+		const disputed = (await s.queue(a)).find((r) => r.task.id === draft.task);
+		assert.equal(await s.decide(disputed.id, a, 'ok'), true);
+		assert.equal(await s.decide(disputed.id, b, 'style'), true);
+		assert.equal(await s.decide(disputed.id, a, 'discard'), true);
+		assert.equal((await s.progress()).tasks[0].status, 'open');
+		console.log('Sentence review, conflict, 1:1 tie-breaker, release, privacy and withdrawal OK');
+	}
+
+	{
+		// Verify moderator direct dictionary search, artifact cleanup, variant editing, flag threshold & snapshot cache
+		const snapBefore = await db.getPublicDictionarySnapshot();
+		const parsedSnap = JSON.parse(snapBefore.payloadJson);
+		assert.ok(snapBefore.etag && parsedSnap.entries.length > 500);
+
+		const dirty = await db.createEntry({
+			de: 'Testwort-' + Date.now(),
+			bsModern: 'Testwörtli',
+			bsTraditional: 'Teschtweertli',
+			variantsModern: ['alti Variante'],
+			status: 'community'
+		});
+		// Inject a legacy "a) ..." prefix directly in SQL to verify artifact search & moderator cleanup
+		await sql.query('update entries set de=$1 where id=$2', ['a) ' + dirty.de, dirty.id]);
+		db.invalidateDictionaryCache();
+
+		const suspiciousHits = await db.searchEntriesForModeration({
+			onlySuspicious: true,
+			limit: 100
+		});
+		assert.ok(suspiciousHits.entries.some((e) => e.id === dirty.id));
+
+		const byIdHits = await db.searchEntriesForModeration({ query: '#' + dirty.id });
+		assert.equal(byIdHits.entries[0]?.id, dirty.id);
+
+		// Non-seed community submission hides (status -> 'pending') on 1st flag
+		const f1 = await db.flagEntry(dirty.id, 'actor-1');
+		assert.equal(f1.status, 'pending');
+		assert.equal(f1.flags, 1);
+
+		// Curated seed entry requires 3 distinct reporters before auto-hiding
+		const {
+			rows: [seedRow]
+		} = await sql.query("select id, status, flags from entries where slug='bs-word-0001'");
+		if (seedRow) {
+			// Temporarily downgrade seed entry to 'community' to test CURATED_FLAG_HIDE_THRESHOLD=3
+			await sql.query("update entries set status='community', flags=0 where id=$1", [seedRow.id]);
+			await sql.query('delete from entry_flags where entry_id=$1', [seedRow.id]);
+			const r1 = await db.flagEntry(seedRow.id, 'rep-1');
+			const r1Dup = await db.flagEntry(seedRow.id, 'rep-1');
+			assert.equal(r1.status, 'community');
+			assert.equal(r1.flags, 1);
+			assert.equal(r1Dup.flags, 1); // duplicate flag from same reporter ignored
+			const r2 = await db.flagEntry(seedRow.id, 'rep-2');
+			assert.equal(r2.status, 'community');
+			assert.equal(r2.flags, 2);
+			const r3 = await db.flagEntry(seedRow.id, 'rep-3');
+			assert.equal(r3.status, 'pending'); // 3rd distinct reporter triggers auto-hide
+			const restored = await db.publicEntry(seedRow.id);
+			assert.equal(restored, undefined);
+			const [origSeed] = (await db.searchEntriesForModeration({ editId: seedRow.id })).entries;
+			await db.updateEntryModeration(seedRow.id, {
+				de: origSeed.de,
+				bsModern: origSeed.bsModern,
+				bsTraditional: origSeed.bsTraditional,
+				notes: origSeed.notes,
+				status: seedRow.status,
+				trainingApproved: true,
+				clearFlags: true
+			});
+		}
+
+		const cleaned = await db.updateEntryModeration(dirty.id, {
+			de: 'a) Sauberes Testwort',
+			bsModern: 'Suubers Testwörtli',
+			bsTraditional: 'Suubers Teschtweertli',
+			variantsModern: ['Suuberi Variante'],
+			variantsTraditional: [],
+			entryType: 'idiom',
+			notes: 'Korrigiert durch Redaktion',
+			status: 'verified',
+			trainingApproved: true,
+			clearFlags: true,
+			reviewedStyles: ['modern', 'traditional']
+		});
+		assert.equal(cleaned.de, 'Sauberes Testwort');
+		assert.equal(cleaned.entryType, 'idiom');
+		assert.deepEqual(cleaned.variantsModern, ['Suuberi Variante']);
+		assert.equal(cleaned.flags, 0);
+
+		const snapAfter = await db.getPublicDictionarySnapshot();
+		assert.notEqual(snapAfter.etag, snapBefore.etag);
+
+		// Training readiness raw stats + checkpoint roundtrip
+		const statsBefore = await db.getRawTrainingCorpusStats();
+		assert.ok(statsBefore.approvedWords > 0);
+		await db.recordModelTrainingCheckpoint(42.5, 'bebbisch-mt-test');
+		const statsAfter = await db.getRawTrainingCorpusStats();
+		assert.equal(statsAfter.baselinePoints, 42.5);
+		assert.equal(statsAfter.lastTrainedLabel, 'bebbisch-mt-test');
+		await sql.query(
+			"delete from app_meta where key in ('model_trained_at','model_trained_points','model_trained_label')"
+		);
+
+		await db.deleteEntry(dirty.id);
+		console.log('Moderator search/edit, artifact cleanup, Sybil-safe flagging, cache ETag & training checkpoint OK');
 	}
 } finally {
 	await server.close();

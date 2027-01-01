@@ -30,11 +30,43 @@ export function ruleBasedFallback(
 		let out = text;
 		const replacements: Array<[string, string]> = [];
 
+		const dativeMirContext = new Set([
+			'gisch',
+			'gib',
+			'gäb',
+			'chasch',
+			'kasch',
+			'chönntsch',
+			'kenntsch',
+			'hesch',
+			'het',
+			'hän',
+			'sagsch',
+			'saagsch',
+			'zeig',
+			'hilf',
+			'hilfsch',
+			'bringsch',
+			'mit',
+			'bi',
+			'byy',
+			'vo',
+			'fyr',
+			'für',
+			'längt',
+			'gfalle',
+			'duet'
+		]);
+
 		for (const w of glossaryWords) {
+			const deWordCount = w.de.trim().split(/\s+/).length;
 			const forms = [w.bsTraditional, w.bsModern, ...w.variantsTraditional, ...w.variantsModern].filter(
 				(f) => f && f.length >= 2
 			);
 			for (const f of forms) {
+				// Skip multi-word conjugated forms (e.g. «mir hän», «ych waiss») when target is a 1-word lemma («haben», «wissen»)
+				// so subject pronouns («wir», «ich») are never swallowed.
+				if (deWordCount === 1 && f.trim().includes(' ')) continue;
 				replacements.push([f, w.de]);
 			}
 		}
@@ -46,6 +78,21 @@ export function ruleBasedFallback(
 			['mol fürs erschte', 'mal fürs Erste'],
 			['fürs erschte', 'fürs Erste'],
 			['fyrs eerschte', 'fürs Erste'],
+			['mir hän', 'wir haben'],
+			['myr hän', 'wir haben'],
+			['mir sinn', 'wir sind'],
+			['myr sinn', 'wir sind'],
+			['mir gön', 'wir gehen'],
+			['myr geen', 'wir gehen'],
+			['mir müen', 'wir müssen'],
+			['myr mien', 'wir müssen'],
+			['mir chönne', 'wir können'],
+			['myr kenne', 'wir können'],
+			['ych waiss', 'ich weiss'],
+			['ych ha', 'ich habe'],
+			['ich ha', 'ich habe'],
+			['ych bi', 'ich bin'],
+			['ich bi', 'ich bin'],
 			['danggscheen', 'danke'],
 			['baseldytsch', 'Baseldeutsch'],
 			['baseldütsch', 'Baseldeutsch'],
@@ -68,6 +115,8 @@ export function ruleBasedFallback(
 			['früener', 'früher'],
 			['solang', 'solange'],
 			['scheen', 'schön'],
+			['gäärn', 'gerne'],
+			['gärn', 'gerne'],
 			['dringge', 'trinken'],
 			['poschte', 'einkaufen'],
 			['schaffe', 'arbeiten'],
@@ -84,6 +133,7 @@ export function ruleBasedFallback(
 			['ischs', 'ist es'],
 			['gits', 'gibt es'],
 			['chani', 'kann ich'],
+			['kani', 'kann ich'],
 			['muessi', 'muss ich'],
 			['wotti', 'will ich'],
 			['woni', 'als ich'],
@@ -137,7 +187,6 @@ export function ruleBasedFallback(
 			['yyber', 'über'],
 			['ych', 'ich'],
 			['myr', 'wir'],
-			['mir', 'wir'],
 			['sali', 'hallo'],
 			['adee', 'auf Wiedersehen'],
 			['ade', 'tschüss'],
@@ -150,11 +199,19 @@ export function ruleBasedFallback(
 		const applied = new Set<string>();
 		for (const [src, dst] of replacements) {
 			const key = src.toLowerCase();
-			if (applied.has(key)) continue;
+			if (key === 'mir' || applied.has(key)) continue;
 			applied.add(key);
 			const re = new RegExp(`(?<![\\p{L}])${escapeRegExp(src)}(?![\\p{L}])`, 'giu');
 			out = out.replace(re, (m) => preserveCase(m, dst));
 		}
+
+		// Disambiguate «mir» (nominative «wir» vs. dative «mir» after verbs/prepositions)
+		out = out.replace(/(?<![\p{L}])(mir)(?![\p{L}])/giu, (match, _p1, offset: number, full: string) => {
+			const before = full.slice(0, offset).trimEnd();
+			const prevWord = before.match(/[\p{L}]+$/u)?.[0]?.toLowerCase() ?? '';
+			if (prevWord && dativeMirContext.has(prevWord)) return match;
+			return preserveCase(match, 'wir');
+		});
 
 		const analysis = analyzeBaselLinguistics({
 			sourceText: text,
@@ -175,10 +232,15 @@ export function ruleBasedFallback(
 	// DE -> BS: combine live matched glossary entries with curated Basel rules
 	const buildRules = (targetStyle: DialectStyle): Array<[RegExp, string]> => {
 		const rules: Array<[RegExp, string]> = [];
+		const curatedGlossary = [...glossaryWords]
+			.filter((w) => !w.grammarTags?.includes('unclassified'))
+			.sort((a, b) => b.de.length - a.de.length);
+		const unclassifiedGlossary = [...glossaryWords]
+			.filter((w) => w.grammarTags?.includes('unclassified'))
+			.sort((a, b) => b.de.length - a.de.length);
 
-		// 1. Live matched glossary words (longest first)
-		const sortedGlossary = [...glossaryWords].sort((a, b) => b.de.length - a.de.length);
-		for (const w of sortedGlossary) {
+		// 1. Curated live matched glossary words (longest first)
+		for (const w of curatedGlossary) {
 			const target = targetStyle === 'traditional' ? w.bsTraditional : w.bsModern;
 			if (!w.de || !target) continue;
 			rules.push([new RegExp(`(?<![\\p{L}])${escapeRegExp(w.de)}(?![\\p{L}])`, 'giu'), target]);
@@ -388,8 +450,17 @@ export function ruleBasedFallback(
 			rules.push([new RegExp(`(?<![\\p{L}])${escapeRegExp(src)}(?![\\p{L}])`, 'giu'), dst]);
 		}
 
+		// 3. Unclassified open-source imports last (so they never override core inflections like «Kinder»)
+		for (const w of unclassifiedGlossary) {
+			const target = targetStyle === 'traditional' ? w.bsTraditional : w.bsModern;
+			if (!w.de || !target) continue;
+			rules.push([new RegExp(`(?<![\\p{L}])${escapeRegExp(w.de)}(?![\\p{L}])`, 'giu'), target]);
+		}
+
 		return rules;
 	};
+
+	const PROTECTED_PROPER_NOUNS = new Set(['zürich', 'österreich', 'köln', 'münchen', 'genf']);
 
 	const applyWordRules = (input: string, targetStyle: DialectStyle): string => {
 		let out = input.replace(/ß/g, 'ss');
@@ -398,16 +469,19 @@ export function ruleBasedFallback(
 			out = out.replace(re, (match) => preserveCase(match, repl));
 		}
 		if (targetStyle === 'traditional') {
-			// Gentle traditional Entrundung on remaining Standard German umlauts
-			out = out
-				.replace(/üe/g, 'ie')
-				.replace(/Üe/g, 'Ie')
-				.replace(/äu/g, 'ai')
-				.replace(/Äu/g, 'Ai')
-				.replace(/ü/g, 'y')
-				.replace(/Ü/g, 'Y')
-				.replace(/ö/g, 'e')
-				.replace(/Ö/g, 'E');
+			// Gentle traditional Entrundung on remaining dialect/German tokens (skipping external proper nouns)
+			out = out.replace(/[\p{L}]+/gu, (word) => {
+				if (PROTECTED_PROPER_NOUNS.has(word.toLowerCase())) return word;
+				return word
+					.replace(/üe/g, 'ie')
+					.replace(/Üe/g, 'Ie')
+					.replace(/äu/g, 'ai')
+					.replace(/Äu/g, 'Ai')
+					.replace(/ü/g, 'y')
+					.replace(/Ü/g, 'Y')
+					.replace(/ö/g, 'e')
+					.replace(/Ö/g, 'E');
+			});
 		}
 		return out;
 	};

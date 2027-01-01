@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { countPublicEntries, createEntry, listEntries, type EntryType } from '$lib/server/db';
+import { checkRateLimit, resolveClientIp } from '$lib/server/rateLimit';
 import { checkForSensitiveData } from '$lib/shared/pii';
 
 export const GET: RequestHandler = async ({ url }) => {
@@ -24,7 +25,16 @@ export const GET: RequestHandler = async ({ url }) => {
 	return json({ entries, counts, hasMore });
 };
 
-export const POST: RequestHandler = async ({ request, locals }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request, locals } = event;
+	const rl = checkRateLimit(`entries:${resolveClientIp(event)}`, 30, 60_000);
+	if (!rl.allowed) {
+		return json(
+			{ error: 'Zu viele Beiträge in kurzer Zeit. Bitte kurz warten.' },
+			{ status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+		);
+	}
+
 	let body: Record<string, unknown>;
 	try {
 		body = await request.json();
@@ -87,9 +97,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			...grammarTags,
 			...variantsModern,
 			...variantsTraditional
-		].some((v) => v.length > 2000)
+		].some((v) => v.length > 240)
 	)
-		return json({ error: 'Maximal 2000 Zeichen pro Feld.' }, { status: 400 });
+		return json({ error: 'Maximal 240 Zeichen pro Feld.' }, { status: 400 });
 
 	const pii = checkForSensitiveData(
 		de,

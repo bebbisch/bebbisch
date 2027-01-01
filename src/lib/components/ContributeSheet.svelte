@@ -265,7 +265,7 @@
 					readonly={linked && !reverse}
 					bind:value={de}
 					required
-					maxlength="2000"
+					maxlength="240"
 					placeholder="z. B. Regenschirm"
 					class="w-full rounded-xl border border-hairline px-3.5 py-2.5 text-base text-basel-ink transition read-only:bg-paper read-only:text-stone-600 focus:border-basel-ink focus:outline-none"
 				/>
@@ -281,7 +281,7 @@
 						id="contrib-mod"
 						type="text"
 						bind:value={modern}
-						maxlength="2000"
+						maxlength="240"
 						readonly={!linked && reverse && style === 'modern'}
 						placeholder="Heutige Schreibweise …"
 						class="w-full rounded-xl border border-hairline px-3.5 py-2.5 text-base text-basel-ink transition read-only:bg-paper focus:border-basel-ink focus:outline-none"
@@ -299,7 +299,7 @@
 						id="contrib-trad"
 						type="text"
 						bind:value={traditional}
-						maxlength="2000"
+						maxlength="240"
 						readonly={!linked && reverse && style === 'traditional'}
 						placeholder="Klassisches Baseldytsch …"
 						class="w-full rounded-xl border border-hairline px-3.5 py-2.5 text-base text-basel-ink transition read-only:bg-paper focus:border-basel-red focus:outline-none"
@@ -346,6 +346,7 @@
 								id="contrib-vmod"
 								type="text"
 								bind:value={extraModern}
+								maxlength="240"
 								placeholder="z. B. Variante 1, Variante 2"
 								class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-xs text-basel-ink"
 							/>
@@ -358,6 +359,7 @@
 								id="contrib-vtrad"
 								type="text"
 								bind:value={extraTraditional}
+								maxlength="240"
 								placeholder="z. B. Variante 1, Variante 2"
 								class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-xs text-basel-ink"
 							/>
@@ -371,6 +373,7 @@
 							id="contrib-sense"
 							type="text"
 							bind:value={sense}
+							maxlength="120"
 							placeholder="z. B. Substantiv, Redewendung, Fasnacht"
 							class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-xs text-basel-ink"
 						/>
@@ -384,6 +387,7 @@
 							id="contrib-notes"
 							type="text"
 							bind:value={notes}
+							maxlength="240"
 							placeholder="z. B. Verwendung im Alltag"
 							class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-xs text-basel-ink"
 						/>

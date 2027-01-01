@@ -64,10 +64,26 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Only public app shells and lazily requested runtime assets belong in this cache.
-	const asset = url.pathname.startsWith('/_app/immutable/');
+	// 2. Content-hashed immutable chunks & WASM bundles: Cache-First (saves ~27 MB ONNX WASM re-downloads)
+	if (url.pathname.startsWith('/_app/immutable/')) {
+		event.respondWith(
+			(async () => {
+				const cache = await caches.open(RUNTIME_CACHE);
+				const cached = await cache.match(request);
+				if (cached) return cached;
+				const response = await fetch(request);
+				if (response.ok) {
+					await cache.put(request, response.clone()).catch(() => {});
+				}
+				return response;
+			})()
+		);
+		return;
+	}
+
+	// 3. Public app shell HTML navigations: Network-First with offline fallback
 	const page = request.mode === 'navigate' && ['/', '/datenschutz'].includes(url.pathname) && !url.search;
-	if (asset || page) {
+	if (page) {
 		event.respondWith(
 			(async () => {
 				const cache = await caches.open(RUNTIME_CACHE);
@@ -78,7 +94,7 @@ sw.addEventListener('fetch', (event) => {
 					}
 					return response;
 				} catch {
-					const cached = (await cache.match(request)) ?? (page ? await cache.match('/') : undefined);
+					const cached = (await cache.match(request)) ?? (await cache.match('/'));
 					if (cached) return cached;
 					return new Response('Offline – bitte Verbindung prüfen.', {
 						status: 503,

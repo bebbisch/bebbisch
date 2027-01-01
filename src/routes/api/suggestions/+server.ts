@@ -3,6 +3,7 @@ import { normalizeLookupText } from '$lib/shared/alemannicPhonetics';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { createSuggestion, listPendingSuggestions, publicEntry } from '$lib/server/db';
+import { checkRateLimit, resolveClientIp } from '$lib/server/rateLimit';
 import { checkForSensitiveData } from '$lib/shared/pii';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -14,7 +15,16 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return json({ suggestions });
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request } = event;
+	const rl = checkRateLimit(`suggestions:${resolveClientIp(event)}`, 30, 60_000);
+	if (!rl.allowed) {
+		return json(
+			{ error: 'Zu viele Vorschläge in kurzer Zeit. Bitte kurz warten.' },
+			{ status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+		);
+	}
+
 	let body: Record<string, unknown>;
 	try {
 		body = await request.json();

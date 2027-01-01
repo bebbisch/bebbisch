@@ -309,7 +309,7 @@ async function translateRaw(
 
 	let llmFailureReason: string | null = null;
 
-	if (!isLocalOnnxConfigured() && apiUrl && apiKey) {
+	if (apiUrl && apiKey) {
 		const endpoint = apiUrl.endsWith('/chat/completions')
 			? apiUrl
 			: `${apiUrl.replace(/\/$/, '')}/chat/completions`;

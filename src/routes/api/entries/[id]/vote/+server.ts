@@ -1,8 +1,19 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { resolveVoterActor } from '$lib/server/auth';
 import { voteEntry } from '$lib/server/db';
+import { checkRateLimit, resolveClientIp } from '$lib/server/rateLimit';
 
-export const POST: RequestHandler = async ({ params, request, cookies, url }) => {
+export const POST: RequestHandler = async (event) => {
+	const { params, request, cookies, url } = event;
+	const rl = checkRateLimit(`vote:${resolveClientIp(event)}`, 60, 60_000);
+	if (!rl.allowed) {
+		return json(
+			{ error: 'Zu viele Stimmen in kurzer Zeit. Bitte kurz warten.' },
+			{ status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+		);
+	}
+
 	const id = Number(params.id);
 	if (!Number.isInteger(id) || id <= 0) {
 		return json({ error: 'Ungültige ID.' }, { status: 400 });
@@ -23,14 +34,7 @@ export const POST: RequestHandler = async ({ params, request, cookies, url }) =>
 	const { style, value } = body;
 	if ((style !== 'modern' && style !== 'traditional') || typeof value !== 'string' || !value.trim())
 		return json({ error: 'Bitte konkrete Form angeben.' }, { status: 400 });
-	const voter = cookies.get('bebbisch-voter') || crypto.randomUUID();
-	cookies.set('bebbisch-voter', voter, {
-		path: '/',
-		sameSite: 'lax',
-		httpOnly: true,
-		secure: url.protocol === 'https:',
-		maxAge: 31536000
-	});
+	const voter = resolveVoterActor(cookies, url.protocol === 'https:');
 	const entry = await voteEntry(id, vote, style, value, voter);
 	if (entry === 'duplicate')
 		return json({ error: 'Für diese Form hast du bereits abgestimmt.', duplicate: true }, { status: 409 });

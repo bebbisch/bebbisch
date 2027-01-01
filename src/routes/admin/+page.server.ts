@@ -7,18 +7,35 @@ import {
 	countPublicEntries,
 	deleteEntry,
 	deleteSuggestion,
+	getEntriesByIds,
 	isDirectCommunityReviewEnabled,
 	listPendingEntries,
 	listPendingSuggestions,
-	updateEntryModeration
+	searchEntriesForModeration,
+	updateEntryModeration,
+	type EntryType
 } from '$lib/server/db';
 import { appendEntryToGoldenEval } from '$lib/server/evalSync';
+import { getTrainingReadiness, markTrainingCompleted } from '$lib/server/trainingReadiness';
+
+function parseCommaVariants(raw: FormDataEntryValue | null): string[] {
+	if (typeof raw !== 'string') return [];
+	return raw
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean)
+		.slice(0, 12);
+}
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = locals.user;
 	const oidcConfigured = isOidcConfigured();
 	const providerName = getOidcProviderName();
 	const authError = url.searchParams.get('error');
+	const searchQuery = (url.searchParams.get('q') ?? '').trim();
+	const rawEditId = Number(url.searchParams.get('edit') ?? 0);
+	const editId = Number.isInteger(rawEditId) && rawEditId > 0 ? rawEditId : undefined;
+	const onlySuspicious = url.searchParams.get('artifacts') === '1';
 
 	if (!user?.isModerator) {
 		return {
@@ -28,16 +45,37 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			authError,
 			directReviewEnabled: isDirectCommunityReviewEnabled(),
 			pendingSuggestions: [],
+			linkedEntries: {} as Record<number, Awaited<ReturnType<typeof listPendingEntries>>[number]>,
 			pendingEntries: [],
+			searchedEntries: [],
+			suspiciousCount: 0,
+			searchQuery: '',
+			onlySuspicious: false,
+			editId: null,
+			trainingReadiness: null,
 			publicCount: 0
 		};
 	}
 
-	const [pendingSuggestions, pendingEntries, counts] = await Promise.all([
+	const [pendingSuggestions, pendingEntries, counts, searchRes, trainingReadiness] = await Promise.all([
 		listPendingSuggestions(100),
 		listPendingEntries(100),
-		countPublicEntries()
+		countPublicEntries(),
+		searchEntriesForModeration({
+			query: searchQuery,
+			editId,
+			onlySuspicious,
+			limit: 30
+		}),
+		getTrainingReadiness()
 	]);
+
+	const linkedIds = pendingSuggestions
+		.map((s) => s.entryId)
+		.filter((id): id is number => typeof id === 'number' && id > 0);
+	const linkedMap = await getEntriesByIds(linkedIds);
+	const linkedEntries: Record<number, Awaited<ReturnType<typeof listPendingEntries>>[number]> =
+		Object.fromEntries(linkedMap.entries());
 
 	return {
 		user,
@@ -46,7 +84,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		authError,
 		directReviewEnabled: isDirectCommunityReviewEnabled(),
 		pendingSuggestions,
+		linkedEntries,
 		pendingEntries,
+		searchedEntries: searchRes.entries,
+		suspiciousCount: searchRes.suspiciousCount,
+		searchQuery,
+		onlySuspicious,
+		editId: editId ?? null,
+		trainingReadiness,
 		publicCount: counts.total
 	};
 };
@@ -73,7 +118,7 @@ export const actions: Actions = {
 			!checkForSensitiveData(de, bsModern, bsTraditional, notes, sense).ok
 		) {
 			return fail(400, {
-				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten) angeben.'
+				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten, max. 240 Zeichen) angeben.'
 			});
 		}
 
@@ -129,15 +174,40 @@ export const actions: Actions = {
 		const includeInEval = form.has('includeInEval');
 		const trainingApproved = form.has('trainingApproved') && !includeInEval;
 		const sense = String(form.get('sense') ?? '').trim();
+		const rawEntryType = String(form.get('entryType') ?? '').trim();
+		const entryType: EntryType | undefined =
+			rawEntryType === 'word' || rawEntryType === 'phrase' || rawEntryType === 'idiom'
+				? rawEntryType
+				: undefined;
+
+		const hasVariantControls = form.has('_variantControls');
+		const variantsModern = hasVariantControls ? parseCommaVariants(form.get('variantsModern')) : undefined;
+		const variantsTraditional = hasVariantControls
+			? parseCommaVariants(form.get('variantsTraditional'))
+			: undefined;
+
+		if ((!bsModern && variantsModern?.length) || (!bsTraditional && variantsTraditional?.length)) {
+			return fail(400, {
+				error: 'Für Varianten muss auch die jeweilige Hauptform ausgefüllt sein (oder Varianten leeren).'
+			});
+		}
 
 		if (
 			!Number.isInteger(id) ||
 			!de ||
 			(!bsModern && !bsTraditional) ||
-			!checkForSensitiveData(de, bsModern, bsTraditional, notes, sense).ok
+			!checkForSensitiveData(
+				de,
+				bsModern,
+				bsTraditional,
+				notes,
+				sense,
+				...(variantsModern ?? []),
+				...(variantsTraditional ?? [])
+			).ok
 		) {
 			return fail(400, {
-				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten) angeben.'
+				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten, max. 240 Zeichen) angeben.'
 			});
 		}
 
@@ -157,6 +227,9 @@ export const actions: Actions = {
 			notes,
 			trainingApproved,
 			sense,
+			entryType,
+			variantsModern,
+			variantsTraditional,
 			status,
 			clearFlags: true
 		});
@@ -167,7 +240,7 @@ export const actions: Actions = {
 			if (evalRes.synced) {
 				return {
 					success: true,
-					message: 'Eintrag verifiziert & als Testsatz gespeichert.'
+					message: `Eintrag #${updated.id} («${updated.de}») gespeichert & als Testsatz hinterlegt.`
 				};
 			}
 		}
@@ -175,9 +248,9 @@ export const actions: Actions = {
 		return {
 			success: true,
 			message:
-				status === 'verified'
-					? 'Eintrag verifiziert.'
-					: 'Eintrag für die Community-Abstimmung freigegeben.'
+				updated.status === 'verified'
+					? `Eintrag #${updated.id} («${updated.de}») aktualisiert & verifiziert.`
+					: `Eintrag #${updated.id} («${updated.de}») aktualisiert (Community-Abstimmung).`
 		};
 	},
 
@@ -188,6 +261,19 @@ export const actions: Actions = {
 		if (!Number.isInteger(id)) return fail(400, { error: 'Ungültige ID.' });
 
 		await deleteEntry(id);
-		return { success: true, message: 'Eintrag dauerhaft gelöscht.' };
+		return { success: true, message: `Eintrag #${id} dauerhaft gelöscht.` };
+	},
+
+	markModelTrained: async ({ request, locals }) => {
+		if (!locals.user?.isModerator) return fail(401, { error: 'Nicht angemeldet.' });
+		const form = await request.formData();
+		const label = String(form.get('modelLabel') ?? '').trim();
+		await markTrainingCompleted(label);
+		return {
+			success: true,
+			message: label
+				? `Trainings-Stand für «${label}» gespeichert – Indikator zählt ab jetzt neue Beiträge.`
+				: 'Trainings-Stand gespeichert – Indikator zählt ab jetzt neue Beiträge.'
+		};
 	}
 };

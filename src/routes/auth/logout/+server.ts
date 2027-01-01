@@ -6,8 +6,3 @@ export const POST: RequestHandler = async ({ cookies }) => {
 	clearSessionCookie(cookies);
 	throw redirect(302, '/');
 };
-
-export const GET: RequestHandler = async ({ cookies }) => {
-	clearSessionCookie(cookies);
-	throw redirect(302, '/');
-};

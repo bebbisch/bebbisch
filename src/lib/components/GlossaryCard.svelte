@@ -8,6 +8,7 @@
 		entry,
 		votes,
 		flagged,
+		isModerator = false,
 		onVote,
 		onFlag,
 		onTryTranslate,
@@ -17,6 +18,7 @@
 		entry: Entry;
 		votes: Record<string, 'up' | 'down'>;
 		flagged?: boolean;
+		isModerator?: boolean;
 		onVote: (id: number, style: DialectStyle, value: string, vote: 'up' | 'down') => void;
 		onFlag: (id: number) => void;
 		onTryTranslate: (entry: Entry) => void;
@@ -180,6 +182,14 @@
 				<button type="button" class="chip !min-h-8 !px-3 !text-xs" onclick={() => onCorrect(entry)}>
 					Korrigieren
 				</button>
+				{#if isModerator}
+					<a
+						href="/admin?edit={entry.id}#suche"
+						class="chip !min-h-8 !border-stone-300 !bg-stone-900 !px-3 !text-xs !text-white hover:!bg-stone-800"
+					>
+						Direkt bearbeiten ✎
+					</a>
+				{/if}
 			</div>
 
 			<button

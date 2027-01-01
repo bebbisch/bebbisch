@@ -92,22 +92,45 @@ export function wordsInText<T extends GlossaryLikeEntry>(
 }
 
 export function cleanLabel(label: string) {
-	return label
-		.trim()
-		.replace(/^[IVX]+\.\s+/, '')
-		.replace(/^[-'"]+|[-'"↓↑\s]+$/gu, '')
-		.replace(/nícht/gu, 'nicht')
-		.trim();
+	let out = label.trim().replace(/nícht/gu, 'nicht');
+	let prev = '';
+	while (out !== prev) {
+		prev = out;
+		out = out
+			.replace(/^[-'"–—\s]+|[-'"↓↑–—\s\u0300-\u036f]+$/gu, '')
+			.replace(/^(?:\([a-z0-9]+\)|[IVX]+\.|[a-z]\)|\d+[.)])\s+/iu, '')
+			.trim();
+	}
+	return out;
 }
 export function cleanVariants(values: string[] = []) {
-	return values.filter(
-		(v) => v.trim() && !isHeading(v) && !/^(?:Plural|Singular|Beispiel|Anmerkung|auch)\s*:|[↓↑]/iu.test(v)
-	);
+	return values
+		.map((v) => v.trim())
+		.filter(
+			(v) =>
+				Boolean(v) &&
+				!isHeading(v) &&
+				!/^(?:Plural|Singular|Beispiel|Anmerkung|auch)\s*:|[↓↑]/iu.test(v)
+		);
 }
 export function isHeading(text: string) {
 	return /^(?:(?:weitere )?vereinzelte Worttypen(?:\s+bzw\.\s+Varianten)?|sonstige Formen|übrige Formen)$/iu.test(
 		text.trim()
 	);
+}
+
+const SUSPICIOUS_ARTIFACT_RE =
+	/^(?:\([a-z0-9]+\)|[IVX]+\.|[a-z]\)|\d+[.)])\s+|^(?:Plural|Singular|Beispiel|Anmerkung|auch)\s*:|\.\.\.|…|[↓↑[\]{}]|(?:^|\s)vereinzelte Worttypen/iu;
+
+export function hasSuspiciousFormArtifacts(entry: Form): boolean {
+	const all = [
+		entry.de,
+		entry.bsModern,
+		entry.bsTraditional,
+		...(entry.variantsModern ?? []),
+		...(entry.variantsTraditional ?? [])
+	].filter(Boolean);
+	return all.some((v) => isHeading(v) || SUSPICIOUS_ARTIFACT_RE.test(v.trim()));
 }
 
 export function repairHeadingForms(input: {

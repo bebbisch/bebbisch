@@ -1,9 +1,19 @@
 import { modelState } from '$lib/server/localOnnxTranslator';
+import { checkRateLimit, resolveClientIp } from '$lib/server/rateLimit';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { translateOnServer, type DialectStyle, type TranslationDirection } from '$lib/server/translator';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request } = event;
+	const rl = checkRateLimit(`translate:${resolveClientIp(event)}`, 300, 60_000);
+	if (!rl.allowed) {
+		return json(
+			{ error: 'Zu viele Übersetzungsanfragen in kurzer Zeit. Bitte kurz warten.' },
+			{ status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+		);
+	}
+
 	let body: Record<string, unknown>;
 	try {
 		body = await request.json();

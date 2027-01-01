@@ -2,6 +2,14 @@
 	import { pwa } from '$lib/browser/pwa.svelte';
 </script>
 
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && pwa.showIosGuide) {
+			pwa.showIosGuide = false;
+		}
+	}}
+/>
+
 <!-- iOS Safari Install Guide Sheet -->
 {#if pwa.showIosGuide}
 	<div

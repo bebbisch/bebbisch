@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import { countPublicEntries, listEntries, pingDatabase } from '$lib/server/db';
 import { getLocalOnnxConfig, isLlmConfigured, isLocalOnnxConfigured } from '$lib/server/translator';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
 	const PAGE_SIZE = 40;
 	const [rows, counts, dbStatus] = await Promise.all([
 		listEntries(undefined, PAGE_SIZE + 1, 'all', 0),
@@ -28,6 +28,7 @@ export const load: PageServerLoad = async () => {
 		hasMore,
 		counts,
 		dbStatus,
+		isModerator: Boolean(locals.user?.isModerator),
 		localOnnxConfigured: isLocalOnnxConfigured(),
 		externalApi: isLlmConfigured() && !isLocalOnnxConfigured(),
 		llmConfigured: isLlmConfigured() || isLocalOnnxConfigured(),

@@ -144,16 +144,43 @@ export function getSessionUser(cookies: Cookies): SessionUser | null {
 	if (parsed.exp && parsed.exp < Math.floor(Date.now() / 1000)) {
 		return null;
 	}
+	const isModerator = parsed.email
+		? isAllowedModerator(parsed.email)
+		: Boolean(parsed.isModerator && !process.env.ADMIN_EMAILS?.trim());
 	return {
 		sub: parsed.sub,
 		name: parsed.name,
 		email: parsed.email,
-		isModerator: Boolean(parsed.isModerator)
+		isModerator
 	};
 }
 
 export function clearSessionCookie(cookies: Cookies): void {
 	cookies.delete(SESSION_COOKIE, { path: '/' });
+}
+
+const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Issues or validates a browser actor UUID cookie and returns a privacy-preserving SHA-256 hash
+ * for deduplicating community votes and spam/privacy flags.
+ */
+export function resolveVoterActor(cookies: Cookies, isSecure: boolean): string {
+	let raw = cookies.get('bebbisch-voter');
+	if (!raw || !UUID_V4_RE.test(raw)) {
+		raw = crypto.randomUUID();
+	}
+	cookies.set('bebbisch-voter', raw, {
+		path: '/',
+		sameSite: 'lax',
+		httpOnly: true,
+		secure: isSecure,
+		maxAge: 31536000
+	});
+	return crypto
+		.createHash('sha256')
+		.update(`bebbisch:actor:${raw.toLowerCase()}`)
+		.digest('hex');
 }
 
 export function createOidcState(cookies: Cookies, isSecure: boolean): {

@@ -4,12 +4,14 @@
 
 	let {
 		entry,
+		isModerator = false,
 		onClose,
 		onAddVariant,
 		onCorrect,
 		onUseWord
 	}: {
 		entry: GlossaryLikeEntry;
+		isModerator?: boolean;
 		onClose: () => void;
 		onAddVariant: (entry: GlossaryLikeEntry) => void;
 		onCorrect: (entry: GlossaryLikeEntry) => void;
@@ -101,6 +103,14 @@
 		>
 			Korrigieren
 		</button>
+		{#if isModerator}
+			<a
+				href="/admin?edit={entry.id}#suche"
+				class="inline-flex min-h-9 items-center gap-1 rounded-lg bg-stone-900 px-3 text-xs font-semibold text-white hover:bg-stone-800 transition"
+			>
+				Direkt bearbeiten ✎
+			</a>
+		{/if}
 		<button
 			type="button"
 			onclick={() => onUseWord(entry.de)}

@@ -134,15 +134,22 @@ export async function queue(actor: Actor) {
 		actor.account,
 		actor.device
 	]);
-	return rows.map((r) => ({
-		id: r.id,
-		task: byId.get(r.task)!,
-		de: r.de,
-		modern: r.modern,
-		traditional: r.traditional,
-		phase: phase(r, actor),
-		reasons: phase(r, actor) === 'blocked' ? r.votes.filter((x) => x !== 'ok') : []
-	}));
+	return rows.map((r) => {
+		const p = phase(r, actor);
+		const yes = r.votes.filter((x) => x === 'ok').length;
+		const no = r.votes.length - yes;
+		const disputed = p === 'waiting' && yes >= 1 && no >= 1;
+		return {
+			id: r.id,
+			task: byId.get(r.task)!,
+			de: r.de,
+			modern: r.modern,
+			traditional: r.traditional,
+			phase: p,
+			disputed,
+			reasons: p === 'blocked' || disputed ? r.votes.filter((x) => x !== 'ok') : []
+		};
+	});
 }
 
 // No editing in place. A replacement must start with a fresh pair and fresh reviews.
@@ -156,7 +163,9 @@ export async function decide(id: number, actor: Actor, action: string) {
 		const row = (await c.query<InternalPair>(selection + ' WHERE p.id=$3', [actor.account, actor.device, id]))
 			.rows[0];
 		const state = phase(row, actor);
-		if (action === 'discard' && state === 'blocked') {
+		const yes = row.votes.filter((x) => x === 'ok').length;
+		const disputedTie = state === 'waiting' && yes >= 1 && row.votes.length - yes >= 1;
+		if (action === 'discard' && (state === 'blocked' || disputedTie)) {
 			await c.query('DELETE FROM sentence_pairs WHERE id=$1', [id]);
 		} else if (action === 'release' && state === 'ready') {
 			await c.query('UPDATE sentence_pairs SET released_by=$1,released_at=now() WHERE id=$2', [

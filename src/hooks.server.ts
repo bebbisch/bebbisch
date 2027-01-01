@@ -12,5 +12,18 @@ export const init: ServerInit = async () => {
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = getSessionUser(event.cookies);
-	return resolve(event);
+	const response = await resolve(event);
+	if (!response.headers.has('x-content-type-options')) {
+		response.headers.set('x-content-type-options', 'nosniff');
+	}
+	if (!response.headers.has('referrer-policy')) {
+		response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	}
+	if (!response.headers.has('x-frame-options')) {
+		response.headers.set('x-frame-options', 'DENY');
+	}
+	if (!response.headers.has('permissions-policy')) {
+		response.headers.set('permissions-policy', 'camera=(), geolocation=()');
+	}
+	return response;
 };

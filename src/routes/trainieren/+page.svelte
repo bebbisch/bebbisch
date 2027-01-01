@@ -43,10 +43,12 @@
 	let reviewOverride = $state<PageData['reviewEntries'] | null>(null);
 	let totalDeckOverride = $state<number | null>(null);
 	let completedOverride = $state<number | null>(null);
+	let trainingReadinessOverride = $state<PageData['trainingReadiness'] | null>(null);
 	const prompts = $derived(promptsOverride ?? data.prompts);
 	const reviewEntries = $derived(reviewOverride ?? data.reviewEntries);
 	const totalDeckSize = $derived(totalDeckOverride ?? data.stats.totalDeckSize);
 	const completedCount = $derived(completedOverride ?? data.stats.completedCount);
+	const trainingReadiness = $derived(trainingReadinessOverride ?? data.trainingReadiness);
 
 	// Navigation & preferences
 	let activeTab = $state<ModeTab>('word');
@@ -408,9 +410,10 @@
 			} else {
 				const res = await fetch('/api/train').catch(() => null);
 				if (res?.ok) {
-					const { stats } = await res.json();
-					pendingCount = stats.pendingCount - data.stats.pendingCount;
-					communityCount = stats.communityCount - data.stats.communityCount;
+					const next = await res.json();
+					pendingCount = (next.stats?.pendingCount ?? 0) - data.stats.pendingCount;
+					communityCount = (next.stats?.communityCount ?? 0) - data.stats.communityCount;
+					if (next.trainingReadiness) trainingReadinessOverride = next.trainingReadiness;
 				}
 			}
 			bumpTodayCount();
@@ -543,6 +546,7 @@
 			pendingCount = (next.stats?.pendingCount ?? 0) - data.stats.pendingCount;
 			communityCount = (next.stats?.communityCount ?? 0) - data.stats.communityCount;
 			completedOverride = next.stats?.completedCount ?? completedCount;
+			if (next.trainingReadiness) trainingReadinessOverride = next.trainingReadiness;
 			skippedIds = {};
 			skippedReviewIds = {};
 			resetCardInputs();
@@ -640,7 +644,7 @@
  </a>
 
 	<!-- Overall Progress Bar -->
-	<div class="mb-5 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-2xs">
+	<div class="mb-4 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-2xs">
 		<div class="flex items-center justify-between gap-2 text-xs">
 			<span class="font-medium text-stone-600"> In beiden Stilen bestätigt </span>
 			<span class="font-semibold text-basel-ink tabular-nums">
@@ -654,6 +658,49 @@
 			></div>
 		</div>
 	</div>
+
+	{#if trainingReadiness}
+		<div class="mb-5 rounded-2xl border border-hairline bg-white px-4 py-3 shadow-2xs" data-testid="training-readiness-card">
+			<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="font-semibold text-basel-ink">Nächstes KI-Modell-Training</span>
+					<span
+						class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold {trainingReadiness.status ===
+						'overdue'
+							? 'border-red-200 bg-red-50 text-basel-red'
+							: trainingReadiness.status === 'recommended'
+								? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+								: trainingReadiness.status === 'approaching'
+									? 'border-amber-200 bg-amber-50 text-amber-900'
+									: 'border-stone-200 bg-paper text-stone-700'}"
+					>
+						{trainingReadiness.statusLabel}
+					</span>
+				</div>
+				<span class="font-semibold text-basel-ink tabular-nums">
+					{trainingReadiness.newPointsSinceBaseline} / {trainingReadiness.targetPoints} Pkt. ({trainingReadiness.progressPercent} %)
+				</span>
+			</div>
+			<div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
+				<div
+					class="h-full rounded-full transition-all duration-300 {trainingReadiness.status === 'overdue'
+						? 'bg-basel-red'
+						: trainingReadiness.status === 'recommended'
+							? 'bg-emerald-600'
+							: trainingReadiness.status === 'approaching'
+								? 'bg-amber-500'
+								: 'bg-stone-500'}"
+					style="width: {trainingReadiness.progressPercent}%"
+				></div>
+			</div>
+			<p class="mt-2 text-xs leading-relaxed text-stone-600">
+				{trainingReadiness.summary}
+				{#if trainingReadiness.lastTrainedLabel}
+					<span class="text-stone-500"> · Stand: {trainingReadiness.lastTrainedLabel}</span>
+				{/if}
+			</p>
+		</div>
+	{/if}
 
 	<p class="mb-4 text-sm text-stone-700">
 		{data.stats.pendingCount + pendingCount} vorgeschlagen · {data.stats.communityCount + communityCount} öffentlich

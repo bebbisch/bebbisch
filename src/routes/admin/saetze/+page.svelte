@@ -96,13 +96,14 @@
 					{/each}
 				</dl>
 
-				{#if row.phase === 'blocked'}
+				{#if row.phase === 'blocked' || row.disputed}
 					<p class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
-						Beanstandet: {row.reasons.map((r) => reasons[r]).join(' · ')}
+						{row.disputed ? 'Uneiniges Urteil (1 : 1) · Beanstandet:' : 'Beanstandet:'}
+						{row.reasons.map((r) => reasons[r]).join(' · ')}
 					</p>
 				{/if}
 
-				{#if row.phase !== 'waiting' && row.phase !== 'own'}
+				{#if (row.phase !== 'waiting' || row.disputed) && row.phase !== 'own'}
 					<form method="POST" class="mt-4 space-y-3 border-t border-hairline pt-3.5 text-xs sm:text-sm">
 						<input type="hidden" name="id" value={row.id} />
 						{#if row.phase === 'review'}
@@ -139,15 +140,21 @@
 								<span>
 									{row.phase === 'ready'
 										? 'Ich bestätige die Veröffentlichung und Trainingsfreigabe nach zwei positiven Prüfungen.'
-										: 'Ich lösche Beitrag und Prüfungen endgültig. Der Auftrag wird erneut geöffnet.'}
+										: row.disputed
+											? 'Keine dritte Prüfung abwarten: Beitrag verwerfen und Auftrag für eine neue Einreichung öffnen.'
+											: 'Ich lösche Beitrag und Prüfungen endgültig. Der Auftrag wird erneut geöffnet.'}
 								</span>
 							</label>
 							<button
 								class="action !min-h-9 !text-xs"
 								name="action"
-								value={row.phase === 'ready' ? 'release' : row.phase === 'blocked' ? 'discard' : 'withdraw'}
+								value={row.phase === 'ready' ? 'release' : row.phase === 'blocked' || row.disputed ? 'discard' : 'withdraw'}
 							>
-								{row.phase === 'ready' ? 'Veröffentlichen ✓' : row.phase === 'blocked' ? 'Endgültig verwerfen' : 'Zurückziehen'}
+								{row.phase === 'ready'
+									? 'Veröffentlichen ✓'
+									: row.phase === 'blocked' || row.disputed
+										? 'Endgültig verwerfen'
+										: 'Zurückziehen'}
 							</button>
 						{/if}
 					</form>

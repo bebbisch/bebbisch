@@ -92,3 +92,20 @@ export const formVotes = pgTable(
 	},
 	(t) => [primaryKey({ columns: [t.entryId, t.form, t.voter] })]
 );
+
+export const entryFlags = pgTable(
+	'entry_flags',
+	{
+		entryId: integer('entry_id')
+			.notNull()
+			.references(() => entries.id, { onDelete: 'cascade' }),
+		reporter: text('reporter').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [primaryKey({ columns: [t.entryId, t.reporter] })]
+);
+
+export const appMeta = pgTable('app_meta', {
+	key: text('key').primaryKey(),
+	value: text('value').notNull()
+});

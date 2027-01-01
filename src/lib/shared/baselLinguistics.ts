@@ -261,15 +261,19 @@ export function convertBaselStyle(
 
 	// 3. Gentle Entrundung for remaining unreplaced umlauts when targeting Traditional Baseldytsch
 	if (targetStyle === 'traditional') {
-		out = out
-			.replace(/üe/g, 'ie')
-			.replace(/Üe/g, 'Ie')
-			.replace(/äu/g, 'ai')
-			.replace(/Äu/g, 'Ai')
-			.replace(/ü/g, 'y')
-			.replace(/Ü/g, 'Y')
-			.replace(/ö/g, 'e')
-			.replace(/Ö/g, 'E');
+		const protectedProperNouns = new Set(['zürich', 'österreich', 'köln', 'münchen', 'genf']);
+		out = out.replace(/\u0002\d+\u0003|[\p{L}]+/gu, (token) => {
+			if (token.startsWith('\u0002') || protectedProperNouns.has(token.toLowerCase())) return token;
+			return token
+				.replace(/üe/g, 'ie')
+				.replace(/Üe/g, 'Ie')
+				.replace(/äu/g, 'ai')
+				.replace(/Äu/g, 'Ai')
+				.replace(/ü/g, 'y')
+				.replace(/Ü/g, 'Y')
+				.replace(/ö/g, 'e')
+				.replace(/Ö/g, 'E');
+		});
 	}
 
 	// Restore placeholders

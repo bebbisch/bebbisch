@@ -56,6 +56,7 @@
 	}
 
 	const RECENT_STORAGE_KEY = 'bebbisch:recent:v2';
+	const VOTES_STORAGE_KEY = 'bebbisch:votes:v1';
 
 	// Translator state — EMPTY by default for instant direct typing!
 	let direction = $state<Direction>('de-to-bs');
@@ -169,6 +170,14 @@
 				recentInputs = history
 					.filter((r) => typeof r?.text === 'string' && ['server', 'browser'].includes(r.engine))
 					.slice(0, 5);
+			const savedVotes = JSON.parse(localStorage.getItem(VOTES_STORAGE_KEY) ?? '{}');
+			if (savedVotes && typeof savedVotes === 'object' && !Array.isArray(savedVotes)) {
+				const cleanVotes: Record<string, 'up' | 'down'> = {};
+				for (const [k, v] of Object.entries(savedVotes).slice(-300)) {
+					if (v === 'up' || v === 'down') cleanVotes[k] = v;
+				}
+				votes = cleanVotes;
+			}
 		} catch {}
 		snapshot = savedDictionary();
 		if (!navigator.onLine) {
@@ -504,6 +513,9 @@
 		try {
 			const updated = await sendVote(id, s, value, vote);
 			votes[voteKey(id, s, value)] = vote;
+			try {
+				localStorage.setItem(VOTES_STORAGE_KEY, JSON.stringify(votes));
+			} catch {}
 			entriesOverride = entries.map((e) => (e.id === id ? updated : e));
 			if (result?.matchedEntry?.id === id) result.matchedEntry = updated;
 			if (!translating) session.invalidate(true);
@@ -959,6 +971,7 @@
 						{#if inspectedWord}
 							<WordInspector
 								entry={inspectedWord}
+								isModerator={data.isModerator}
 								onClose={() => (inspectedWord = null)}
 								onAddVariant={openVariantSheet}
 								onCorrect={openCorrectionSheet}
@@ -1150,6 +1163,7 @@
 					{entry}
 					{votes}
 					flagged={flaggedIds[entry.id]}
+					isModerator={data.isModerator}
 					onVote={handleVote}
 					onFlag={handleFlag}
 					onTryTranslate={(e) => load(e.de)}

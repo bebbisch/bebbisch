@@ -6,6 +6,7 @@ import type { RequestHandler } from './$types';
 import pkg from '../../../../package.json';
 import { isOidcConfigured } from '$lib/server/auth';
 import { pingDatabase } from '$lib/server/db';
+import { getTrainingReadiness } from '$lib/server/trainingReadiness';
 import { getLocalOnnxConfig, isLlmConfigured, resolveFallbackModel } from '$lib/server/translator';
 
 export const GET: RequestHandler = async () => {
@@ -18,6 +19,7 @@ export const GET: RequestHandler = async () => {
 	const llmFallbackModel = isLlmConfigured()
 		? resolveFallbackModel(process.env.LLM_API_URL?.trim() || '', llmModel || '')
 		: null;
+	const readiness = ok ? await getTrainingReadiness().catch(() => null) : null;
 
 	return json(
 		{
@@ -37,6 +39,17 @@ export const GET: RequestHandler = async () => {
 			llmModel,
 			llmFallbackModel,
 			oidcConfigured: isOidcConfigured(),
+			trainingReadiness: readiness
+				? {
+						status: readiness.status,
+						statusLabel: readiness.statusLabel,
+						progressPercent: readiness.progressPercent,
+						newPointsSinceBaseline: readiness.newPointsSinceBaseline,
+						targetPoints: readiness.targetPoints,
+						lastTrainedAt: readiness.lastTrainedAt,
+						lastTrainedLabel: readiness.lastTrainedLabel
+					}
+				: null,
 			timestamp: new Date().toISOString()
 		},
 		{ status: ok ? 200 : 503 }
