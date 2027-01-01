@@ -276,7 +276,52 @@ try {
 		);
 
 		await db.deleteEntry(dirty.id);
-		console.log('Moderator search/edit, artifact cleanup, Sybil-safe flagging, cache ETag & training checkpoint OK');
+
+		// Verify single-style /trainieren completion merges into existing entry & deckCoverage hides pending text
+		const uniqueDe = 'Kochtopfprobe-' + Date.now();
+		const pendingFirst = await db.createEntry({
+			de: uniqueDe,
+			bsModern: 'GeheimsPendingWort',
+			bsTraditional: '',
+			status: 'pending'
+		});
+		const covPending = (await db.deckCoverage()).get(uniqueDe.toLowerCase());
+		assert.equal(covPending?.modern, 1);
+		assert.equal(covPending?.traditional, 0);
+		assert.equal(covPending?.publicModern, undefined); // Never leak pending text!
+		const pendingMerged = await db.createEntry({
+			de: uniqueDe,
+			bsModern: '',
+			bsTraditional: 'PendingTrad',
+			status: 'pending'
+		});
+		assert.equal(pendingMerged.id, pendingFirst.id);
+		assert.equal(pendingMerged.bsModern, 'GeheimsPendingWort');
+		assert.equal(pendingMerged.bsTraditional, 'PendingTrad');
+		await db.deleteEntry(pendingFirst.id);
+
+		const pubDe = 'Kochtopflive-' + Date.now();
+		const pubFirst = await db.createEntry({
+			de: pubDe,
+			bsModern: 'Chochtopf',
+			bsTraditional: '',
+			status: 'community'
+		});
+		const covPub = (await db.deckCoverage()).get(pubDe.toLowerCase());
+		assert.equal(covPub?.publicModern, 'Chochtopf');
+		assert.equal(covPub?.traditional, 0);
+		const pubMerged = await db.createEntry({
+			de: pubDe,
+			bsModern: '',
+			bsTraditional: 'Kochtopf',
+			status: 'community'
+		});
+		assert.equal(pubMerged.id, pubFirst.id);
+		assert.equal(pubMerged.bsModern, 'Chochtopf');
+		assert.equal(pubMerged.bsTraditional, 'Kochtopf');
+		await db.deleteEntry(pubFirst.id);
+
+		console.log('Moderator search/edit, artifact cleanup, single-style merge, cache ETag & training checkpoint OK');
 	}
 } finally {
 	await server.close();

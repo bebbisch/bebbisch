@@ -270,6 +270,9 @@ export async function getDb(): Promise<NodePgDatabase<typeof schema> | null> {
 			connectionTimeoutMillis: 4000,
 			idleTimeoutMillis: 30000
 		});
+		pool.on('error', (err) => {
+			console.error('[bebbisch] Idle PostgreSQL client error:', err.message);
+		});
 		dbInstance = drizzle(pool, { schema });
 	}
 
@@ -1061,23 +1064,98 @@ export async function createEntry(input: {
 }): Promise<EntryRow> {
 	const slug = `bs-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 	const initialStatus = input.status ?? (isDirectCommunityReviewEnabled() ? 'community' : 'pending');
-	const entryType: EntryType = input.entryType ?? (input.de.trim().includes(' ') ? 'phrase' : 'word');
+	const trimmedDe = input.de.trim();
+	const trimmedMod = input.bsModern.trim();
+	const trimmedTrad = input.bsTraditional.trim();
+	const trimmedSense = input.sense?.trim() ?? '';
+	const trimmedNotes = input.notes?.trim() ?? '';
+	const entryType: EntryType = input.entryType ?? (trimmedDe.includes(' ') ? 'phrase' : 'word');
 	const variantsModern = (input.variantsModern ?? []).map((v) => v.trim()).filter(Boolean);
 	const variantsTraditional = (input.variantsTraditional ?? []).map((v) => v.trim()).filter(Boolean);
+	const modOnly = Boolean(trimmedMod && !trimmedTrad);
+	const tradOnly = Boolean(!trimmedMod && trimmedTrad);
+	const normDe = normalizeLookupText(trimmedDe);
 	const db = await getDb();
 
+	const canMergeInto = (existing: EntryRow) => {
+		if (!modOnly && !tradOnly) return false;
+		if (normalizeLookupText(existing.de) !== normDe) return false;
+		if (existing.sense && trimmedSense && existing.sense !== trimmedSense) return false;
+		const sameVisibilityTier =
+			initialStatus === 'pending'
+				? existing.status === 'pending'
+				: existing.status === 'community' || existing.status === 'verified';
+		if (!sameVisibilityTier) return false;
+		return tradOnly
+			? !existing.bsTraditional.trim() && Boolean(existing.bsModern.trim())
+			: !existing.bsModern.trim() && Boolean(existing.bsTraditional.trim());
+	};
+
+	const buildMergedPatch = (existing: EntryRow) => {
+		const bsModern = existing.bsModern.trim() || trimmedMod;
+		const bsTraditional = existing.bsTraditional.trim() || trimmedTrad;
+		const nextVariantsModern = existing.bsModern.trim() ? existing.variantsModern : variantsModern;
+		const nextVariantsTraditional = existing.bsTraditional.trim()
+			? existing.variantsTraditional
+			: variantsTraditional;
+		const reviews = reviewForms(
+			{
+				de: existing.de,
+				bsModern,
+				bsTraditional,
+				variantsModern: nextVariantsModern,
+				variantsTraditional: nextVariantsTraditional
+			},
+			initialStatus === 'verified' ? 'editorial' : 'open'
+		);
+		for (const [k, v] of Object.entries(existing.reviews)) {
+			if (k in reviews) reviews[k] = v;
+		}
+		const allEditorial = Object.values(reviews).length > 0 && Object.values(reviews).every((r) => r === 'editorial');
+		const status: 'pending' | 'community' | 'verified' =
+			existing.status === 'pending' ? 'pending' : allEditorial ? 'verified' : 'community';
+		const notes =
+			trimmedNotes && !existing.notes.includes(trimmedNotes)
+				? existing.notes
+					? `${existing.notes} · ${trimmedNotes}`
+					: trimmedNotes
+				: existing.notes;
+		const grammarTags = [...new Set([...existing.grammarTags, ...(input.grammarTags ?? [])])].slice(0, 16);
+		return {
+			bsModern,
+			bsTraditional,
+			variantsModern: nextVariantsModern,
+			variantsTraditional: nextVariantsTraditional,
+			reviews,
+			status,
+			trainingApproved: status === 'verified' && existing.trainingApproved && input.trainingApproved === true,
+			notes,
+			grammarTags,
+			sense: existing.sense || trimmedSense,
+			modelVersion: existing.modelVersion || input.modelVersion || ''
+		};
+	};
+
 	if (!db) {
+		if (modOnly || tradOnly) {
+			const existing = memoryEntries.find(canMergeInto);
+			if (existing) {
+				Object.assign(existing, buildMergedPatch(existing));
+				invalidateDictionaryCache();
+				return existing;
+			}
+		}
 		const row: EntryRow = {
 			id: ++nextId,
 			slug,
 			entryType,
-			de: input.de.trim(),
-			bsModern: input.bsModern.trim(),
-			bsTraditional: input.bsTraditional.trim(),
+			de: trimmedDe,
+			bsModern: trimmedMod,
+			bsTraditional: trimmedTrad,
 			variantsModern,
 			variantsTraditional,
 			grammarTags: input.grammarTags ?? [],
-			notes: input.notes?.trim() ?? '',
+			notes: trimmedNotes,
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
 			sourceUrl: input.sourceUrl?.trim() || '',
 			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
@@ -1086,12 +1164,12 @@ export async function createEntry(input: {
 			flags: 0,
 			status: initialStatus,
 			reviews: reviewForms(
-				{ ...input, variantsModern, variantsTraditional },
+				{ de: trimmedDe, bsModern: trimmedMod, bsTraditional: trimmedTrad, variantsModern, variantsTraditional },
 				initialStatus === 'verified' ? 'editorial' : 'open'
 			),
 			trainingApproved: initialStatus === 'verified' && input.trainingApproved === true,
 			modelVersion: input.modelVersion ?? '',
-			sense: input.sense ?? '',
+			sense: trimmedSense,
 			authorName: input.authorName?.trim() || 'Community',
 			createdAt: new Date()
 		};
@@ -1100,18 +1178,47 @@ export async function createEntry(input: {
 		return row;
 	}
 
+	if (modOnly || tradOnly) {
+		const allowedStatuses = initialStatus === 'pending' ? ['pending'] : ['community', 'verified'];
+		const merged = await db.transaction(async (tx) => {
+			const candidates = await tx
+				.select()
+				.from(schema.entries)
+				.where(
+					and(
+						sql`bebbisch_lookup_v1(${schema.entries.de}) = ${normDe}`,
+						inArray(schema.entries.status, allowedStatuses)
+					)
+				)
+				.orderBy(asc(schema.entries.id))
+				.for('update');
+			const target = candidates.find(canMergeInto);
+			if (!target) return null;
+			const [saved] = await tx
+				.update(schema.entries)
+				.set(buildMergedPatch(target))
+				.where(eq(schema.entries.id, target.id))
+				.returning();
+			return saved;
+		});
+		if (merged) {
+			invalidateDictionaryCache();
+			return merged;
+		}
+	}
+
 	const [inserted] = await db
 		.insert(schema.entries)
 		.values({
 			slug,
 			entryType,
-			de: input.de.trim(),
-			bsModern: input.bsModern.trim(),
-			bsTraditional: input.bsTraditional.trim(),
+			de: trimmedDe,
+			bsModern: trimmedMod,
+			bsTraditional: trimmedTrad,
 			variantsModern,
 			variantsTraditional,
 			grammarTags: input.grammarTags ?? [],
-			notes: input.notes?.trim() ?? '',
+			notes: trimmedNotes,
 			sourceName: input.sourceName?.trim() || 'Bebbisch.ch Community',
 			sourceUrl: input.sourceUrl?.trim() || '',
 			sourceLicense: input.sourceLicense?.trim() || 'CC BY-SA 4.0',
@@ -1120,12 +1227,12 @@ export async function createEntry(input: {
 			flags: 0,
 			status: initialStatus,
 			reviews: reviewForms(
-				{ ...input, variantsModern, variantsTraditional },
+				{ de: trimmedDe, bsModern: trimmedMod, bsTraditional: trimmedTrad, variantsModern, variantsTraditional },
 				initialStatus === 'verified' ? 'editorial' : 'open'
 			),
 			trainingApproved: initialStatus === 'verified' && input.trainingApproved === true,
 			modelVersion: input.modelVersion ?? '',
-			sense: input.sense ?? '',
+			sense: trimmedSense,
 			authorName: input.authorName?.trim() || 'Community'
 		})
 		.returning();
@@ -1820,7 +1927,7 @@ export async function recordModelTrainingCheckpoint(
 	}
 }
 
-// Only aggregate counts for the public training deck. Never return pending text.
+// Aggregate coverage stages for the public training deck (never expose pending text).
 export async function deckCoverage() {
 	const db = await getDb();
 	const e = schema.entries;
@@ -1835,15 +1942,25 @@ export async function deckCoverage() {
 				})
 				.from(e)
 		: memoryEntries;
-	const coverage = new Map<string, { modern: number; traditional: number }>();
+	const coverage = new Map<
+		string,
+		{ modern: number; traditional: number; publicModern?: string; publicTraditional?: string }
+	>();
 	for (const row of rows) {
 		const key = normalizeLookupText(row.de);
 		const item = coverage.get(key) ?? { modern: 0, traditional: 0 };
 		for (const style of ['modern', 'traditional'] as const) {
-			const v = style === 'modern' ? row.bsModern : row.bsTraditional;
+			const v = (style === 'modern' ? row.bsModern : row.bsTraditional).trim();
 			if (!v) continue;
 			const review = row.reviews[formKey(style, v)];
-			item[style] = Math.max(item[style], row.status === 'pending' ? 1 : !review || review === 'open' ? 2 : 3);
+			const stage = row.status === 'pending' ? 1 : !review || review === 'open' ? 2 : 3;
+			if (stage >= item[style]) {
+				item[style] = stage;
+				if (row.status !== 'pending') {
+					if (style === 'modern') item.publicModern = v;
+					else item.publicTraditional = v;
+				}
+			}
 		}
 		coverage.set(key, item);
 	}

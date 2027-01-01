@@ -4,6 +4,13 @@ import { cleanLabel, hasSuspiciousFormArtifacts } from '../src/lib/shared/lexico
 import { computeTrainingReadiness, TRAINING_TARGET_POINTS } from '../src/lib/shared/trainingReadiness.ts';
 import { checkRateLimit, resetRateLimitsForTest, resolveClientIp } from '../src/lib/server/rateLimit.ts';
 import { ruleBasedFallback } from '../src/lib/shared/rules.ts';
+import {
+	countOppositeStylePrompts,
+	filterDeckPrompts,
+	promptMatchesStyleChoice,
+	resolveCardStyle,
+	type FilterableDeckPrompt
+} from '../src/lib/shared/trainingDeckFlow.ts';
 import type { GlossaryLikeEntry } from '../src/lib/shared/offlineTranslator.ts';
 
 test('cleanLabel strips SDS outline prefixes (a), b), 1), II.) and trailing phonetic markers', () => {
@@ -211,3 +218,63 @@ test('ruleBasedFallback preserves BS->DE subject pronouns, dative mir, gärn, co
 	const zuerichTrad = ruleBasedFallback('Wir fahren heute nach Zürich.', 'de-to-bs', 'traditional', []);
 	assert.match(zuerichTrad.translation, /\bZürich\b/);
 });
+
+test('trainingDeckFlow prevents Modern input mismatch on cards missing only Traditional (Kochtopf regression)', () => {
+	const deck: FilterableDeckPrompt[] = [
+		{ id: 'tp-word-0088', entryType: 'word', category: 'essen', missing: 'traditional', existingForm: 'Chochtopf' },
+		{ id: 'tp-word-0089', entryType: 'word', category: 'essen', missing: 'modern', existingForm: 'Kaffi' },
+		{ id: 'tp-word-0090', entryType: 'word', category: 'essen' }
+	];
+
+	// 1. User chose "Modern": Kochtopf (missing: 'traditional') MUST NOT be shown!
+	const modernFiltered = filterDeckPrompts(deck, {
+		skippedIds: {},
+		activeTab: 'word',
+		category: 'all',
+		styleChoice: 'modern'
+	});
+	assert.deepEqual(
+		modernFiltered.map((p) => p.id),
+		['tp-word-0089', 'tp-word-0090']
+	);
+	assert.equal(resolveCardStyle(modernFiltered[0], 'modern'), 'modern');
+
+	// 2. User chose "Traditionell": tp-word-0089 (missing: 'modern') MUST NOT be shown, Kochtopf IS shown with traditional input
+	const tradFiltered = filterDeckPrompts(deck, {
+		skippedIds: {},
+		activeTab: 'word',
+		category: 'all',
+		styleChoice: 'traditional'
+	});
+	assert.deepEqual(
+		tradFiltered.map((p) => p.id),
+		['tp-word-0088', 'tp-word-0090']
+	);
+	assert.equal(resolveCardStyle(tradFiltered[0], 'traditional'), 'traditional');
+
+	// 3. User chose "Beide": all 3 cards appear, and half-completed cards resolve strictly to their missing style!
+	const bothFiltered = filterDeckPrompts(deck, {
+		skippedIds: {},
+		activeTab: 'word',
+		category: 'all',
+		styleChoice: 'both'
+	});
+	assert.equal(bothFiltered.length, 3);
+	assert.equal(resolveCardStyle(bothFiltered[0], 'both'), 'traditional');
+	assert.equal(resolveCardStyle(bothFiltered[1], 'both'), 'modern');
+	assert.equal(resolveCardStyle(bothFiltered[2], 'both'), 'both');
+
+	// 4. When only opposite-style cards remain, countOppositeStylePrompts guides user to switch style
+	const onlyTradMissing = [deck[0]];
+	assert.equal(promptMatchesStyleChoice(deck[0], 'modern'), false);
+	assert.deepEqual(
+		countOppositeStylePrompts(onlyTradMissing, {
+			skippedIds: {},
+			activeTab: 'word',
+			category: 'all',
+			styleChoice: 'modern'
+		}),
+		{ oppositeStyle: 'traditional', count: 1 }
+	);
+});
+

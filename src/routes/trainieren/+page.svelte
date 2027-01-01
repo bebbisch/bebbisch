@@ -3,6 +3,12 @@
 	import type { PageData } from './$types';
 	import { checkDialectOutput, type DialectStyle } from '$lib/shared/dialectCheck';
 	import { checkForSensitiveData } from '$lib/shared/pii';
+	import {
+		countOppositeStylePrompts,
+		filterDeckPrompts,
+		promptMatchesStyleChoice,
+		resolveCardStyle
+	} from '$lib/shared/trainingDeckFlow';
 	import type { TrainingPrompt, TrainingPromptCategory } from '$lib/server/trainingQueue';
 
 	let { data }: { data: PageData } = $props();
@@ -165,40 +171,58 @@
 		aiAbort?.abort();
 	});
 
-	const openWordCount = $derived(prompts.filter((p) => p.entryType === 'word').length);
-	const openPhraseCount = $derived(prompts.filter((p) => p.entryType === 'phrase').length);
+	const openWordCount = $derived(
+		prompts.filter((p) => !skippedIds[p.id] && p.entryType === 'word' && promptMatchesStyleChoice(p, styleChoice))
+			.length
+	);
+	const openPhraseCount = $derived(
+		prompts.filter((p) => !skippedIds[p.id] && p.entryType === 'phrase' && promptMatchesStyleChoice(p, styleChoice))
+			.length
+	);
 	const openReviewCount = $derived(reviewEntries.filter((e) => !skippedReviewIds[e.id]).length);
 
-	const filteredPrompts = $derived.by(() => {
-		return prompts.filter((p) => {
-			if (skippedIds[p.id]) return false;
-			if (activeTab === 'word' && p.entryType !== 'word') return false;
-			if (activeTab === 'phrase' && p.entryType !== 'phrase') return false;
-			if (category !== 'all' && p.category !== category) return false;
-			return true;
-		});
-	});
+	const filteredPrompts = $derived(
+		filterDeckPrompts(prompts, {
+			skippedIds,
+			activeTab,
+			category,
+			styleChoice
+		})
+	);
+
+	const oppositeStyleHint = $derived(
+		countOppositeStylePrompts(prompts, {
+			skippedIds,
+			activeTab,
+			category,
+			styleChoice
+		})
+	);
 
 	const currentPrompt = $derived<TrainingPrompt | null>(filteredPrompts[0] ?? null);
-	$effect(() => {
-		const required = currentPrompt?.missing;
-		if (required) styleChoice = required;
-	});
+	const activeCardStyle = $derived<StyleChoice>(resolveCardStyle(currentPrompt, styleChoice));
+	const hasRequiredInput = $derived(
+		activeCardStyle === 'modern'
+			? Boolean(inputModern.trim())
+			: activeCardStyle === 'traditional'
+				? Boolean(inputTraditional.trim())
+				: Boolean(inputModern.trim() || inputTraditional.trim())
+	);
 
 	const remainingReviews = $derived(reviewEntries.filter((e) => !skippedReviewIds[e.id]));
 	const currentReview = $derived(remainingReviews[0] ?? null);
 
-	// Gentle non-blocking dialect hints
+	// Gentle non-blocking dialect hints (only for currently visible input fields)
 	const dialectHints = $derived.by(() => {
 		if (!currentPrompt) return [];
 		const hints: string[] = [];
-		if (inputModern.trim().length >= 3) {
+		if ((activeCardStyle === 'modern' || activeCardStyle === 'both') && inputModern.trim().length >= 3) {
 			const res = checkDialectOutput(inputModern.trim(), 'modern', currentPrompt.de);
 			for (const v of res.violations.slice(0, 2)) {
 				hints.push(`Modern: ${v.hint}`);
 			}
 		}
-		if (inputTraditional.trim().length >= 3) {
+		if ((activeCardStyle === 'traditional' || activeCardStyle === 'both') && inputTraditional.trim().length >= 3) {
 			const res = checkDialectOutput(inputTraditional.trim(), 'traditional', currentPrompt.de);
 			for (const v of res.violations.slice(0, 2)) {
 				hints.push(`Traditionell: ${v.hint}`);
@@ -256,9 +280,21 @@
 	}
 
 	function selectStyleChoice(next: StyleChoice) {
+		if (styleChoice === next) return;
+		const prevId = currentPrompt?.id;
 		aiAbort?.abort();
 		styleChoice = next;
+		errorMsg = '';
 		savePreference(STYLE_KEY, next);
+		const nextFirst = filterDeckPrompts(prompts, {
+			skippedIds,
+			activeTab,
+			category,
+			styleChoice: next
+		})[0];
+		if (nextFirst?.id !== prevId) {
+			resetCardInputs();
+		}
 		void focusPrimaryInput();
 	}
 
@@ -275,9 +311,10 @@
 		loadingAi = true;
 		errorMsg = '';
 		aiSuggestedForId = prompt.id;
+		const cardStyle = resolveCardStyle(prompt, styleChoice);
 
 		try {
-			const reqStyle: DialectStyle = styleChoice === 'traditional' ? 'traditional' : 'modern';
+			const reqStyle: DialectStyle = cardStyle === 'traditional' ? 'traditional' : 'modern';
 			const res = await fetch('/api/translate', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -295,9 +332,9 @@
 			if (currentPrompt?.id !== prompt.id) return;
 			modelVersion = payload.modelVersion ?? payload.modelName ?? '';
 			if (payload.qualityWarnings?.length) errorMsg = payload.qualityWarnings.join(' ');
-			if (styleChoice === 'modern') {
+			if (cardStyle === 'modern') {
 				inputModern = String(payload.translation ?? '').trim();
-			} else if (styleChoice === 'traditional') {
+			} else if (cardStyle === 'traditional') {
 				inputTraditional = String(payload.translation ?? '').trim();
 			} else {
 				inputModern = String(payload.translation ?? '').trim();
@@ -333,11 +370,16 @@
 		if (!prompt || submitting) return;
 		errorMsg = '';
 
-		const mod = styleChoice === 'traditional' ? '' : inputModern.trim();
-		const trad = styleChoice === 'modern' ? '' : inputTraditional.trim();
+		const cardStyle = resolveCardStyle(prompt, styleChoice);
+		const mod = cardStyle === 'traditional' ? '' : inputModern.trim();
+		const trad = cardStyle === 'modern' ? '' : inputTraditional.trim();
 
-		if (prompt.missing && !sameStyle && !(prompt.missing === 'modern' ? mod : trad)) {
-			errorMsg = 'Bitte die noch fehlende Form ergänzen.';
+		if (prompt.missing === 'modern' && !mod) {
+			errorMsg = 'Bitte gib die noch fehlende moderne Form (Baseldütsch) ein.';
+			return;
+		}
+		if (prompt.missing === 'traditional' && !trad) {
+			errorMsg = 'Bitte gib die noch fehlende traditionelle Form (Baseldytsch) ein.';
 			return;
 		}
 		if (!mod && !trad) {
@@ -361,6 +403,8 @@
 			return;
 		}
 
+		const effectiveSameStyle = !prompt.missing && sameStyle && (!mod || !trad || mod === trad);
+
 		submitting = true;
 		try {
 			const res = await fetch('/api/entries', {
@@ -370,14 +414,14 @@
 					entryType: prompt.entryType,
 					de: prompt.de,
 					bsModern: mod,
-					sameStyle: sameStyle && (!mod || !trad || mod === trad),
+					sameStyle: effectiveSameStyle,
 					modelVersion,
 					bsTraditional: trad,
-					variantsModern: styleChoice === 'traditional' ? [] : variantList,
+					variantsModern: cardStyle === 'traditional' ? [] : variantList,
 					variantsTraditional:
-						styleChoice === 'modern'
+						cardStyle === 'modern'
 							? []
-							: styleChoice === 'both'
+							: cardStyle === 'both'
 								? extraTraditional
 										.split(',')
 										.map((s) => s.trim())
@@ -856,10 +900,27 @@
 					</span>
 					<p class="mt-2 text-2xl font-bold leading-snug tracking-tight text-basel-ink sm:text-3xl">
 						{currentPrompt.de}
-						{#if currentPrompt.missing}<span class="block text-sm font-medium">
-								Noch gesucht · {currentPrompt.missing === 'modern' ? 'Modern' : 'Traditionell'}
-							</span>{/if}
 					</p>
+					{#if currentPrompt.missing}
+						<div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+							<span
+								class="inline-flex items-center rounded-full border px-2.5 py-0.5 font-semibold {currentPrompt.missing ===
+								'traditional'
+									? 'border-red-200 bg-red-50 text-basel-red'
+									: 'border-stone-200 bg-paper text-basel-ink'}"
+							>
+								Noch gesucht: {currentPrompt.missing === 'modern'
+									? 'Modernes Baseldütsch'
+									: 'Traditionelles Baseldytsch'}
+							</span>
+							{#if currentPrompt.existingForm}
+								<span class="text-stone-600">
+									{currentPrompt.missing === 'traditional' ? 'Modern' : 'Traditionell'} bereits im Wörterbuch:
+									<strong class="font-semibold text-basel-ink">«{currentPrompt.existingForm}»</strong>
+								</span>
+							{/if}
+						</div>
+					{/if}
 
 					<!-- Optional AI Pre-fill Bar (only for phrases, never biases single words) -->
 					{#if currentPrompt.entryType === 'phrase' && data.hasAiSuggest}
@@ -888,14 +949,14 @@
 
 					<!-- Input Fields -->
 					<div class="mt-5 space-y-3.5">
-						{#if styleChoice === 'modern' || styleChoice === 'both'}
+						{#if activeCardStyle === 'modern' || activeCardStyle === 'both'}
 							<div>
 								<label
 									for="train-modern"
 									class="mb-1.5 flex items-center justify-between text-xs font-semibold text-stone-600"
 								>
 									<span>Modernes Baseldütsch</span>
-									{#if styleChoice === 'both'}
+									{#if activeCardStyle === 'both'}
 										<span class="font-normal text-stone-600">Tab fürs nächste Feld · mind. 1 Feld</span>
 									{/if}
 								</label>
@@ -924,7 +985,7 @@
 							</div>
 						{/if}
 
-						{#if styleChoice === 'traditional' || styleChoice === 'both'}
+						{#if activeCardStyle === 'traditional' || activeCardStyle === 'both'}
 							<div>
 								<label
 									for="train-trad"
@@ -934,7 +995,7 @@
 									<span class="font-normal text-stone-600">Entrundung · k-Anlaut · Lenisierung</span>
 								</label>
 								{#if currentPrompt.entryType === 'phrase'}
-									{#if styleChoice === 'traditional'}
+									{#if activeCardStyle === 'traditional'}
 										<textarea
 											id="train-trad"
 											bind:this={primaryInputEl}
@@ -956,7 +1017,7 @@
 											class="w-full resize-none rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base leading-relaxed font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-red focus:bg-white focus:outline-none sm:text-lg"
 										></textarea>
 									{/if}
-								{:else if styleChoice === 'traditional'}
+								{:else if activeCardStyle === 'traditional'}
 									<input
 										id="train-trad"
 										bind:this={primaryInputEl}
@@ -999,7 +1060,28 @@
 						</div>
 					{/if}
 
-					{#if inputModern.trim() === inputTraditional.trim() || !inputModern.trim() || !inputTraditional.trim()}
+					{#if currentPrompt.missing && currentPrompt.existingForm}
+						<div class="mt-3.5">
+							<button
+								type="button"
+								onclick={() => {
+									const existing = currentPrompt?.existingForm ?? '';
+									if (currentPrompt?.missing === 'traditional') {
+										inputTraditional = existing;
+									} else if (currentPrompt?.missing === 'modern') {
+										inputModern = existing;
+									}
+									errorMsg = '';
+									void focusPrimaryInput();
+								}}
+								class="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
+							>
+								<span>
+									In beiden Stilen gleich («{currentPrompt.existingForm}» übernehmen)
+								</span>
+							</button>
+						</div>
+					{:else if !currentPrompt.missing && (inputModern.trim() === inputTraditional.trim() || !inputModern.trim() || !inputTraditional.trim())}
 						<label class="mt-3.5 inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
 							<input
 								type="checkbox"
@@ -1024,7 +1106,7 @@
 						{#if showExtraFields}
 							<div class="mt-2.5 grid gap-2.5 sm:grid-cols-2">
 								<label class="block text-xs font-medium text-stone-700">
-									{styleChoice === 'traditional' ? 'Traditionelle' : 'Moderne'} Varianten (optional)
+									{activeCardStyle === 'traditional' ? 'Traditionelle' : 'Moderne'} Varianten (optional)
 									<input
 										type="text"
 										aria-label="Weitere Varianten"
@@ -1033,7 +1115,7 @@
 										class="mt-1 w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs font-normal text-basel-ink transition focus:border-basel-ink focus:bg-white focus:outline-none"
 									/>
 								</label>
-								{#if styleChoice === 'both'}
+								{#if activeCardStyle === 'both'}
 									<label class="block text-xs font-medium text-stone-700">
 										Traditionelle Varianten (optional)
 										<input
@@ -1045,7 +1127,7 @@
 										/>
 									</label>
 								{/if}
-								<label class="block text-xs font-medium text-stone-700 {styleChoice === 'both' ? 'sm:col-span-2' : ''}">
+								<label class="block text-xs font-medium text-stone-700 {activeCardStyle === 'both' ? 'sm:col-span-2' : ''}">
 									Hinweis (optional)
 									<input
 										type="text"
@@ -1140,7 +1222,7 @@
 
 					<button
 						type="submit"
-						disabled={submitting || !consentAccepted || (!inputModern.trim() && !inputTraditional.trim())}
+						disabled={submitting || !consentAccepted || !hasRequiredInput}
 						class="inline-flex min-h-10 items-center gap-2 rounded-xl bg-basel-ink px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-stone-800 active:scale-[0.99] disabled:opacity-40 cursor-pointer"
 					>
 						<span>{submitting ? 'Speichert…' : 'Speichern & Weiter'}</span>
@@ -1153,14 +1235,29 @@
 			<div class="rounded-3xl border border-hairline bg-white p-8 text-center shadow-2xs">
 				<p class="text-base font-bold text-basel-ink">Alle Karten in dieser Auswahl durch! 🎉</p>
 				<p class="mt-1 text-xs text-stone-600">
-					Wechsle das Thema, probiere den «Prüfen»-Tab oder hole übersprungene Karten zurück.
+					{#if oppositeStyleHint.count > 0 && oppositeStyleHint.oppositeStyle}
+						Für deinen gewählten Stil sind hier alle Karten ausgefüllt – noch {oppositeStyleHint.count}
+						{oppositeStyleHint.count === 1 ? 'Karte sucht' : 'Karten suchen'} eine
+						{oppositeStyleHint.oppositeStyle === 'traditional' ? 'traditionelle' : 'moderne'} Form.
+					{:else}
+						Wechsle das Thema, probiere den «Prüfen»-Tab oder hole übersprungene Karten zurück.
+					{/if}
 				</p>
 				<div class="mt-4 flex flex-wrap justify-center gap-2">
+					{#if oppositeStyleHint.count > 0 && oppositeStyleHint.oppositeStyle}
+						<button
+							type="button"
+							onclick={() => selectStyleChoice(oppositeStyleHint.oppositeStyle!)}
+							class="rounded-xl bg-basel-ink px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+						>
+							Zu {oppositeStyleHint.oppositeStyle === 'traditional' ? 'Traditionell' : 'Modern'} wechseln ({oppositeStyleHint.count})
+						</button>
+					{/if}
 					{#if Object.keys(skippedIds).length > 0}
 						<button
 							type="button"
 							onclick={resetSkippedPrompts}
-							class="rounded-xl bg-basel-ink px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+							class="rounded-xl border border-hairline bg-white px-4 py-2 text-xs font-semibold text-basel-ink hover:bg-surface-subtle cursor-pointer"
 						>
 							Übersprungene Karten wieder zeigen
 						</button>

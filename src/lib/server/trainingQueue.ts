@@ -12,6 +12,7 @@ export interface TrainingPrompt {
 	category: TrainingPromptCategory;
 	de: string;
 	missing?: 'modern' | 'traditional';
+	existingForm?: string;
 }
 
 export interface TrainingDeckSnapshot {
@@ -74,7 +75,13 @@ export async function loadTrainingDeck(
 		else communityCount++;
 		if (!stage) {
 			missingCount++;
-			openPrompts.push({ ...p, missing: c.modern ? 'traditional' : 'modern' });
+			const missing = c.modern ? 'traditional' : 'modern';
+			const existingForm = missing === 'traditional' ? c.publicModern : c.publicTraditional;
+			openPrompts.push({
+				...p,
+				missing,
+				...(existingForm ? { existingForm } : {})
+			});
 		}
 	}
 	const orderedPrompts = options.shuffle ? shuffleCopy(openPrompts) : openPrompts;
