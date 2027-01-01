@@ -4,6 +4,7 @@ import {
 	cleanLabel,
 	cleanVariants,
 	isHeading,
+	repairHeadingForms,
 	forms,
 	formKey,
 	reviewForms,
@@ -44,7 +45,7 @@ interface RawSeedEntry {
 	status?: string;
 }
 
-export const SEED_VERSION = 'v0.8.0-forms-3';
+export const SEED_VERSION = 'v0.9.1-sds-clean';
 function normalizeSeedType(raw?: string): EntryType {
 	if (raw === 'word' || raw === 'idiom' || raw === 'phrase') return raw;
 	return 'phrase';
@@ -135,8 +136,14 @@ function buildAllSeedEntries(): Array<{
 
 	for (const group of groups) {
 		for (const item of group.items) {
-			if (!item?.id || seenSlugs.has(item.id) || [item.de, item.bs_modern, item.bs_traditional].some(isHeading))
-				continue;
+			if (!item?.id || seenSlugs.has(item.id) || isHeading(item.de)) continue;
+			const cleanedForms = repairHeadingForms({
+				bsModern: item.bs_modern,
+				bsTraditional: item.bs_traditional,
+				variantsModern: item.variants?.bs_modern,
+				variantsTraditional: item.variants?.bs_traditional
+			});
+			if (!cleanedForms.bsModern && !cleanedForms.bsTraditional) continue;
 			seenSlugs.add(item.id);
 
 			const status: 'community' | 'verified' =
@@ -146,10 +153,10 @@ function buildAllSeedEntries(): Array<{
 				slug: item.id,
 				entryType: normalizeSeedType(item.entry_type),
 				de: cleanLabel(item.de),
-				bsModern: item.bs_modern.trim(),
-				bsTraditional: item.bs_traditional.trim(),
-				variantsModern: cleanVariants(item.variants?.bs_modern),
-				variantsTraditional: cleanVariants(item.variants?.bs_traditional),
+				bsModern: cleanedForms.bsModern,
+				bsTraditional: cleanedForms.bsTraditional,
+				variantsModern: cleanedForms.variantsModern,
+				variantsTraditional: cleanedForms.variantsTraditional,
 				grammarTags:
 					group.defaultSource === 'Offene Quellen'
 						? [...(item.grammar_tags ?? []), 'unclassified']
@@ -453,36 +460,45 @@ async function ensureSchemaAndSeed(pgPool: Pool, db: NodePgDatabase<typeof schem
 				insertedCount += inserted.length;
 			}
 
-			// Migrate only legacy rows. A new seed version must never overwrite editorial work.
-			const legacy = await txDb
-				.select()
-				.from(schema.entries)
-				.where(sql`reviews = '{}'::jsonb`);
+			// Migrate legacy and broken SDS heading rows without overwriting editorial work.
 			const imported = new Set(openSourcesData.map((r) => r.id));
 			for (const row of await txDb
 				.select()
 				.from(schema.entries)
-				.where(inArray(schema.entries.slug, [...imported]))) {
-				const variantsModern = cleanVariants(row.variantsModern),
-					variantsTraditional = cleanVariants(row.variantsTraditional);
+				.where(or(inArray(schema.entries.slug, [...imported]), ilike(schema.entries.slug, 'sds-%')))) {
 				const heading = [row.de, row.bsModern, row.bsTraditional].some(isHeading);
+				const repaired = repairHeadingForms(row);
+				if (isHeading(row.de) || (heading && !repaired.bsModern && !repaired.bsTraditional)) {
+					await txDb.delete(schema.entries).where(eq(schema.entries.id, row.id));
+					continue;
+				}
 				if (
 					!row.grammarTags.includes('unclassified') ||
 					heading ||
-					variantsModern.length !== row.variantsModern.length ||
-					variantsTraditional.length !== row.variantsTraditional.length
+					repaired.variantsModern.length !== row.variantsModern.length ||
+					repaired.variantsTraditional.length !== row.variantsTraditional.length
 				) {
+					const nextRow = heading ? { ...row, ...repaired } : row;
 					await txDb
 						.update(schema.entries)
 						.set({
 							grammarTags: [...new Set([...row.grammarTags, 'unclassified'])],
-							variantsModern,
-							variantsTraditional,
-							...(heading ? { status: 'pending', trainingApproved: false } : {})
+							...repaired,
+							...(heading
+								? {
+										status: row.status === 'pending' && row.flags === 0 ? 'community' : row.status,
+										trainingApproved: false,
+										reviews: reviewForms(nextRow, 'open')
+									}
+								: {})
 						})
 						.where(eq(schema.entries.id, row.id));
 				}
 			}
+			const legacy = await txDb
+				.select()
+				.from(schema.entries)
+				.where(sql`reviews = '{}'::jsonb`);
 			for (const row of legacy) {
 				const patch: Partial<EntryRow> = {};
 				if (row.bsModern === row.bsTraditional) {
@@ -493,9 +509,7 @@ async function ensureSchemaAndSeed(pgPool: Pool, db: NodePgDatabase<typeof schem
 				}
 				if (imported.has(row.slug)) {
 					patch.de = cleanLabel(row.de);
-					if ([row.de, row.bsModern, row.bsTraditional].some(isHeading)) patch.status = 'pending';
-					patch.variantsModern = cleanVariants(row.variantsModern);
-					patch.variantsTraditional = cleanVariants(row.variantsTraditional);
+					Object.assign(patch, repairHeadingForms(row));
 				}
 				const seed = ALL_SEEDS.find((s) => s.slug === row.slug && s.de === row.de);
 				if (seed) {

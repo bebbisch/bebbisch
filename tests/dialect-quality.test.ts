@@ -10,6 +10,7 @@ import {
 	formatDialectRetryInstruction
 } from '../src/lib/shared/dialectCheck.ts';
 import { bestChrF, computeChrF, isExactMatch } from '../src/lib/shared/evalMetrics.ts';
+import { isHeading, repairHeadingForms } from '../src/lib/shared/lexicon.ts';
 import { appendEntryToGoldenEval, toGoldenEvalRecord } from '../src/lib/server/evalSync.ts';
 
 test('dialectCheck: catches forbidden non-Basel forms in both modern and traditional styles', () => {
@@ -283,12 +284,30 @@ test('imported open-sources.json and wikipedia corpus are clean, valid CC BY-SA 
 			!/[{}|\[\]=<>]/.test(e.bs_modern),
 			`Wiki markup found in bs_modern for ${e.id}: ${e.bs_modern}`
 		);
+		assert.ok(
+			![e.de, e.bs_modern, e.bs_traditional].some((v: string) => isHeading(v || '')),
+			`SDS map heading leaked into ${e.id}: ${e.bs_modern} / ${e.bs_traditional}`
+		);
 		if (Array.isArray(e.grammar_tags) && e.grammar_tags.includes('ortsname')) {
 			placeCount += 1;
 			assert.ok(!/\d/.test(e.bs_modern), `Numeric artifact in place name ${e.id}: ${e.bs_modern}`);
 		}
 	}
 	assert.ok(placeCount >= 70, `Expected >=70 regional BS/BL place names, got ${placeCount}`);
+	assert.deepEqual(
+		repairHeadingForms({
+			bsModern: 'vereinzelte Worttypen',
+			bsTraditional: 'vereinzelte Worttypen bzw. Varianten',
+			variantsModern: ['Göiggel', 'Maschge'],
+			variantsTraditional: ['Göiggel', 'Maschge']
+		}),
+		{
+			bsModern: 'Göiggel',
+			bsTraditional: 'Göiggel',
+			variantsModern: ['Maschge'],
+			variantsTraditional: ['Maschge']
+		}
+	);
 
 	const wikiRaw = await fs.readFile(
 		path.resolve('data/imported/wikipedia-baseldytsch-samples.jsonl'),

@@ -62,16 +62,18 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const targetStatus = form.get('targetStatus') === 'verified' ? 'verified' : 'community';
-		const includeInEval = form.has('includeInEval') && !form.has('trainingApproved');
+		const includeInEval = form.has('includeInEval');
+		const trainingApproved = form.has('trainingApproved') && !includeInEval;
+		const sense = String(form.get('sense') ?? '').trim();
 
 		if (
 			!Number.isInteger(id) ||
 			!de ||
 			(!bsModern && !bsTraditional) ||
-			!checkForSensitiveData(de, bsModern, bsTraditional, notes, String(form.get('sense') ?? '')).ok
+			!checkForSensitiveData(de, bsModern, bsTraditional, notes, sense).ok
 		) {
 			return fail(400, {
-				error: 'Bitte Deutsch und mindestens eine Basler Form ohne persönliche Daten angeben.'
+				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten) angeben.'
 			});
 		}
 
@@ -80,8 +82,8 @@ export const actions: Actions = {
 			bsModern,
 			bsTraditional,
 			notes,
-			trainingApproved: form.has('trainingApproved'),
-			sense: String(form.get('sense') ?? '').trim(),
+			trainingApproved,
+			sense,
 			targetStatus
 		});
 
@@ -91,12 +93,18 @@ export const actions: Actions = {
 			if (evalRes.synced) {
 				return {
 					success: true,
-					message: 'Vorschlag verifiziert & in die Testsatz-Sammlung übernommen.'
+					message: 'Vorschlag verifiziert & als Testsatz gespeichert.'
 				};
 			}
 		}
 
-		return { success: true, message: 'Vorschlag ins Glossar übernommen.' };
+		return {
+			success: true,
+			message:
+				targetStatus === 'verified'
+					? 'Vorschlag direkt verifiziert.'
+					: 'Vorschlag für die Community-Abstimmung freigegeben.'
+		};
 	},
 
 	deleteSuggestion: async ({ request, locals }) => {
@@ -106,7 +114,7 @@ export const actions: Actions = {
 		if (!Number.isInteger(id)) return fail(400, { error: 'Ungültige ID.' });
 
 		await deleteSuggestion(id);
-		return { success: true, message: 'Vorschlag dauerhaft gelöscht.' };
+		return { success: true, message: 'Vorschlag gelöscht.' };
 	},
 
 	moderateEntry: async ({ request, locals }) => {
@@ -118,28 +126,37 @@ export const actions: Actions = {
 		const bsTraditional = String(form.get('bsTraditional') ?? '').trim();
 		const notes = String(form.get('notes') ?? '').trim();
 		const status = form.get('status') === 'verified' ? 'verified' : 'community';
-		const includeInEval = form.has('includeInEval') && !form.has('trainingApproved');
+		const includeInEval = form.has('includeInEval');
+		const trainingApproved = form.has('trainingApproved') && !includeInEval;
+		const sense = String(form.get('sense') ?? '').trim();
 
 		if (
 			!Number.isInteger(id) ||
 			!de ||
 			(!bsModern && !bsTraditional) ||
-			!checkForSensitiveData(de, bsModern, bsTraditional, notes, String(form.get('sense') ?? '')).ok
+			!checkForSensitiveData(de, bsModern, bsTraditional, notes, sense).ok
 		) {
-			return fail(400, { error: 'Bitte alle Pflichtfelder ausfüllen.' });
+			return fail(400, {
+				error: 'Bitte Hochdeutsch und mindestens eine Basler Form (ohne persönliche Daten) angeben.'
+			});
 		}
 
-		const reviewedStyles = form.getAll('reviewedStyle').map(String);
-		if (status === 'verified' && !reviewedStyles.length)
-			return fail(400, { error: 'Bitte die geprüften Formen markieren.' });
+		const rawStyles = form.getAll('reviewedStyle').map(String);
+		const reviewedStyles = form.has('_styleControls') ? rawStyles : ['modern', 'traditional'];
+		if (status === 'verified' && !reviewedStyles.length) {
+			return fail(400, {
+				error: 'Bitte unter «Erweiterte Optionen» mindestens eine geprüfte Form ausgewählt lassen.'
+			});
+		}
+
 		const updated = await updateEntryModeration(id, {
 			reviewedStyles,
 			de,
 			bsModern,
 			bsTraditional,
 			notes,
-			trainingApproved: form.has('trainingApproved'),
-			sense: String(form.get('sense') ?? '').trim(),
+			trainingApproved,
+			sense,
 			status,
 			clearFlags: true
 		});
@@ -150,12 +167,18 @@ export const actions: Actions = {
 			if (evalRes.synced) {
 				return {
 					success: true,
-					message: 'Eintrag verifiziert & in die Testsatz-Sammlung übernommen.'
+					message: 'Eintrag verifiziert & als Testsatz gespeichert.'
 				};
 			}
 		}
 
-		return { success: true, message: 'Eintrag freigegeben.' };
+		return {
+			success: true,
+			message:
+				status === 'verified'
+					? 'Eintrag verifiziert.'
+					: 'Eintrag für die Community-Abstimmung freigegeben.'
+		};
 	},
 
 	deleteEntry: async ({ request, locals }) => {

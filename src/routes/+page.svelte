@@ -585,85 +585,123 @@
 <section id="uebersetzer" class="mx-auto max-w-5xl px-4 pt-5 pb-9 sm:px-6">
 	<div class="mb-4 flex items-center justify-between gap-2">
 		<h1 class="text-lg font-extrabold tracking-tight sm:text-2xl">Baseldeutsch übersetzen</h1>
-		<button class="chip" aria-expanded={showBetaInfo} onclick={() => (showBetaInfo = !showBetaInfo)}>
-			Lernhilfe
+		<button
+			type="button"
+			class="chip !min-h-8 !px-3 !text-xs"
+			aria-expanded={showBetaInfo}
+			onclick={() => (showBetaInfo = !showBetaInfo)}
+		>
+			{showBetaInfo ? 'Lernhilfe schliessen' : 'Lernhilfe'}
 		</button>
 	</div>
 	{#if showBetaInfo}
-		<div class="mb-4 grid gap-4 rounded-2xl bg-white p-5 text-sm sm:grid-cols-2">
+		<div
+			class="animate-fade-up mb-4 grid gap-4 rounded-2xl border border-hairline bg-white p-5 text-sm leading-relaxed text-stone-700 shadow-2xs sm:grid-cols-2"
+		>
 			<div>
-				<h2 class="font-bold">Wie entstehen die Varianten?</h2>
+				<h2 class="mb-1 font-bold text-basel-ink">Wie entstehen die Varianten?</h2>
 				Modern und Traditionell sind Schreibprofile, etwa «Chind» und «Kind». Belegt sind auch Mischformen. Ein
 				Stilwechsel übersetzt das Original direkt. Alternativen im Wörterbuch sind einzeln gekennzeichnet.
 			</div>
 			<div>
-				<h2 class="font-bold">Was wird gespeichert?</h2>
+				<h2 class="mb-1 font-bold text-basel-ink">Was wird gespeichert?</h2>
 				Bis zu fünf kurze Eingaben bleiben mit Richtung, Stil und Modus auf diesem Gerät. Eine Stimme bewertet
 				nur die gewählte Form. Vorschläge können nach Prüfung in das öffentliche Wörterbuch und in künftige
-				Modelle einfliessen.<a class="underline" href="/datenschutz">Datenschutz</a>
+				Modelle einfliessen.
+				<a class="font-medium text-basel-ink underline" href="/datenschutz">Datenschutz</a>
 			</div>
 		</div>
 	{/if}
 	<div class="overflow-hidden rounded-3xl border border-hairline bg-white shadow-sm">
-		<div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-3 sm:p-4">
-			<div class="flex items-center gap-2 text-sm font-bold">
-				{direction === 'de-to-bs' ? 'Hochdeutsch' : 'Baseldeutsch'}
+		<div
+			class="flex flex-col gap-2.5 border-b border-hairline p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+		>
+			<div class="flex items-center gap-2 text-sm font-bold text-basel-ink">
+				<span>{direction === 'de-to-bs' ? 'Hochdeutsch' : 'Baseldeutsch'}</span>
 				<button
-					class="chip text-lg"
+					type="button"
+					class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-paper text-base font-semibold text-basel-ink transition hover:bg-surface-subtle"
 					aria-label="Richtung tauschen"
 					title="Richtung tauschen"
 					onclick={() => swapDirection()}
 				>
 					⇄
 				</button>
-				{direction === 'de-to-bs' ? 'Baseldeutsch' : 'Hochdeutsch'}
+				<span>{direction === 'de-to-bs' ? 'Baseldeutsch' : 'Hochdeutsch'}</span>
 			</div>
-			<div class="flex flex-wrap gap-1">
+			<div class="flex flex-wrap items-center gap-1.5">
 				{#if direction === 'de-to-bs'}
 					<div class="toggle" role="group" aria-label="Schreibprofil">
-						<button aria-pressed={style === 'modern'} onclick={() => switchStyle('modern')}>Modern</button>
-						<button aria-pressed={style === 'traditional'} onclick={() => switchStyle('traditional')}>
+						<button type="button" aria-pressed={style === 'modern'} onclick={() => switchStyle('modern')}>
+							Modern
+						</button>
+						<button
+							type="button"
+							aria-pressed={style === 'traditional'}
+							onclick={() => switchStyle('traditional')}
+						>
 							Traditionell
 						</button>
 					</div>
 				{/if}
 				<div class="toggle" role="group" aria-label="Betriebsart">
-					<button aria-pressed={engine === 'server'} onclick={() => changeEngine('server')}>Online</button>
-					<button aria-pressed={engine === 'browser'} onclick={() => changeEngine('browser')}>Lokal</button>
+					<button type="button" aria-pressed={engine === 'server'} onclick={() => changeEngine('server')}>
+						Online
+					</button>
+					<button type="button" aria-pressed={engine === 'browser'} onclick={() => changeEngine('browser')}>
+						Lokal
+					</button>
 				</div>
 			</div>
 		</div>
 		{#if engine === 'browser'}
 			<div
-				class="flex flex-wrap items-center gap-2 border-b border-hairline bg-paper px-4 py-3 text-sm text-stone-700"
+				class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-paper px-4 py-3 text-sm text-stone-700"
 			>
-				<div class="grow">
-					<strong>
-						{localState === 'ready'
-							? 'Modell bereit · ' + (localDevice === 'webgpu' ? 'Grafikchip' : 'Prozessor')
-							: localState === 'loading'
-								? 'Modell wird geladen'
-								: localState === 'error'
-									? 'Download fehlgeschlagen'
-									: 'Lokales Modell noch nicht bereit'}
-					</strong>
-					{#if localState !== 'ready'}
-						· {!data.browserModelId || data.browserModelId.includes('bebbisch-mt-v2')
-							? 'rund 549 MB'
-							: 'grosser Download'} · freier Gerätespeicher erforderlich{/if}
-					<p class="text-xs" title={snapshot?.version}>
+				<div class="min-w-0 flex-1">
+					<div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+						<strong class="text-basel-ink">
+							{localState === 'ready'
+								? 'Modell bereit · ' + (localDevice === 'webgpu' ? 'Grafikchip' : 'Prozessor')
+								: localState === 'loading'
+									? 'Modell wird geladen'
+									: localState === 'error'
+										? 'Download fehlgeschlagen'
+										: 'Lokales Modell noch nicht geladen'}
+						</strong>
+						{#if localState !== 'ready'}
+							<span class="text-xs text-stone-600">
+								· {!data.browserModelId || data.browserModelId.includes('bebbisch-mt-v2')
+									? 'ca. 549 MB'
+									: 'grosser Download'}
+							</span>
+						{/if}
+					</div>
+					<p class="mt-0.5 text-xs text-stone-600" title={snapshot?.version}>
 						{snapshot
-							? pool.length + ' Einträge · Stand ' + new Date(snapshot.date).toLocaleString('de-CH')
+							? pool.length + ' Einträge lokal · Stand ' + new Date(snapshot.date).toLocaleString('de-CH')
 							: 'Lokaler Ausschnitt · ' + pool.length + ' Einträge'}{temporary
-							? ' · Aktualisierung oder Speicherung nicht möglich'
-							: ''}. Diktat ist lokal deaktiviert.
+							? ' · Speicherung eingeschränkt'
+							: ''}
 					</p>
-					{#if localState === 'loading'}<progress max="100" value={localProgress} aria-label="Aktuelle Datei"
-						></progress>
-						{localStatusMessage}{/if}
+					{#if localState === 'loading'}
+						<div class="mt-2 space-y-1">
+							<div class="h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
+								<div
+									class="h-full rounded-full bg-basel-red transition-all duration-200"
+									style="width: {Math.max(4, Math.min(100, localProgress ?? 8))}%"
+								></div>
+							</div>
+							{#if localStatusMessage}
+								<p class="truncate text-xs text-stone-600">{localStatusMessage}</p>
+							{/if}
+						</div>
+					{/if}
 				</div>
-				{#if localState === 'loading'}<button
-						class="chip"
+				{#if localState === 'loading'}
+					<button
+						type="button"
+						class="chip !min-h-8 !px-3 !text-xs"
 						onclick={() => {
 							localEngine?.destroy();
 							localState = 'idle';
@@ -672,34 +710,46 @@
 							cancel(true);
 						}}
 					>
-						Download abbrechen
+						Abbrechen
 					</button>
-				{:else if localState !== 'ready'}<button
-						class="chip"
+				{:else if localState !== 'ready'}
+					<button
+						type="button"
+						class="chip !min-h-8 !px-3 !text-xs"
 						onclick={() => {
 							localState = 'loading';
 							localEngine?.preload();
 						}}
 					>
-						{localState === 'error' ? 'Erneut versuchen' : 'Modell laden'}
-					</button>{/if}
+						{localState === 'error' ? 'Erneut versuchen' : 'KI-Modell laden'}
+					</button>
+				{/if}
 			</div>
-		{:else if data.externalApi}<p class="p-3 text-sm">
+		{:else if data.externalApi}
+			<p class="border-b border-hairline bg-paper/60 px-4 py-2 text-xs text-stone-600">
 				Freie Texte werden zur Übersetzung an eine externe KI übermittelt.
-			</p>{/if}
+			</p>
+		{/if}
 		<div class="grid divide-y divide-hairline md:grid-cols-2 md:divide-x md:divide-y-0">
 			<div class="flex min-w-0 flex-col p-4 sm:p-5">
-				<div class="mb-2 flex items-center justify-between text-sm font-semibold text-stone-600">
+				<div class="mb-2 flex min-h-7 items-center justify-between text-xs font-semibold uppercase tracking-wider text-stone-500">
 					<label for="source">
-						{direction === 'de-to-bs' ? 'Hochdeutsch' : 'Baseldütsch oder Baseldytsch'}
+						{direction === 'de-to-bs' ? 'Hochdeutsch' : 'Baseldütsch / Baseldytsch'}
 					</label>
-					{#if inputText}<button class="px-2 text-xl" onclick={clearInput} aria-label="Text leeren">
+					{#if inputText}
+						<button
+							type="button"
+							class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-lg font-normal text-stone-500 transition hover:bg-surface-subtle hover:text-basel-ink"
+							onclick={clearInput}
+							aria-label="Text leeren"
+						>
 							×
-						</button>{/if}
+						</button>
+					{/if}
 				</div>
 				<textarea
 					id="source"
-					class="min-h-20 w-full grow resize-y rounded-lg text-xl leading-relaxed placeholder:text-stone-600 md:min-h-48"
+					class="min-h-24 w-full grow resize-y bg-transparent text-lg leading-relaxed text-basel-ink sm:text-xl md:min-h-48"
 					bind:this={inputEl}
 					value={inputText}
 					oninput={scheduleLiveTranslate}
@@ -710,148 +760,195 @@
 							e.preventDefault();
 							void runTranslate();
 						}
-					}}></textarea>
-				<div class="mt-2 flex flex-wrap items-center gap-1">
-					<span class="mr-auto text-xs text-stone-600">{inputText.length}/2000</span>
+					}}
+				></textarea>
+				<div class="mt-3 flex flex-wrap items-center gap-2 pt-1">
+					<span class="mr-auto text-xs text-stone-500 tabular-nums">{inputText.length}/2000</span>
 					{#if supportsSpeech && engine === 'server'}
-						<button class="chip !px-2" aria-pressed={listening} onclick={toggleVoiceInput}>
-							{listening ? 'Stopp' : 'Diktat'}
+						<button
+							type="button"
+							class="chip !min-h-9 !px-3 !text-xs"
+							aria-pressed={listening}
+							title="Diktat (kann Audio an Browser-Dienst senden)"
+							onclick={toggleVoiceInput}
+						>
+							{listening ? '● Stopp' : 'Diktat'}
 						</button>
 					{/if}
-					{#if translating}<button class="chip" onclick={() => cancel(true)}>Abbrechen</button>{/if}
+					{#if translating}
+						<button type="button" class="chip !min-h-9 !px-3 !text-xs" onclick={() => cancel(true)}>
+							Abbrechen
+						</button>
+					{/if}
 					<button
+						type="button"
 						disabled={!inputText.trim() || translating}
-						class="action !px-2"
+						class="action !min-h-9 px-4 !text-xs sm:!text-sm"
 						onclick={() => runTranslate()}
 					>
 						{translating ? 'Übersetze …' : 'Übersetzen'}
 					</button>
 				</div>
-				{#if supportsSpeech && engine === 'server'}<p class="mt-2 text-xs text-stone-600">
-						Diktat kann Audio an Dritte senden.
-					</p>{/if}
 			</div>
-			<div class="min-w-0 bg-paper/70 p-4 sm:p-5" aria-busy={translating}>
-				<div class="flex items-center justify-between gap-2">
-					<h2 class="text-sm font-semibold text-stone-700">
+			<div class="flex min-w-0 flex-col bg-paper/70 p-4 sm:p-5" aria-busy={translating}>
+				<div class="flex min-h-7 items-center justify-between gap-2">
+					<h2 class="text-xs font-semibold uppercase tracking-wider text-stone-600">
 						{direction === 'bs-to-de'
 							? 'Schweizer Standarddeutsch'
 							: style === 'modern'
 								? 'Baseldütsch · Modern'
 								: 'Baseldytsch · Traditionell'}
 					</h2>
-					{#if result}<button class="chip" onclick={copyTranslation}>
+					{#if result}
+						<button type="button" class="chip !min-h-8 !px-3 !py-1 !text-xs" onclick={copyTranslation}>
 							{copied ? 'Kopiert ✓' : 'Kopieren'}
-						</button>{/if}
+						</button>
+					{/if}
 				</div>
-				<div aria-live="polite">
-					{#if result}<p
-							class="mt-3 text-xl leading-relaxed font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]"
+				<div aria-live="polite" class="grow">
+					{#if result}
+						<p
+							class="mt-2.5 text-lg leading-relaxed font-semibold text-basel-ink whitespace-pre-wrap sm:text-xl [overflow-wrap:anywhere]"
 							translate="no"
 						>
 							{displayedTranslation}
 						</p>
-					{:else}<p class="my-4 text-stone-600">
+					{:else}
+						<p class="mt-3 text-base text-stone-500">
 							{errorMessage ||
 								(translating
-									? 'Wird aktualisiert …'
+									? 'Wird übersetzt …'
 									: inputText.trim()
-										? 'Zum Übersetzen Taste drücken.'
+										? 'Auf «Übersetzen» tippen.'
 										: 'Hier erscheint deine Übersetzung.')}
-						</p>{/if}
+						</p>
+					{/if}
 				</div>
 				{#if result}
-					<div class="mt-3 flex flex-wrap gap-2 text-xs text-stone-700">
-						<span>
-							{sourceLabels[result.source]}{result.matchedEntry ? ' · ' + result.matchedEntry.sourceName : ''}
+					<div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-stone-600">
+						<span
+							class="rounded-full px-2.5 py-0.5 font-semibold {form?.review === 'editorial'
+								? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'
+								: form?.review === 'community'
+									? 'bg-sky-50 text-sky-900 border border-sky-200/70'
+									: 'bg-stone-200/70 text-stone-700'}"
+						>
+							{form ? reviewLabel[form.review] : 'KI- / Regelvorschlag'}
 						</span>
-						<strong>{form ? reviewLabel[form.review] : 'Ungeprüfter Vorschlag'}</strong>
+						<span>
+							{sourceLabels[result.source] ?? result.source}{result.matchedEntry
+								? ' · ' + result.matchedEntry.sourceName
+								: ''}
+						</span>
 					</div>
-					{#if result.qualityWarnings?.length}<div
+					{#if result.qualityWarnings?.length}
+						<div
 							role="status"
-							class="mt-3 rounded-xl bg-amber-100 p-3 text-sm text-amber-950"
+							class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
 						>
-							<strong>Bitte prüfen</strong>{#each result.qualityWarnings as warning}<p>{warning}</p>{/each}
-						</div>{/if}
-					{#if direction === 'de-to-bs' && profileNote(displayedTranslation, style)}<p
-							class="mt-2 text-sm text-stone-700"
-						>
+							<strong class="font-semibold">Bitte kurz prüfen:</strong>
+							{#each result.qualityWarnings as warning}<p class="mt-0.5">{warning}</p>{/each}
+						</div>
+					{/if}
+					{#if direction === 'de-to-bs' && profileNote(displayedTranslation, style)}
+						<p class="mt-2 text-xs text-stone-600">
 							{profileNote(displayedTranslation, style)}
-						</p>{/if}
-					{#if result.alternatives?.length}<p class="mt-2 text-sm">
-							Überregional auch {result.alternatives.join(' · ')}
-						</p>{/if}
-					{#if result.suggestion}<button
-							class="chip mt-3 !max-w-full !shrink [overflow-wrap:anywhere]"
+						</p>
+					{/if}
+					{#if result.alternatives?.length}
+						<p class="mt-2 text-xs text-stone-600">
+							Überregional auch: <strong class="font-medium text-basel-ink">{result.alternatives.join(' · ')}</strong>
+						</p>
+					{/if}
+					{#if result.suggestion}
+						<button
+							type="button"
+							class="chip mt-3 !max-w-full !shrink !text-xs [overflow-wrap:anywhere]"
 							onclick={() => load(result!.suggestion!, direction)}
 						>
 							Meinst du «{result.suggestion}»?
-						</button>{/if}
-					{#if result.directionHint}<button
-							class="chip mt-3"
+						</button>
+					{/if}
+					{#if result.directionHint}
+						<button
+							type="button"
+							class="chip mt-3 !text-xs"
 							onclick={() => swapDirection(result?.directionHint?.suggestedDirection)}
 						>
-							Andere Richtung ausprobieren
-						</button>{/if}
+							Andere Richtung ausprobieren ⇄
+						</button>
+					{/if}
 					{#if activeVariants.length}
-						<div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-							Varianten
-							{#each activeVariants as v}<button
-									class="chip !max-w-full !shrink [overflow-wrap:anywhere]"
+						<div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
+							<span class="font-medium">Varianten:</span>
+							{#each activeVariants as v}
+								<button
+									type="button"
+									class="chip !min-h-7 !max-w-full !shrink !px-2.5 !py-1 !text-xs [overflow-wrap:anywhere]"
 									onclick={() => {
 										selectedVariant = v === result?.translation ? null : v;
 										copied = false;
 									}}
 								>
-									{v} · {result.matchedEntry ? reviewLabel[reviewOf(result.matchedEntry, style, v)] : 'Offen'}
-								</button>{/each}
-						</div>{/if}
+									{v}
+								</button>
+							{/each}
+						</div>
+					{/if}
 					{#if direction === 'de-to-bs'}
 						{@const alternate =
 							compare?.translation || (result.matchedEntry ? result.otherStyleTranslation : undefined)}
-						<div class="mt-4 flex flex-wrap items-center gap-2 border-y border-hairline py-3 text-sm">
-							<span class="font-semibold">{opposite === 'modern' ? 'Modern' : 'Traditionell'}</span>
-							{#if alternate}<span class="min-w-0 [overflow-wrap:anywhere]">{alternate}</span>
-								<span class="text-xs">
-									{compare?.matchedEntry || result.matchedEntry
-										? reviewLabel[
-												reviewOf((compare?.matchedEntry || result.matchedEntry)!, opposite, alternate)
-											]
-										: 'Ungeprüft'}
-								</span>{/if}
-							<button class="chip ml-auto" onclick={() => switchStyle(opposite)}>
-								{alternate ? 'Wechseln' : 'Direkt vergleichen'}
+						<div class="mt-3.5 flex flex-wrap items-center gap-2 border-y border-hairline py-2.5 text-xs">
+							<span class="font-semibold {opposite === 'traditional' ? 'text-basel-red' : 'text-stone-700'}">
+								{opposite === 'modern' ? 'Modern:' : 'Traditionell:'}
+							</span>
+							{#if alternate}
+								<span class="min-w-0 font-medium text-basel-ink [overflow-wrap:anywhere]">{alternate}</span>
+							{/if}
+							<button
+								type="button"
+								class="chip ml-auto !min-h-7 !px-2.5 !py-1 !text-xs"
+								onclick={() => switchStyle(opposite)}
+							>
+								{alternate ? 'Wechseln' : 'Vergleichen'}
 							</button>
 						</div>
 					{/if}
 					<div class="mt-3 flex flex-wrap gap-2">
 						{#if result.matchedEntry && form}
 							<button
-								class="chip"
+								type="button"
+								class="chip !min-h-8 !px-3 !text-xs"
 								disabled={!pwa.isOnline || !!voted || confirming || !!result.qualityWarnings?.length}
 								onclick={() => handleVote(result!.matchedEntry!.id, form!.style, form!.value, 'up')}
 							>
-								{voted ? 'Abgestimmt' : 'Stimme zu'}
+								{voted ? 'Zugestimmt ✓' : 'Stimmt'}
 							</button>
 						{:else}
 							<button
-								class="chip"
+								type="button"
+								class="chip !min-h-8 !px-3 !text-xs"
 								disabled={!!result.qualityWarnings?.length}
 								onclick={() => openNewEntrySheet('', true)}
 							>
-								Ins Wörterbuch vorschlagen
+								+ Ins Wörterbuch vorschlagen
 							</button>
 						{/if}
-						<button class="chip" onclick={() => openCorrectionSheet(result?.matchedEntry, true)}>
+						<button
+							type="button"
+							class="chip !min-h-8 !px-3 !text-xs"
+							onclick={() => openCorrectionSheet(result?.matchedEntry, true)}
+						>
 							Korrigieren
 						</button>
 					</div>
 					{#if result.matchedGlossary?.length}
-						<div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-stone-700">
-							Wörter im Satz
+						<div class="mt-3.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-600">
+							<span class="font-medium">Wörter im Satz:</span>
 							{#each result.matchedGlossary as word}
 								<button
-									class="chip"
+									type="button"
+									class="chip !min-h-7 !px-2.5 !py-1 !text-xs"
 									aria-pressed={word.id === inspectedWord?.id}
 									onclick={() => (inspectedWord = inspectedWord?.id === word.id ? null : word)}
 								>
@@ -859,55 +956,76 @@
 								</button>
 							{/each}
 						</div>
-						{#if inspectedWord}<WordInspector
+						{#if inspectedWord}
+							<WordInspector
 								entry={inspectedWord}
 								onClose={() => (inspectedWord = null)}
 								onAddVariant={openVariantSheet}
 								onCorrect={openCorrectionSheet}
 								onUseWord={load}
-							/>{/if}
+							/>
+						{/if}
 					{/if}
-					{#if result.grammarNotes}<p class="mt-3 text-sm leading-relaxed text-stone-700">
+					{#if result.grammarNotes}
+						<p class="mt-3 text-xs leading-relaxed text-stone-600">
 							{result.grammarNotes}
-						</p>{/if}
+						</p>
+					{/if}
 				{/if}
 			</div>
 		</div>
 	</div>
-	<div
-		class="mt-4 flex items-center gap-2 overflow-x-auto pb-2 text-xs font-medium whitespace-nowrap text-stone-700"
-	>
-		Beispiele
-		{#each quickExamples as example}<button class="chip" onclick={() => load(example)}>{example}</button>{/each}
+
+	<div class="mt-3.5 flex items-center gap-2 text-xs font-medium text-stone-600">
+		<span class="shrink-0">Beispiele:</span>
+		<div class="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5 whitespace-nowrap">
+			{#each quickExamples as example}
+				<button type="button" class="chip !min-h-8 !px-3 !py-1 !text-xs" onclick={() => load(example)}>
+					{example}
+				</button>
+			{/each}
+		</div>
 	</div>
-	{#if recentInputs.length}<div
-			class="mt-1 flex items-center gap-2 overflow-x-auto pb-2 text-xs font-medium whitespace-nowrap text-stone-700"
-		>
-			Zuletzt <button
-				class="underline"
-				onclick={() => {
-					recentInputs = [];
-					try {
-						localStorage.removeItem(RECENT_STORAGE_KEY);
-					} catch {
-						showToast('Verlauf konnte nicht gelöscht werden.');
-					}
-				}}
-			>
-				Verlauf löschen
-			</button>
-			{#each recentInputs as item}<button
-					class="chip"
-					onclick={() => load(item.text, item.direction, item.style, item.engine)}
+
+	{#if recentInputs.length}
+		<div class="mt-2 flex items-center gap-2 text-xs font-medium text-stone-600">
+			<span class="shrink-0">Zuletzt:</span>
+			<div class="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5 whitespace-nowrap">
+				{#each recentInputs as item}
+					<button
+						type="button"
+						class="chip !min-h-8 !px-3 !py-1 !text-xs"
+						onclick={() => load(item.text, item.direction, item.style, item.engine)}
+					>
+						{item.text}
+						<span class="font-normal text-stone-500">
+							· {item.direction === 'de-to-bs'
+								? item.style === 'modern'
+									? 'Modern'
+									: 'Trad.'
+								: 'DE'}
+						</span>
+					</button>
+				{/each}
+				<button
+					type="button"
+					class="shrink-0 px-1 text-stone-500 underline hover:text-basel-ink"
+					onclick={() => {
+						recentInputs = [];
+						try {
+							localStorage.removeItem(RECENT_STORAGE_KEY);
+						} catch {
+							showToast('Verlauf konnte nicht gelöscht werden.');
+						}
+					}}
 				>
-					{item.text} · {item.direction === 'de-to-bs'
-						? item.style === 'modern'
-							? 'Modern'
-							: 'Traditionell'
-						: 'Deutsch'} · {item.engine === 'browser' ? 'Lokal' : 'Online'}
-				</button>{/each}
-		</div>{/if}
+					leeren
+				</button>
+			</div>
+		</div>
+	{/if}
 </section>
+
 <!-- Dictionary / Wörterbuch Section -->
 <section id="woerterbuch" class="border-t border-hairline bg-white/75 py-10 sm:py-12">
 	<div class="mx-auto max-w-5xl px-4 sm:px-6">
@@ -915,7 +1033,7 @@
 		<div class="mb-5 flex items-center justify-between gap-3">
 			<div class="flex items-baseline gap-2.5">
 				<h2 class="text-xl font-extrabold tracking-tight text-basel-ink sm:text-2xl">Wörterbuch</h2>
-				<span class="text-xs font-medium text-stone-600 tabular-nums">
+				<span class="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-stone-600 tabular-nums">
 					{counts.total}
 				</span>
 			</div>
@@ -923,21 +1041,24 @@
 			<button
 				type="button"
 				onclick={() => openNewEntrySheet()}
-				class="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-basel-ink px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-stone-800 cursor-pointer sm:text-sm"
+				class="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-basel-ink px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-stone-800 cursor-pointer sm:min-h-10 sm:text-sm"
 			>
 				<span>+ Beitragen</span>
 			</button>
 		</div>
 
-		{#if offlineState}<p class="mb-3 text-sm text-stone-700">
+		{#if offlineState}
+			<p class="mb-3 text-xs text-stone-600">
 				{snapshot
 					? 'Lokaler Stand vom ' + new Date(snapshot.date).toLocaleString('de-CH')
-					: 'Im lokalen Ausschnitt sind nur ' + pool.length + ' Einträge verfügbar.'}
-			</p>{/if}
+					: 'Im lokalen Ausschnitt sind ' + pool.length + ' Einträge verfügbar.'}
+			</p>
+		{/if}
+
 		<!-- Filter Pills & Search -->
 		<div class="mb-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
 			<div
-				class="inline-flex flex-wrap shrink-0 rounded-xl border border-hairline bg-paper p-0.5 text-xs font-semibold"
+				class="grid shrink-0 grid-cols-3 rounded-xl border border-hairline bg-paper p-0.5 text-xs font-semibold sm:inline-flex"
 				role="group"
 				aria-label="Einträge filtern"
 			>
@@ -948,9 +1069,9 @@
 						activeTypeFilter = 'all';
 						void refreshEntries(searchQuery, 'all', false);
 					}}
-					class="min-h-9 whitespace-nowrap rounded-lg px-1.5 sm:px-3 tabular-nums transition cursor-pointer {activeTypeFilter ===
+					class="min-h-9 whitespace-nowrap rounded-lg px-2.5 tabular-nums transition cursor-pointer sm:px-3 {activeTypeFilter ===
 					'all'
-						? 'bg-basel-ink text-white'
+						? 'bg-basel-ink text-white shadow-2xs'
 						: 'text-stone-600 hover:text-basel-ink'}"
 				>
 					Alle ({counts.total})
@@ -962,9 +1083,9 @@
 						activeTypeFilter = 'lexicon';
 						void refreshEntries(searchQuery, 'lexicon', false);
 					}}
-					class="min-h-9 whitespace-nowrap rounded-lg px-1.5 sm:px-3 tabular-nums transition cursor-pointer {activeTypeFilter ===
+					class="min-h-9 whitespace-nowrap rounded-lg px-2.5 tabular-nums transition cursor-pointer sm:px-3 {activeTypeFilter ===
 					'lexicon'
-						? 'bg-basel-ink text-white'
+						? 'bg-basel-ink text-white shadow-2xs'
 						: 'text-stone-600 hover:text-basel-ink'}"
 				>
 					Wörter ({counts.words + counts.idioms})
@@ -976,9 +1097,9 @@
 						activeTypeFilter = 'phrase';
 						void refreshEntries(searchQuery, 'phrase', false);
 					}}
-					class="min-h-9 whitespace-nowrap rounded-lg px-1.5 sm:px-3 tabular-nums transition cursor-pointer {activeTypeFilter ===
+					class="min-h-9 whitespace-nowrap rounded-lg px-2.5 tabular-nums transition cursor-pointer sm:px-3 {activeTypeFilter ===
 					'phrase'
-						? 'bg-basel-ink text-white'
+						? 'bg-basel-ink text-white shadow-2xs'
 						: 'text-stone-600 hover:text-basel-ink'}"
 				>
 					Sätze ({counts.phrases})
@@ -988,7 +1109,7 @@
 			<!-- Search Input with instant clear -->
 			<div class="relative flex-1">
 				<svg
-					class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-600"
+					class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-500"
 					viewBox="0 0 24 24"
 					fill="none"
 					stroke="currentColor"
@@ -1004,7 +1125,7 @@
 					oninput={scheduleSearch}
 					placeholder="Wort, Satz oder Variante suchen…"
 					aria-label="Im Wörterbuch suchen"
-					class="min-h-10 w-full rounded-xl border border-hairline bg-white py-2 pl-10 pr-10 text-sm text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:outline-none"
+					class="min-h-10 w-full rounded-xl border border-hairline bg-white py-2 pr-10 pl-10 text-sm text-basel-ink transition focus:border-basel-ink focus:outline-none"
 				/>
 				{#if searchQuery}
 					<button
@@ -1014,7 +1135,7 @@
 							void refreshEntries('', activeTypeFilter, false);
 						}}
 						aria-label="Suche leeren"
-						class="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-stone-600 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+						class="absolute top-1/2 right-1.5 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-stone-500 hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 					>
 						×
 					</button>
@@ -1053,23 +1174,31 @@
 			{/each}
 		</div>
 
-		<!-- Pagination: Load More -->
-		{#if hasMore}
-			<div class="mt-6 flex justify-center">
+		<!-- Pagination: Load More & Back to Translator -->
+		<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+			{#if hasMore}
 				<button
 					type="button"
 					disabled={loadingMore}
 					onclick={() => void refreshEntries(searchQuery, activeTypeFilter, true)}
-					class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-hairline bg-white px-5 text-sm font-semibold text-basel-ink shadow-2xs transition hover:bg-surface-subtle disabled:opacity-50 cursor-pointer"
+					class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-5 text-sm font-semibold text-basel-ink shadow-2xs transition hover:bg-surface-subtle disabled:opacity-50 cursor-pointer"
 				>
 					{loadingMore ? 'Lade…' : 'Mehr anzeigen'}
 				</button>
-			</div>
-		{/if}
+			{:else}
+				<span></span>
+			{/if}
+
+			<a
+				id="nach-woerterbuch"
+				class="text-xs font-semibold text-stone-600 underline decoration-stone-300 underline-offset-4 transition hover:text-basel-ink"
+				href="#uebersetzer"
+			>
+				↑ Zurück zum Übersetzer
+			</a>
+		</div>
 	</div>
 </section>
-
-<a id="nach-woerterbuch" class="mt-5 block text-sm underline" href="#uebersetzer">Zurück zum Übersetzer</a>
 <!-- Unified Contribute / Correction / Variant Sheet -->
 <ContributeSheet
 	bind:open={sheetOpen}

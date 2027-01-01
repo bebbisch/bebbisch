@@ -267,7 +267,7 @@ async function importFromSds(existingKeys, limit) {
 					for (const match of baMatches) {
 						const sym = symById.get(match.symbolId);
 						const word = cleanSdsSymbol(sym);
-						if (word && !bsForms.includes(word)) {
+						if (word && !isHeading(word) && !bsForms.includes(word)) {
 							bsForms.push(word);
 						}
 						if (match.comment && !hasSensitiveData(match.comment)) {

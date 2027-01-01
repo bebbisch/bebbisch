@@ -749,7 +749,7 @@
 
 	<!-- Topic Filter Pills (only for Word / Phrase / Mixed tabs) -->
 	{#if activeTab !== 'review'}
-		<div class="mb-4 flex gap-1.5 overflow-x-auto pb-1">
+		<div class="no-scrollbar mb-4 flex gap-1.5 overflow-x-auto pb-1">
 			{#each CATEGORY_ORDER as cat}
 				<button
 					type="button"
@@ -870,7 +870,7 @@
 										bind:value={inputModern}
 										type="text"
 										autocomplete="off"
-										placeholder="z. B. wie sagst du das auf Baseldütsch?"
+										placeholder="Auf Baseldütsch …"
 										class="w-full rounded-2xl border border-hairline bg-paper/50 px-4 py-3 text-base font-medium text-basel-ink placeholder:text-stone-600 transition focus:border-basel-ink focus:bg-white focus:outline-none sm:text-lg"
 									/>
 								{/if}
@@ -953,11 +953,17 @@
 					{/if}
 
 					{#if inputModern.trim() === inputTraditional.trim() || !inputModern.trim() || !inputTraditional.trim()}
-						<label class="mt-3 block text-sm">
-							<input type="checkbox" bind:checked={sameStyle} /> In beiden Stilen gleich
-						</label>{/if}
+						<label class="mt-3.5 inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+							<input
+								type="checkbox"
+								bind:checked={sameStyle}
+								class="h-4 w-4 rounded border-stone-300 accent-basel-ink"
+							/>
+							<span>In beiden Stilen gleich geschrieben</span>
+						</label>
+					{/if}
 
-					<div class="mt-3.5">
+					<div class="mt-3">
 						<button
 							type="button"
 							onclick={() => (showExtraFields = !showExtraFields)}
@@ -969,29 +975,37 @@
 						</button>
 
 						{#if showExtraFields}
-							{#if styleChoice === 'both'}<label class="block text-sm">
-									Traditionelle Varianten <input class="rounded-xl border p-2" bind:value={extraTraditional} />
-								</label>{/if}
 							<div class="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-								<label class="text-xs">
+								<label class="block text-xs font-medium text-stone-700">
 									{styleChoice === 'traditional' ? 'Traditionelle' : 'Moderne'} Varianten (optional)
 									<input
 										type="text"
 										aria-label="Weitere Varianten"
 										bind:value={extraVariant}
-										placeholder={styleChoice === 'traditional'
-											? 'Traditionelle Varianten'
-											: 'Moderne Varianten'}
-										class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
+										placeholder="Mit Komma trennen"
+										class="mt-1 w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs font-normal text-basel-ink transition focus:border-basel-ink focus:bg-white focus:outline-none"
 									/>
-								</label><label class="text-xs">
+								</label>
+								{#if styleChoice === 'both'}
+									<label class="block text-xs font-medium text-stone-700">
+										Traditionelle Varianten (optional)
+										<input
+											type="text"
+											aria-label="Traditionelle Varianten"
+											bind:value={extraTraditional}
+											placeholder="Mit Komma trennen"
+											class="mt-1 w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs font-normal text-basel-ink transition focus:border-basel-red focus:bg-white focus:outline-none"
+										/>
+									</label>
+								{/if}
+								<label class="block text-xs font-medium text-stone-700 {styleChoice === 'both' ? 'sm:col-span-2' : ''}">
 									Hinweis (optional)
 									<input
 										type="text"
 										aria-label="Kurze Notiz"
 										bind:value={extraNote}
 										placeholder="Kurze Notiz (z. B. Kontext, Aussprache)"
-										class="w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
+										class="mt-1 w-full rounded-xl border border-hairline bg-paper/50 px-3 py-2 text-xs font-normal text-basel-ink transition focus:border-basel-ink focus:bg-white focus:outline-none"
 									/>
 								</label>
 							</div>
@@ -1007,14 +1021,14 @@
 										type="checkbox"
 										bind:checked={consentAccepted}
 										onchange={(e) => savePreference(CONSENT_KEY, e.currentTarget.checked ? '1' : '0')}
-										class="mt-0.5 h-4 w-4 rounded border-stone-300 accent-basel-ink"
+										class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 accent-basel-ink"
 									/>
 									<span>
 										Ich gebe meine Beiträge unter <strong class="font-semibold text-basel-ink">
 											CC BY-SA 4.0
 										</strong>
 										(Open Data) für Bebbisch.ch frei
-										<span class="text-stone-600">(gilt für alle weiteren Karten dieser Session)</span>.
+										<span class="text-stone-500">(gilt für diese Sitzung)</span>.
 									</span>
 								</label>
 								<div class="flex flex-wrap items-center gap-2">
@@ -1023,7 +1037,7 @@
 										bind:value={authorName}
 										maxlength="40"
 										placeholder="Dein Spitzname (optional, sonst «Community»)"
-										class="w-full max-w-xs rounded-xl border border-hairline bg-paper/50 px-3 py-1.5 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:bg-white focus:outline-none"
+										class="w-full max-w-xs rounded-xl border border-hairline bg-paper/50 px-3 py-1.5 text-xs text-basel-ink transition focus:border-basel-ink focus:bg-white focus:outline-none"
 									/>
 									{#if editingProfile}
 										<button
@@ -1043,7 +1057,7 @@
 							<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
 								<span>
 									✓ CC BY-SA 4.0 aktiv · Beitrag als
-									<strong class="font-medium text-stone-600">{authorName.trim() || 'Community'}</strong>
+									<strong class="font-semibold text-basel-ink">{authorName.trim() || 'Community'}</strong>
 									{#if data.isModerator}
 										<span
 											class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700"
@@ -1064,9 +1078,9 @@
 					</div>
 				</div>
 
-				<!-- Card Action Footer -->
+				<!-- Card Action Footer (safe-area aware above mobile bottom tab bar) -->
 				<div
-					class="sticky bottom-16 z-10 md:bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper px-3 py-3.5"
+					class="sticky bottom-[calc(3.5rem+max(0.5rem,env(safe-area-inset-bottom)))] z-10 flex flex-wrap items-center justify-between gap-2 rounded-b-3xl border-t border-hairline bg-paper/95 px-4 py-3.5 backdrop-blur-xs md:bottom-0"
 				>
 					<button
 						type="button"
@@ -1074,7 +1088,7 @@
 						class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
 					>
 						<span>Überspringen</span>
-						<span class="hidden text-xs font-normal text-stone-600 sm:inline">Esc</span>
+						<span class="hidden text-xs font-normal text-stone-500 sm:inline">Esc</span>
 					</button>
 
 					<button
@@ -1244,12 +1258,14 @@
 								placeholder="Kurze Begründung (optional)"
 								class="w-full rounded-xl border border-hairline bg-white px-3.5 py-2 text-xs text-basel-ink placeholder:text-stone-600 focus:border-basel-ink focus:outline-none"
 							/>
-							<label class="block text-sm">
+							<label class="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer">
 								<input
 									type="checkbox"
 									bind:checked={consentAccepted}
 									onchange={(e) => savePreference(CONSENT_KEY, e.currentTarget.checked ? '1' : '0')}
-								/> Öffentlich unter CC BY-SA 4.0 freigeben (diese Sitzung)
+									class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 accent-basel-ink"
+								/>
+								<span>Öffentlich unter CC BY-SA 4.0 freigeben (gilt für diese Sitzung)</span>
 							</label>
 							<div class="flex flex-wrap justify-end gap-2">
 								<button
@@ -1277,43 +1293,49 @@
 
 				{#if !reviewEditing}
 					<div
-						class="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-paper px-3 py-3.5"
+						class="flex flex-col gap-2 rounded-b-3xl border-t border-hairline bg-paper px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
 					>
-						<button
-							type="button"
-							onclick={skipCurrentReview}
-							class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
-						>
-							<span>Überspringen</span>
-							<span class="hidden text-xs font-normal text-stone-600 sm:inline">Esc</span>
-						</button>
-
-						<div class="flex flex-wrap items-center gap-2">
+						<div class="grid grid-cols-2 gap-2 sm:flex">
+							<button
+								type="button"
+								onclick={skipCurrentReview}
+								class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-white px-3.5 text-xs font-semibold text-stone-600 transition hover:bg-surface-subtle hover:text-basel-ink cursor-pointer"
+							>
+								<span>Überspringen</span>
+								<span class="hidden text-xs font-normal text-stone-500 sm:inline">Esc</span>
+							</button>
 							<button
 								type="button"
 								onclick={openReviewEdit}
 								title="Verbesserung vorschlagen (Taste E)"
-								class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-hairline bg-white px-4 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
+								class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-white px-3.5 text-xs font-semibold text-basel-ink transition hover:bg-surface-subtle cursor-pointer"
 							>
 								<span>✎ Verbessern</span>
-								<span class="hidden text-xs font-normal text-stone-600 sm:inline">E</span>
+								<span class="hidden text-xs font-normal text-stone-500 sm:inline">E</span>
 							</button>
-							{#if currentReview.bsModern}<button
-									class="action"
+						</div>
+
+						<div class="grid gap-2 {currentReview.bsModern && currentReview.bsTraditional ? 'grid-cols-2' : 'grid-cols-1'} sm:flex">
+							{#if currentReview.bsModern}
+								<button
+									class="inline-flex min-h-10 items-center justify-center rounded-xl bg-basel-ink px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-stone-800 cursor-pointer"
 									type="button"
 									disabled={submitting}
 									onclick={() => approveCurrentReview('modern')}
 								>
-									Modern zustimmen
-								</button>{/if}
-							{#if currentReview.bsTraditional}<button
-									class="action"
+									Modern stimmt ✓
+								</button>
+							{/if}
+							{#if currentReview.bsTraditional}
+								<button
+									class="action !min-h-10 !px-3.5 !text-xs"
 									type="button"
 									disabled={submitting}
 									onclick={() => approveCurrentReview('traditional')}
 								>
-									Traditionell zustimmen
-								</button>{/if}
+									Traditionell stimmt ✓
+								</button>
+							{/if}
 						</div>
 					</div>
 				{/if}

@@ -4936,16 +4936,14 @@
     "id": "sds-2616-maskengestalt",
     "entry_type": "word",
     "de": "Maskengestalt",
-    "bs_modern": "vereinzelte Worttypen",
-    "bs_traditional": "vereinzelte Worttypen",
+    "bs_modern": "Göiggel",
+    "bs_traditional": "Göiggel",
     "variants": {
       "bs_modern": [
-        "Göiggel",
         "Maschge",
         "Fasnachtnar"
       ],
       "bs_traditional": [
-        "Göiggel",
         "Maschge",
         "Fasnachtnar"
       ]
@@ -5777,15 +5775,11 @@
     "id": "sds-4069-jeweils",
     "entry_type": "word",
     "de": "jeweils",
-    "bs_modern": "vereinzelte Worttypen",
-    "bs_traditional": "vereinzelte Worttypen",
+    "bs_modern": "ame",
+    "bs_traditional": "ame",
     "variants": {
-      "bs_modern": [
-        "ame"
-      ],
-      "bs_traditional": [
-        "ame"
-      ]
+      "bs_modern": [],
+      "bs_traditional": []
     },
     "grammar_tags": [
       "sds",
@@ -6663,27 +6657,6 @@
     "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «b) die hochstenglige Schlüsselblume» (Umwelt). Bitte moderne Alltagsvariante in der Community prüfen.",
     "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
     "source_url": "https://sprachatlas.ch/p/karten/3146",
-    "source_license": "CC BY-SA 4.0",
-    "status": "community"
-  },
-  {
-    "id": "sds-2783-loewenzahn",
-    "entry_type": "word",
-    "de": "Löwenzahn",
-    "bs_modern": "weitere vereinzelte Worttypen",
-    "bs_traditional": "weitere vereinzelte Worttypen",
-    "variants": {
-      "bs_modern": [],
-      "bs_traditional": []
-    },
-    "grammar_tags": [
-      "sds",
-      "lexik",
-      "umwelt"
-    ],
-    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «der Löwenzahn» (Umwelt). Bitte moderne Alltagsvariante in der Community prüfen.",
-    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
-    "source_url": "https://sprachatlas.ch/p/karten/2783",
     "source_license": "CC BY-SA 4.0",
     "status": "community"
   },
@@ -7919,27 +7892,6 @@
     "status": "community"
   },
   {
-    "id": "sds-3190-vogelscheuche",
-    "entry_type": "word",
-    "de": "Vogelscheuche",
-    "bs_modern": "vereinzelte Worttypen",
-    "bs_traditional": "vereinzelte Worttypen",
-    "variants": {
-      "bs_modern": [],
-      "bs_traditional": []
-    },
-    "grammar_tags": [
-      "sds",
-      "lexik",
-      "umwelt"
-    ],
-    "notes": "Für Basel-Stadt (SDS-Ort BA 1, Erhebung 1939–1958) belegt in Karte «die Vogelscheuche» (Umwelt). Bitte moderne Alltagsvariante in der Community prüfen.",
-    "source_name": "Sprachatlas der deutschen Schweiz (SDS)",
-    "source_url": "https://sprachatlas.ch/p/karten/3190",
-    "source_license": "CC BY-SA 4.0",
-    "status": "community"
-  },
-  {
     "id": "sds-3191-begiessen",
     "entry_type": "word",
     "de": "begiessen",
@@ -8216,15 +8168,13 @@
     "id": "sds-3205-beerenwanze",
     "entry_type": "word",
     "de": "Beerenwanze",
-    "bs_modern": "vereinzelte Worttypen bzw. Varianten",
-    "bs_traditional": "vereinzelte Worttypen bzw. Varianten",
+    "bs_modern": "Wanze",
+    "bs_traditional": "Wanze",
     "variants": {
       "bs_modern": [
-        "Wanze",
         "Gauch"
       ],
       "bs_traditional": [
-        "Wanze",
         "Gauch"
       ]
     },
@@ -9495,15 +9445,11 @@
     "id": "sds-3268-scheuern",
     "entry_type": "word",
     "de": "scheuern",
-    "bs_modern": "vereinzelte Worttypen",
-    "bs_traditional": "vereinzelte Worttypen",
+    "bs_modern": "fäge",
+    "bs_traditional": "fäge",
     "variants": {
-      "bs_modern": [
-        "fäge"
-      ],
-      "bs_traditional": [
-        "fäge"
-      ]
+      "bs_modern": [],
+      "bs_traditional": []
     },
     "grammar_tags": [
       "sds",
@@ -9587,15 +9533,11 @@
     "id": "sds-3287-gang-im-hauptgeschoss",
     "entry_type": "idiom",
     "de": "Gang im Hauptgeschoss",
-    "bs_modern": "vereinzelte Worttypen",
-    "bs_traditional": "vereinzelte Worttypen",
+    "bs_modern": "Gang",
+    "bs_traditional": "Gang",
     "variants": {
-      "bs_modern": [
-        "Gang"
-      ],
-      "bs_traditional": [
-        "Gang"
-      ]
+      "bs_modern": [],
+      "bs_traditional": []
     },
     "grammar_tags": [
       "sds",

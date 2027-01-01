@@ -105,5 +105,36 @@ export function cleanVariants(values: string[] = []) {
 	);
 }
 export function isHeading(text: string) {
-	return /^(?:(?:weitere )?vereinzelte Worttypen|sonstige Formen|übrige Formen)$/iu.test(text.trim());
+	return /^(?:(?:weitere )?vereinzelte Worttypen(?:\s+bzw\.\s+Varianten)?|sonstige Formen|übrige Formen)$/iu.test(
+		text.trim()
+	);
 }
+
+export function repairHeadingForms(input: {
+	bsModern: string;
+	bsTraditional: string;
+	variantsModern?: string[];
+	variantsTraditional?: string[];
+}) {
+	let vMod = cleanVariants(input.variantsModern);
+	let vTrad = cleanVariants(input.variantsTraditional);
+	let bsModern = input.bsModern.trim();
+	let bsTraditional = input.bsTraditional.trim();
+
+	if (isHeading(bsModern)) {
+		bsModern = vMod[0] ?? '';
+		vMod = vMod.slice(1);
+	}
+	if (isHeading(bsTraditional)) {
+		bsTraditional = vTrad[0] ?? '';
+		vTrad = vTrad.slice(1);
+	}
+
+	return {
+		bsModern,
+		bsTraditional,
+		variantsModern: vMod.filter((v) => v !== bsModern),
+		variantsTraditional: vTrad.filter((v) => v !== bsTraditional)
+	};
+}
+
